@@ -29,3 +29,19 @@ class PerformanceSummaryTest(unittest.TestCase):
                     with self.assertRaises(ValueError):performance.summarize(root,29)
     def test_no_frames_cannot_look_like_zero_latency(self):
         with self.assertRaises(ValueError):performance.percentiles([])
+    def test_multiple_process_dumps_keep_real_frames_and_reject_flagged_only(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            for mode in ('cold','warm'):
+                for i in range(1,6):
+                    (root/f'{mode}-{i}.txt').write_text('Status: ok\nTotalTime: 100\nWaitTime: 110\n')
+            header='Flags,IntendedVsync,FrameCompleted\n'
+            excluded='1,1000000,17000000\n'
+            (root/'frames.txt').write_text(header+excluded+'\n'+header+excluded)
+            with self.assertRaisesRegex(ValueError,'No valid frame samples \\(2 discarded\\)'):
+                performance.summarize(root,37)
+            (root/'frames.txt').write_text(header+excluded+'\n'+header+'0,1000000,17000000\n0,2000000,34000000\n')
+            result=performance.summarize(root,37)
+            self.assertEqual(result['frame_ms']['samples'],2)
+            self.assertEqual(result['frame_ms']['p50'],24)
+            self.assertEqual(result['discarded_frames'],1)
