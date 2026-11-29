@@ -43,14 +43,6 @@ class MainActivity : ComponentActivity() {
         }
         return super.dispatchTouchEvent(event)
     }
-    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
-        if(event.action==android.view.KeyEvent.ACTION_UP)when(event.keyCode) {
-            android.view.KeyEvent.KEYCODE_BACK->Diagnostics.interaction("back")
-            android.view.KeyEvent.KEYCODE_ENTER,android.view.KeyEvent.KEYCODE_DPAD_CENTER->Diagnostics.interaction("confirm")
-            android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,android.view.KeyEvent.KEYCODE_MEDIA_NEXT,android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS->Diagnostics.interaction("media_key")
-        }
-        return super.dispatchKeyEvent(event)
-    }
     private val updates: app.alcovaibe.vkmusicexport.updates.UpdateViewModel by viewModels()
     private val nativeMusic: app.alcovaibe.vkmusicexport.music.NativeMusicViewModel by viewModels()
     private fun openNotification(intent: Intent?) {
