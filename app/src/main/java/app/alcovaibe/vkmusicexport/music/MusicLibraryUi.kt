@@ -259,14 +259,15 @@ internal fun MusicTrackRow(track: NativeTrack,position: Int,preview: String?=nul
                     }
                 }
                 Text(track.artist,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,maxLines=1,overflow=TextOverflow.Ellipsis)
-                if(track.restricted||track.duration==0)Text("Ограничение ВК",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.error)
             }
             Text("${track.duration/60}:${(track.duration%60).toString().padStart(2,'0')}",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            val unavailable=track.metadataError!=null||track.restricted||track.duration<=0
+            if(unavailable)Icon(FriendErrorIcon,"Недоступно в ВК",Modifier.size(24.dp).testTag("unavailable_${position}_${track.id}"),tint=MaterialTheme.colorScheme.error)
             when {
                 downloading->CircularProgressIndicator(Modifier.size(28.dp).padding(3.dp),strokeWidth=3.dp)
                 saved!=null->IconButton(enabled=onOpen!=null,onClick={onOpen?.invoke()},modifier=Modifier.testTag("saved_copy_${position}_${track.id}")){
-                    Icon(if(compact) Icons.Default.Check else Icons.Default.CheckCircle,"Есть копия на устройстве",tint=MaterialTheme.colorScheme.tertiary)}
-                onDownload!=null->IconButton(enabled=enabled,onClick=onDownload){Icon(DownloadIcon,"Скачать ${track.displayTitle}, ${track.artist}")}
+                    Icon(Icons.Default.CheckCircle,"Есть копия на устройстве",tint=MaterialTheme.colorScheme.tertiary)}
+                onDownload!=null&&!unavailable->IconButton(enabled=enabled,onClick=onDownload){Icon(DownloadIcon,"Скачать ${track.displayTitle}, ${track.artist}")}
             }
             if(onRemove!=null||onOpen!=null||onShare!=null)Box {
                 IconButton(onClick={menu=true},modifier=Modifier.testTag("track_menu_${position}_${track.id}")){Icon(Icons.Default.MoreVert,"Действия с треком ${track.displayTitle}, ${track.artist}")}

@@ -1025,6 +1025,13 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
             return
         }
         operationCoordinator.run(stage, block)
+        if(stage in LibraryReadRuntime.stages&&_state.value.stage in LibraryReadRuntime.stages)protectLibraryRead(work)
+    }
+    private fun protectLibraryRead(job: Job?) {
+        if(job==null||!job.isActive||maintenanceLauncher!=null)return
+        LibraryReadRuntime.protect(getApplication(),job,_state){
+            _state.update{it.copy(error=MusicError.STORAGE)}
+        }
     }
     private suspend fun active(g: Int): Unit=operationCoordinator.active(g)
     private suspend fun access(): MusicAccess=withContext(Dispatchers.IO){vault.read()?:throw MusicFailure(MusicError.ACCESS)}
@@ -1140,6 +1147,8 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
                         val page = MusicPagination.tracks({ offset ->
                             read.guard()
                             if (offset == 0) first.library else api.libraryPage(access, owner, offset)
+                        },progress={n,total->
+                            if(read.current()&&!_state.value.busy)_state.update{it.copy(preparing="Получено треков: $n/$total")}
                         })
                         checkRead(access)
                         read.guard()
@@ -1162,9 +1171,11 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
                 _state.update { if (catalogOnly) it.copy(catalogError = error) else it.copy(error = error) }
             } finally {
                 exportReads.finishRefresh(window)
-                if (read.current()) _state.update { it.copy(libraryRefreshing = false, catalogRefreshing = false) }
+                if (read.current()) _state.update { it.copy(libraryRefreshing = false, catalogRefreshing = false,
+                    preparing=if(it.busy)it.preparing else null) }
             }
         }
+        protectLibraryRead(onlineRefresh)
     }
 
     private suspend fun probe(g: Int) {
@@ -1583,7 +1594,8 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
         _duplicates.update{it.copy(consent=null)}
         setForeground(false)
         // Every browser-auth phase survives Chrome, including code validation and music verification.
-        if(_state.value.stage=="browser_auth"||_state.value.stage in MaintenanceRuntime.stages)return
+        if(_state.value.stage=="browser_auth"||_state.value.stage in MaintenanceRuntime.stages||
+            _state.value.stage in LibraryReadRuntime.stages||(!_state.value.busy&&onlineRefresh?.isActive==true))return
         stop("activity_onStop")
     }
     private fun stop(detector: String) {

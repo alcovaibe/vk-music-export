@@ -298,6 +298,8 @@ internal fun FriendTrackRow(track: NativeTrack,position: Int,selecting: Boolean,
             if(!compact && !selecting)IconButton(onClick=onToggle,modifier=Modifier.testTag("friend_select_action_$position")) {
                 Icon(FriendQueueIcon,"Выбрать ${track.displayTitle}, ${track.artist}")
             }
+            if(compact&&saved!=null&&(track.metadataError!=null||track.restricted||track.duration<=0))
+                Icon(FriendErrorIcon,"Недоступно в ВК",Modifier.size(24.dp),tint=MaterialTheme.colorScheme.error)
             when {
                 current->Row(verticalAlignment=Alignment.CenterVertically) {
                     val p=queue.progress
@@ -305,10 +307,10 @@ internal fun FriendTrackRow(track: NativeTrack,position: Int,selecting: Boolean,
                     else CircularProgressIndicator(Modifier.size(24.dp),strokeWidth=2.dp)
                     IconButton(onClick=onPause){Icon(FriendPauseIcon,"Приостановить очередь")}
                 }
-                compact && saved!=null->Icon(Icons.Default.Check,"Скачано",Modifier.size(24.dp))
+                compact && saved!=null->Icon(Icons.Default.CheckCircle,"Скачано",Modifier.size(24.dp),tint=MaterialTheme.colorScheme.tertiary)
                 saved!=null->FriendRowStatus(Icons.Default.CheckCircle,"Скачано",MaterialTheme.colorScheme.tertiary)
-                track.metadataError!=null->FriendRowStatus(FriendErrorIcon,"Ошибка данных",MaterialTheme.colorScheme.error)
-                track.restricted||track.duration==0->FriendRowStatus(FriendErrorIcon,"Недоступно",MaterialTheme.colorScheme.error)
+                track.metadataError!=null->if(compact)Icon(FriendErrorIcon,"Ошибка данных",Modifier.size(24.dp),tint=MaterialTheme.colorScheme.error)else FriendRowStatus(FriendErrorIcon,"Ошибка данных",MaterialTheme.colorScheme.error)
+                track.restricted||track.duration==0->if(compact)Icon(FriendErrorIcon,"Недоступно",Modifier.size(24.dp),tint=MaterialTheme.colorScheme.error)else FriendRowStatus(FriendErrorIcon,"Недоступно",MaterialTheme.colorScheme.error)
                 taskState=="FAILED"->FriendRowStatus(FriendErrorIcon,"Не скачано",MaterialTheme.colorScheme.error)
                 taskState in setOf("PENDING","RUNNING")->FriendRowStatus(FriendQueueIcon,if(queue.status=="PAUSED")"На паузе" else "В очереди",MaterialTheme.colorScheme.primary)
                 else->IconButton(onClick=onDownload,enabled=enabled,modifier=Modifier.testTag("friend_download_$position")){Icon(DownloadIcon,"Скачать ${track.displayTitle}, ${track.artist}")}

@@ -168,6 +168,16 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
     }
     var aboutOpen by rememberSaveable {mutableStateOf(false)}
     var accessOpen by rememberSaveable {mutableStateOf(false)}
+    val diagnosticAuthScreen=accessOpen||state.stage=="browser_auth"||state.stage=="configure"
+    DisposableEffect(diagnosticAuthScreen) {
+        if(diagnosticAuthScreen)Diagnostics.authorizationScreen(true)
+        onDispose{if(diagnosticAuthScreen)Diagnostics.authorizationScreen(false)}
+    }
+    LaunchedEffect(destination,category,state.selected?.key,playerExpanded,aboutOpen,diagnosticAuthScreen) {
+        if(!diagnosticAuthScreen)Diagnostics.event("music_navigation",mapOf("destination" to destination.name,
+            "category" to category.name,"collection_open" to (state.selected!=null),"player_open" to playerExpanded,"about_open" to aboutOpen))
+    }
+
     var toolsOpen by rememberSaveable {mutableStateOf(false)}
     DisposableEffect(lifecycle,model,destination,playerExpanded,aboutOpen,accessOpen) {
         model.friends.setPreviewVisible(destination==MusicDestination.FRIENDS&&!playerExpanded&&!aboutOpen&&!accessOpen)
@@ -468,7 +478,8 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
                     if (openLinkInVk(context, url)) model.dismissMusicLink()
                 },
                 onDownload = model::downloadLinkedTrack,
-                onShare = ::shareLink, onPaste = { linkInputOpen = true }, preview = model::previewArtwork)
+                onShare = ::shareLink, onPaste = { linkInputOpen = true }, preview = model::previewArtwork,
+                saved = savedById.mapValues{it.value.file}, onOpenSaved = {openFile(it)})
         } else if(destination==MusicDestination.SEARCH) {
             musicSearchItems(searchState,model::searchMusic,model::retryMusicSearch,model::moreMusicSearch,
                 onPlay={index->

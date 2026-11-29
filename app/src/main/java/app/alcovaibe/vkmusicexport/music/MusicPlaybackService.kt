@@ -1,5 +1,6 @@
 package app.alcovaibe.vkmusicexport.music
 
+import app.alcovaibe.vkmusicexport.diagnostics.Diagnostics
 import android.app.PendingIntent
 import android.app.NotificationManager
 import android.content.Intent
@@ -77,6 +78,7 @@ class MusicPlaybackService : MediaSessionService() {
     private val offlineSourceFactory by lazy{PlaybackMediaSource.factory(this,offline=true)}
     override fun onCreate() {
         super.onCreate()
+        Diagnostics.event("playback_service_created")
         val notificationProvider=DefaultMediaNotificationProvider.Builder(this).setNotificationIdProvider{notificationId}.build()
         setMediaNotificationProvider(object: MediaNotification.Provider by notificationProvider {
             override fun createNotification(session: MediaSession,buttons: ImmutableList<CommandButton>,
@@ -149,16 +151,22 @@ class MusicPlaybackService : MediaSessionService() {
         }).build().also{addSession(it)}
         player.addListener(object: Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int){
+                Diagnostics.event("playback_state",mapOf("state" to playbackState,"index" to player.currentMediaItemIndex,"play_when_ready" to player.playWhenReady))
                 updateIdleNotificationMode(player.playbackState!=Player.STATE_IDLE)
                 trace{"state=$playbackState,index=${player.currentMediaItemIndex},ready=${player.playWhenReady}"}
+            }
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean,reason: Int) {
+                Diagnostics.event("playback_intent",mapOf("play_when_ready" to playWhenReady,"reason" to reason,"index" to player.currentMediaItemIndex))
             }
             override fun onEvents(player: Player,events: Player.Events){publish(
                 events.contains(Player.EVENT_TIMELINE_CHANGED)||events.contains(Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED),
                 events.contains(Player.EVENT_POSITION_DISCONTINUITY)||events.contains(Player.EVENT_PLAY_WHEN_READY_CHANGED)||events.contains(Player.EVENT_IS_PLAYING_CHANGED))}
             override fun onMediaItemTransition(mediaItem: MediaItem?,reason: Int) {
+                Diagnostics.event("playback_transition",mapOf("index" to player.currentMediaItemIndex,"reason" to reason))
                 if(loadingIndex!=player.currentMediaItemIndex){loadingIndex=player.currentMediaItemIndex;refreshedIndex=-1;failure=null;loadCover()}
             }
             override fun onPlayerError(error: PlaybackException) {
+                Diagnostics.failure("playback_error",error,mapOf("code" to error.errorCode,"index" to player.currentMediaItemIndex))
                 // Signed links may expire while paused. Resolve the exact ID once again, preserving position.
                 val status=generateSequence<Throwable>(error){it.cause}.filterIsInstance<androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode
                 val index=player.currentMediaItemIndex
@@ -205,6 +213,9 @@ class MusicPlaybackService : MediaSessionService() {
     }
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo)=mediaSession
     override fun onStartCommand(intent: Intent?,flags: Int,startId: Int): Int {
+        Diagnostics.event("playback_service_command",mapOf("command" to when(intent?.action){
+            PlaybackRuntime.START->"queue_start";NOTIFICATION_STOP->"notification_stop";Intent.ACTION_MEDIA_BUTTON->"media_button";else->"other"
+        }))
         trace { "intent:action=${intent?.action},id=$startId:"+buttonDetails(intent) }
         if(intent?.action==NOTIFICATION_STOP) {
             if(intent.data==notificationStopUri(notificationId)&&entries.isNotEmpty()) {
@@ -265,6 +276,7 @@ class MusicPlaybackService : MediaSessionService() {
         entries=items;readSession=session;failure=null;artWork?.cancel();artwork=null;lastArtIndex=-1;loadingIndex=-1;refreshedIndex=-1
     }
     private fun start(request: PlaybackRuntime.Request) {
+        Diagnostics.event("playback_queue_started",mapOf("count" to request.selection.entries.size,"start" to request.selection.start,"restored" to (request.restored!=null)))
         val record=request.restored
         installMetadata(record?.id?:request.id,request.selection.entries,request.session)
         // Finish restoring the playlist configuration before the playback thread
@@ -317,6 +329,7 @@ class MusicPlaybackService : MediaSessionService() {
         val expectedSession=readSession;val run=serial
         return PlaybackMediaSource(item(i,entry),onlineSourceFactory,localFactory=offlineSourceFactory) {
                 try {
+                    Diagnostics.event("playback_source_resolve",mapOf("index" to i,"offline" to entry.offline))
                     val uri=if(entry.offline) {
                         musicCheck(!MaintenanceRuntime.busy,MusicError.BUSY)
                         withContext(Dispatchers.IO) {
@@ -345,8 +358,10 @@ class MusicPlaybackService : MediaSessionService() {
                         sessions.continueRead(before)
                         Uri.parse(MediaAddress.require(resolved.url).toString())
                     }
+                    Diagnostics.event("playback_source_ready",mapOf("index" to i,"offline" to entry.offline))
                     currentCoroutineContext().ensureActive();uri
                 }catch(e: CancellationException){throw e}catch(e: Exception) {
+                    Diagnostics.failure("playback_source_failure",e,mapOf("index" to i,"offline" to entry.offline))
                     withContext(Dispatchers.Main){if(serial==run&&player.currentMediaItemIndex==i)failure=if(entry.offline&&(e as? MusicFailure)?.code!=MusicError.BUSY)"Сохранённый файл изменился или недоступен. Обнови список и проверь сохранённые файлы." else (e as? MusicFailure)?.code?.label?:"Не удалось открыть аудио."}
                     throw e
                 }
@@ -436,6 +451,7 @@ class MusicPlaybackService : MediaSessionService() {
     internal fun repeat(){player.repeatMode=when(player.repeatMode){Player.REPEAT_MODE_OFF->Player.REPEAT_MODE_ALL;Player.REPEAT_MODE_ALL->Player.REPEAT_MODE_ONE;else->Player.REPEAT_MODE_OFF};publish()}
     internal fun stopPlayback(){serial++;queueId=null;pendingOrder=null;entries=emptyList();artWork?.cancel();player.stop();player.clearMediaItems();stopSelf()}
     override fun onDestroy() {
+        Diagnostics.event("playback_service_destroyed")
         destroyed=true
         trace{"destroy"}
         saveCheckpoint(force=true)

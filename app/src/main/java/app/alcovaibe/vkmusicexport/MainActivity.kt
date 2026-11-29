@@ -31,6 +31,18 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 
 class MainActivity : ComponentActivity() {
+    private var diagnosticDownX=0f
+    private var diagnosticDownY=0f
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        when(event.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN->{diagnosticDownX=event.x;diagnosticDownY=event.y}
+            android.view.MotionEvent.ACTION_UP->{
+                val slop=android.view.ViewConfiguration.get(this).scaledTouchSlop
+                Diagnostics.interaction(if(kotlin.math.abs(event.x-diagnosticDownX)>slop||kotlin.math.abs(event.y-diagnosticDownY)>slop)"gesture" else "tap")
+            }
+        }
+        return super.dispatchTouchEvent(event)
+    }
     private val updates: app.alcovaibe.vkmusicexport.updates.UpdateViewModel by viewModels()
     private val nativeMusic: app.alcovaibe.vkmusicexport.music.NativeMusicViewModel by viewModels()
     private fun openNotification(intent: Intent?) {

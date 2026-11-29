@@ -20,6 +20,11 @@ object Diagnostics {
     private val monitor = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "diagnostics-watchdog").apply { isDaemon = true } }
     private var journal: RunJournal? = null
     private lateinit var app: Context
+    private var crashes: CrashSnapshots?=null
+    private val authorizationScreens=java.util.concurrent.atomic.AtomicInteger()
+    fun authorizationScreen(open: Boolean){if(open)authorizationScreens.incrementAndGet()else authorizationScreens.updateAndGet{(it-1).coerceAtLeast(0)}}
+    fun interaction(kind: String){if(authorizationScreens.get()==0)event("ui_interaction",mapOf("kind" to kind))}
+    fun failure(type: String,error: Throwable,fields: Map<String,Any?> = emptyMap()){event(type,fields+mapOf("exception" to ExceptionSnapshot.capture(error)))}
     @Volatile private var enabled = false
     private val pingPending = java.util.concurrent.atomic.AtomicBoolean(false)
     @Volatile private var pingSent = SystemClock.elapsedRealtime()
@@ -28,7 +33,7 @@ object Diagnostics {
     private var lastStall = false
     fun start(context: Context) {
         if (enabled) return
-        app = context; enabled = true
+        app = context; crashes=CrashSnapshots(File(context.noBackupFilesDir,"diagnostic-crashes")); enabled = true
         Thread({
             writerAlive = true
             try { journal = RunJournal(File(app.noBackupFilesDir, "diagnostics"), monotonicNanos = SystemClock::elapsedRealtimeNanos) } catch (_: Exception) { ioFailures.incrementAndGet() }
@@ -48,15 +53,19 @@ object Diagnostics {
             "android" to Build.VERSION.RELEASE, "manufacturer" to Build.MANUFACTURER, "model" to Build.MODEL))
         val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            // Exception message/cause may contain credentials. Only class and app code locations.
-            event("uncaught_exception", mapOf("kind" to Privacy.messageKind(error.javaClass.simpleName),
-                "main_thread" to (thread === Looper.getMainLooper().thread),
-                "app_frames" to error.stackTrace.filter { it.className.startsWith("app.alcovaibe.vkmusicexport.") }
-                    .take(12).joinToString(";") { "${it.className}.${it.methodName}:${it.lineNumber}" }))
-            val done = CountDownLatch(1)
-            queue.offer(Item(action = { try { journal?.sync() } finally { done.countDown() } }))
-            done.await(750, TimeUnit.MILLISECONDS)
-            previousHandler?.uncaughtException(thread, error) ?: Process.killProcess(Process.myPid())
+            try {
+                // Sync directly before touching the bounded asynchronous writer queue.
+                val record=CrashSnapshots.record(error,Process.myPid(),thread===Looper.getMainLooper().thread)
+                runCatching{crashes?.save(record)}
+                event("uncaught_exception",mapOf("main_thread" to (thread===Looper.getMainLooper().thread),"exception" to record["exception"]))
+                val done = CountDownLatch(1)
+                queue.offer(Item(action = { try { journal?.sync() } finally { done.countDown() } }))
+                done.await(750, TimeUnit.MILLISECONDS)
+            }catch(_: Throwable) {
+                // A diagnostic failure (including an exhausted heap) must not replace the original crash.
+            }finally {
+                previousHandler?.uncaughtException(thread, error) ?: Process.killProcess(Process.myPid())
+            }
         }
         var healthTick = 0
         monitor.scheduleAtFixedRate({
@@ -76,13 +85,16 @@ object Diagnostics {
     }
     fun foreground(value: Boolean) { foreground = value }
     @Synchronized fun event(type: String, fields: Map<String, Any?> = emptyMap()) {
-        if (!enabled) return
+        if (!enabled || !DiagnosticPolicy.allowed(type,fields)) return
+        if(authorizationScreens.get()>0&&type !in setOf("uncaught_exception","journal_health","main_thread_stall","main_thread_recovered")&&
+            !type.startsWith("activity_")&&!type.startsWith("network_"))return
         fun record(name: String, data: Map<String, Any?>): Item {
             val seq = sequence.incrementAndGet()
             return Item(buildJsonObject {
                 put("capture_seq", seq); put("time", Instant.now().toString()); put("wall_ms", System.currentTimeMillis())
                 put("elapsed_ns", SystemClock.elapsedRealtimeNanos()); put("type", name)
                 put("data", buildJsonObject { data.forEach { (k,v) -> when (v) {
+                    is JsonElement -> put(k,v)
                     is Boolean -> put(k,v); is Number -> put(k,v); null -> put(k, JsonNull)
                     else -> put(k,v.toString().take(4096))
                 } } })
@@ -116,7 +128,7 @@ object Diagnostics {
                 val j = checkNotNull(journal) { "Journal unavailable" }; j.sync()
                 val id = if (previous) j.previous() ?: error("No previous run") else j.runId
                 val output = java.io.StringWriter()
-                j.writeExport(output, id, writerHealth())
+                j.writeExport(output, id, writerHealth(), crashRecords=crashes?.read())
                 future.complete(output.toString())
             } catch (e: Exception) { future.completeExceptionally(e) }
         }), 3, TimeUnit.SECONDS)) { "Journal busy" }
@@ -140,7 +152,7 @@ object Diagnostics {
                 val temporary = File(dir, file.name + ".tmp")
                 try {
                     temporary.outputStream().bufferedWriter(Charsets.UTF_8).use {
-                        j.writeExport(it, id, writerHealth())
+                        j.writeExport(it, id, writerHealth(), crashRecords=crashes?.read())
                     }
                     java.nio.file.Files.move(temporary.toPath(), file.toPath(),
                         java.nio.file.StandardCopyOption.REPLACE_EXISTING)
@@ -153,7 +165,7 @@ object Diagnostics {
 
     fun shareFile(json: String,previous: Boolean=false): File {
         val dir = File(app.cacheDir, "diagnostic-export").apply { mkdirs() }
-        // Single bounded export file, <= ~3.1 MB; retained logs <=15 MB total.
+        // One export file per menu action; retained journals are bounded to five runs.
         return File(dir, if(previous)"vk-music-diagnostics-previous.json" else "vk-music-diagnostics.json").apply { writeText(json) }
     }
 }
