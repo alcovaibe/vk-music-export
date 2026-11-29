@@ -32,35 +32,27 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 # Resolve an actual navigation target from the accessibility hierarchy instead of
 # assuming that the unauthenticated home can scroll or using fixed coordinates.
 tap_nav() {
-  local label="$1" sample="$2" coords x y
-  local dump="r8-evidence/nav-$sample.xml"
-  adb shell rm -f /sdcard/r8-window.xml
-  adb shell uiautomator dump /sdcard/r8-window.xml >/dev/null
-  adb exec-out cat /sdcard/r8-window.xml > "$dump"
-  coords=$(python3 - "$dump" "$label" <<'PY'
-import re
-import sys
-import xml.etree.ElementTree as ET
-
-path, label = sys.argv[1:]
-points = set()
-for node in ET.parse(path).iter('node'):
-    if node.get('package') != 'app.alcovaibe.vkmusicexport':
-        continue
-    if label not in (node.get('text'), node.get('content-desc')):
-        continue
-    match = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', node.get('bounds', ''))
-    if match:
-        left, top, right, bottom = map(int, match.groups())
-        if right > left and bottom > top:
-            points.add(((left + right) // 2, (top + bottom) // 2))
-if len(points) != 1:
-    raise SystemExit(f'Expected one visible navigation target {label!r}, found {len(points)}')
-print(*points.pop())
-PY
-  )
-  read -r x y <<< "$coords"
-  adb shell input tap "$x" "$y"
+  local label="$1" sample="$2" action x y attempt coords dump
+  # am start -W can return before Compose draws. Keep each observation as evidence,
+  # and recover only the emulator's System UI ANR, never an application ANR.
+  for attempt in {1..10}; do
+    dump="r8-evidence/nav-$sample-attempt-$attempt.xml"
+    adb shell rm -f /sdcard/r8-window.xml
+    if adb shell uiautomator dump /sdcard/r8-window.xml >/dev/null &&
+       adb exec-out cat /sdcard/r8-window.xml > "$dump" &&
+       coords=$(python3 tools/r8-navigation-target.py "$dump" "$label"); then
+      read -r action x y <<< "$coords"
+      adb shell input tap "$x" "$y"
+      if [[ "$action" == tap ]]; then
+        return 0
+      fi
+      echo "Emulator System UI ANR: requested Wait (attempt $attempt)"
+    fi
+    sleep 1
+  done
+  echo "Navigation target '$label' did not become available after 10 observations" >&2
+  dump_crash
+  return 1
 }
 # Keep five real cold/hot command samples and a frame dump from each process.
 # Force-stopping between samples discards the previous process's frame history.
