@@ -70,7 +70,9 @@ internal fun LazyListScope.linkedMusicItems(
     onDownload: (LinkedMusic, Int) -> Unit,
     onShare: (String) -> Unit,
     onPaste: () -> Unit,
-    preview: (NativeTrack) -> String?
+    preview: (NativeTrack) -> String?,
+    saved: Map<String,PublishedAudio> = emptyMap(),
+    onOpenSaved: (PublishedAudio) -> Unit = {}
 ) {
     item("vk_link_actions") {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -118,7 +120,8 @@ internal fun LazyListScope.linkedMusicItems(
     itemsIndexed(music.page.tracks, key = { index, track -> "vk_link_${index}_${track.id}" }) { index, track ->
         val playable = track.duration > 0 && !track.restricted && track.metadataError == null
         val trackUrl = VkMusicLinks.track(track.id, track.accessKey)?.url
-        MusicTrackRow(track, index + 1, preview = preview(track) ?: collection?.photo, compact = collection != null, enabled = canDownload,
+        val copy=saved[track.id]
+        MusicTrackRow(track, index + 1, saved=copy, onOpen=copy?.let{file->{onOpenSaved(file)}}, preview = preview(track) ?: collection?.photo, compact = collection != null, enabled = canDownload,
             onPlay = if (playable) ({ onPlay(music, index) }) else null,
             onDownload = if (playable) ({ onDownload(music, index) }) else null,
             onShare = trackUrl?.let { url -> { onShare(url) } },

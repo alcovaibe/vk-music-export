@@ -468,7 +468,8 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
                     if (openLinkInVk(context, url)) model.dismissMusicLink()
                 },
                 onDownload = model::downloadLinkedTrack,
-                onShare = ::shareLink, onPaste = { linkInputOpen = true }, preview = model::previewArtwork)
+                onShare = ::shareLink, onPaste = { linkInputOpen = true }, preview = model::previewArtwork,
+                saved = savedById.mapValues{it.value.file}, onOpenSaved = {openFile(it)})
         } else if(destination==MusicDestination.SEARCH) {
             musicSearchItems(searchState,model::searchMusic,model::retryMusicSearch,model::moreMusicSearch,
                 onPlay={index->
