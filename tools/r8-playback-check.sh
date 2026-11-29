@@ -29,19 +29,58 @@ python3 tools/verify-r8-evidence.py "$api" || { dump_crash; exit 1; }
 cat "r8-evidence/playback-api-$api.json"
 # AGP may remove the tested package after instrumentation; reinstall the same minified bytes.
 adb install -r app/build/outputs/apk/release/app-release.apk
-# Keep observed cold/warm startup and graphics data, without inferring physical-device budgets.
+# Resolve an actual navigation target from the accessibility hierarchy instead of
+# assuming that the unauthenticated home can scroll or using fixed coordinates.
+tap_nav() {
+  local label="$1" sample="$2" coords x y
+  local dump="r8-evidence/nav-$sample.xml"
+  adb shell rm -f /sdcard/r8-window.xml
+  adb shell uiautomator dump /sdcard/r8-window.xml >/dev/null
+  adb exec-out cat /sdcard/r8-window.xml > "$dump"
+  coords=$(python3 - "$dump" "$label" <<'PY'
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+path, label = sys.argv[1:]
+points = set()
+for node in ET.parse(path).iter('node'):
+    if node.get('package') != 'app.alcovaibe.vkmusicexport':
+        continue
+    if label not in (node.get('text'), node.get('content-desc')):
+        continue
+    match = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', node.get('bounds', ''))
+    if match:
+        left, top, right, bottom = map(int, match.groups())
+        if right > left and bottom > top:
+            points.add(((left + right) // 2, (top + bottom) // 2))
+if len(points) != 1:
+    raise SystemExit(f'Expected one visible navigation target {label!r}, found {len(points)}')
+print(*points.pop())
+PY
+  )
+  read -r x y <<< "$coords"
+  adb shell input tap "$x" "$y"
+}
+# Keep five real cold/hot command samples and a frame dump from each process.
+# Force-stopping between samples discards the previous process's frame history.
+# Capture before that happens, and exercise real in-app navigation after launch.
+: > r8-evidence/frames.txt
 for sample in 1 2 3 4 5; do
   adb shell am force-stop app.alcovaibe.vkmusicexport
   adb shell am start -W -n app.alcovaibe.vkmusicexport/.MainActivity > "r8-evidence/cold-$sample.txt"
   adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME > /dev/null
   adb shell am start -W -n app.alcovaibe.vkmusicexport/.MainActivity > "r8-evidence/warm-$sample.txt"
   cat "r8-evidence/cold-$sample.txt" "r8-evidence/warm-$sample.txt"
+  tap_nav 'Сохранённое' "$sample-saved"
+  sleep 1
+  tap_nav 'Библиотека' "$sample-library"
+  sleep 1
+  adb shell dumpsys gfxinfo app.alcovaibe.vkmusicexport framestats > "r8-evidence/frames-$sample.txt"
+  cat "r8-evidence/frames-$sample.txt" >> r8-evidence/frames.txt
+  printf '\n' >> r8-evidence/frames.txt
 done
-# Retain the last real cold/warm launch frames. The unauthenticated home can
-# be idle/non-scrollable; resetting here would erase every rendered sample.
-# This is launcher/home evidence, not a large-library scrolling benchmark.
-for sample in 1 2 3 4 5; do adb shell input swipe 360 1200 360 450 250; done
-adb shell dumpsys gfxinfo app.alcovaibe.vkmusicexport framestats > r8-evidence/frames.txt
+# This is launcher/home/navigation evidence, not a large-library scrolling benchmark.
 adb shell dumpsys meminfo app.alcovaibe.vkmusicexport > r8-evidence/memory.txt
 python3 tools/summarize-r8-performance.py "$api"
 cat "r8-evidence/performance-api-$api.json"

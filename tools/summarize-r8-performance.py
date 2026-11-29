@@ -38,7 +38,9 @@ def summarize(root, api):
                 discarded+=1;continue
             frames.append(duration)
         except (ValueError,KeyError,IndexError):raise ValueError('Malformed frame sample')
-    return {'schema':2,'api':api,'subject':'AVD launcher/home with synthetic offline fixture; not a 20k library scroll benchmark',
+    if not frames:
+        raise ValueError(f'No valid frame samples ({discarded} discarded)')
+    return {'schema':2,'api':api,'subject':'AVD launcher/home/navigation with synthetic offline fixture; not a 20k library scroll benchmark',
             'warm_metric':'ActivityManager command WaitTime; not app warm startup or TTID',
             'startup':startup,'frame_ms':percentiles(frames),'discarded_frames':discarded}
 
