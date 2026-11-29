@@ -2,6 +2,8 @@ package app.alcovaibe.vkmusicexport.music
 
 import android.content.Context
 import android.content.Intent
+import app.alcovaibe.vkmusicexport.diagnostics.Diagnostics
+import app.alcovaibe.vkmusicexport.diagnostics.Privacy
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -58,19 +60,24 @@ internal object PlaybackRuntime {
     internal suspend fun restoreHistory(): PlaybackCheckpoint?=verifiedRestore()
     internal suspend fun flushHistory(){history?.flush()}
     fun prepare(context: Context,start: Int=-1,collectionShuffle: Boolean?=null,build: ()->List<PlaybackEntry>) {
+        Diagnostics.event("playback_prepare",mapOf("start" to start,"shuffle" to collectionShuffle))
         initialize(context);val application=context.applicationContext;val g=++generation
         scope.launch {
             try {
                 val entries=withContext(Dispatchers.Default){build()}
                 if(g==generation)play(application,entries,start,collectionShuffle=collectionShuffle)
-            }catch(e: CancellationException){throw e}catch(_: Exception) {
+            }catch(e: CancellationException){throw e}catch(e: Exception) {
+                Diagnostics.failure("playback_prepare_failure",e)
                 if(g==generation)mutable.update{it.copy(error="Не удалось подготовить очередь. Повтори выбор трека.")}
             }
         }
     }
     fun play(context: Context,entries: List<PlaybackEntry>,start: Int=-1,position: Long=0, collectionShuffle: Boolean?=null) {
         initialize(context)
-        val selected=PlaybackLists.select(entries,if(start==-1)PlaybackLists.firstPlayable(entries)else start)?:return
+        val selected=PlaybackLists.select(entries,if(start==-1)PlaybackLists.firstPlayable(entries)else start)
+        Diagnostics.event("playback_selection",mapOf("count" to entries.size,"start" to start,"accepted" to (selected!=null),
+            "track" to entries.getOrNull(start)?.let{Privacy.alias("track",it.track.id)}))
+        if(selected==null)return
         val queue = if (collectionShuffle == true) selected.copy(start = selected.entries.indices.random()) else selected
         enqueue(context,queue,position,null,collectionShuffle)
     }
@@ -89,33 +96,38 @@ internal object PlaybackRuntime {
                 if(g!=generation)return@launch
                 val request=Request(UUID.randomUUID().toString(),selected,session,position.coerceAtLeast(0),record,collectionShuffle);pending=request
                 ContextCompat.startForegroundService(application,Intent(application,MusicPlaybackService::class.java).setAction(START).putExtra("request",request.id))
-            }catch(e: CancellationException){throw e}catch(_: Exception) {
+            }catch(e: CancellationException){throw e}catch(e: Exception) {
+                Diagnostics.failure("playback_start_failure",e)
                 if(g==generation){pending=null;mutable.update{it.copy(error="Не удалось начать воспроизведение. Проверь доступ и повтори.")}}
             }
         }
     }
     private fun resume(record: PlaybackCheckpoint){app?.let{enqueue(it,PlaybackSelection(record.entries,record.cursor.index),record.cursor.positionMs,record)}}
     fun toggle(context: Context) {
+        Diagnostics.button("playback_toggle")
         val current=service
         if(current?.hasQueue==true)current.toggle()
         else restored?.let(::resume)
     }
     fun playIndex(index: Int) {
+        Diagnostics.button("playback_queue_select")
         if(index !in state.value.entries.indices)return
         if(service?.hasQueue==true)service?.playIndex(index)
         else restored?.let{resume(it.copy(cursor=it.cursor.copy(index=index,positionMs=0)))}
     }
-    fun next(){if(service?.hasQueue==true)service?.next()else restored?.let{r->r.adjacent(1)?.let{resume(r.copy(cursor=r.cursor.copy(index=it,positionMs=0)))}}}
-    fun previous(){if(service?.hasQueue==true)service?.previous()else restored?.let{r->
+    fun next(){Diagnostics.button("playback_next");if(service?.hasQueue==true)service?.next()else restored?.let{r->r.adjacent(1)?.let{resume(r.copy(cursor=r.cursor.copy(index=it,positionMs=0)))}}}
+    fun previous(){Diagnostics.button("playback_previous");if(service?.hasQueue==true)service?.previous()else restored?.let{r->
         val at=if(r.cursor.positionMs>3000)r.cursor.index else r.adjacent(-1)?:r.cursor.index
         resume(r.copy(cursor=r.cursor.copy(index=at,positionMs=0)))
     }}
     private fun updatePaused(record: PlaybackCheckpoint){restored=record;mutable.value=record.pausedState();history?.save(record)}
     fun seek(position: Long) {
+        Diagnostics.button("playback_seek")
         if(service?.hasQueue==true)service?.seek(position)
         else restored?.let{updatePaused(it.copy(cursor=it.cursor.copy(positionMs=position.coerceIn(0,state.value.durationMs.coerceAtLeast(0)))))}
     }
     fun cycleMode() {
+        Diagnostics.button("playback_mode")
         val active = service
         if (active?.hasQueue == true) {
             active.cycleMode()
@@ -137,7 +149,7 @@ internal object PlaybackRuntime {
         }
     }
     fun repeat(){if(service?.hasQueue==true)service?.repeat()else restored?.let{updatePaused(it.copy(cursor=it.cursor.copy(repeat=when(it.cursor.repeat){0->2;2->1;else->0})))}}
-    fun stop(){generation++;pending=null;restored=null;service?.stopPlayback();expanded.value=false;mutable.value=PlaybackState();history?.save(null)}
+    fun stop(){Diagnostics.button("playback_stop");generation++;pending=null;restored=null;service?.stopPlayback();expanded.value=false;mutable.value=PlaybackState();history?.save(null)}
     fun stopOnline() {
         generation++ // Also fences a cold asynchronous restore during login/logout.
         if(restored?.entries?.any{!it.offline}==true||state.value.entries.any{!it.offline}||

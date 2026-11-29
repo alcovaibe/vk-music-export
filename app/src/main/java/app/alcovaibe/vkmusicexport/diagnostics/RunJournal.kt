@@ -40,7 +40,9 @@ class RunJournal(private val root: File, runId: String? = null,
             }
     }
     fun append(json: String) {
-        require(json.toByteArray().size <= 24_000)
+        require(json.toByteArray().size <= 128_000)
+        val incoming=Json.parseToJsonElement(json) as? JsonObject
+        if(incoming!=null&&!DiagnosticPolicy.allowed(incoming))return
         if (stream == null) open()
         if (bytes + json.toByteArray().size + 2048 > segmentLimit) {
             sync(); stream?.close(); stream = null; part++
@@ -73,8 +75,10 @@ class RunJournal(private val root: File, runId: String? = null,
      * Only valid complete JSON objects are included. The exported schema and
      * recovery counters remain the same as with the in-memory implementation.
      */
-    fun writeExport(writer: java.io.Writer, id: String = runId, writerHealth: JsonObject? = null) {
-        require(id == runId || id == previous())
+    fun writeExport(writer: java.io.Writer, id: String = runId, writerHealth: JsonObject? = null,
+                    includeRecent: Boolean = true, crashRecords: JsonArray? = null) {
+        val retained=root.listFiles().orEmpty().filter{it.isDirectory}.map{it.name}.sortedDescending()
+        require(id == runId || id in retained)
         var damaged = 0
         val directory = File(root, id)
         val parts = directory.listFiles()?.filter { it.extension == "ndjson" }
@@ -87,11 +91,11 @@ class RunJournal(private val root: File, runId: String? = null,
                     lines.forEach { line ->
                         // A killed write may leave an incomplete last record.
                         val parsed = runCatching { Json.parseToJsonElement(line) }.getOrNull()
-                        if (parsed is JsonObject) {
+                        if (parsed is JsonObject && DiagnosticPolicy.allowed(parsed)) {
                             if (!first) writer.append(',')
                             writer.append(parsed.toString())
                             first = false
-                        } else damaged++
+                        } else if(parsed !is JsonObject) damaged++
                     }
                 }
             }
@@ -104,13 +108,22 @@ class RunJournal(private val root: File, runId: String? = null,
         writer.append(",\"history_truncated\":")
             .append((parts.firstOrNull()?.nameWithoutExtension?.toIntOrNull()?.let { it > 0 } ?: false).toString())
         writer.append(",\"observability\":")
-            .append(JsonPrimitive("Chrome is external: the app observes intent dispatch and native lifecycle, not Chrome page loads, DOM, console, UA/Client Hints, cookies or requests. Native VK API and experimental device-pairing events contain partial metadata from the app's own HTTPS clients; they are not a complete network trace. Browser dispatch, returning to the app and pairing approval alone do not prove music access. CONNECTED requires a successful native music probe and encrypted credential storage. Retained earlier runs may contain partial WebView callbacks. Missing events do not prove absence of requests; process kill can lose queued or unsynced events. No shutdown event is not proof of a crash.").toString())
+            .append(JsonPrimitive("Includes up to five recent process journals and five separately persisted crash snapshots. Touch/gesture categories, app navigation, operations and playback are observed; input text, authorization events and Throwable messages are excluded. No Chrome page contents, cookies, credentials or signed media URLs are captured. Queue loss and damaged records are reported; process termination can still lose queued events. Absence of a crash record does not prove absence of a crash.").toString())
         writer.append(",\"events\":[")
         writeRecords(parts)
         writer.append("],\"recovery_invalid_records\":").append(damaged.toString())
         if (writerHealth != null) {
             writer.append(",\"writer_health\":").append(writerHealth.toString())
         }
+        if(includeRecent) {
+            writer.append(",\"recent_runs\":[")
+            retained.filter{it!=id}.take(maxRuns-1).forEachIndexed {index,other->
+                if(index>0)writer.append(',')
+                writeExport(writer,other,includeRecent=false)
+            }
+            writer.append(']')
+        }
+        crashRecords?.let{writer.append(",\"crashes\":").append(it.toString())}
         writer.append('}')
     }
 

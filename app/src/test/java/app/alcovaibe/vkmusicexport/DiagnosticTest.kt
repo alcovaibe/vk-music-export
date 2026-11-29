@@ -93,4 +93,58 @@ class DiagnosticTest {
             }
         } finally {root.deleteRecursively()}
     }
+    @Test fun bundledReportKeepsCrashRunAcrossIntermediateBackgroundRestartsAndFiltersOldAuth() {
+        val root=Files.createTempDirectory("diagnostic-bundle").toFile()
+        try {
+            RunJournal(root,"001").useJournal {journal->
+                journal.append("{\"type\":\"playback_selection\",\"data\":{\"accepted\":true}}")
+                journal.append("{\"type\":\"uncaught_exception\",\"data\":{\"kind\":\"test\"}}")
+                // Legacy records bypassed the new capture boundary: export must remove them too.
+                File(root,"001/0.ndjson").appendText("{\"type\":\"native_auth_phase\",\"data\":{\"stage\":\"secret-login\"}}\n")
+            }
+            RunJournal(root,"002").useJournal{it.append("{\"type\":\"process_attach\"}")}
+            RunJournal(root,"003").useJournal {journal->
+                journal.append("{\"type\":\"process_attach\"}")
+                val report=Json.parseToJsonElement(journal.export()).jsonObject
+                assertEquals("003",report.getValue("run_id").jsonPrimitive.content)
+                val recent=report.getValue("recent_runs").jsonArray
+                assertEquals(2,recent.size)
+                assertTrue(recent.any{it.jsonObject.getValue("events").jsonArray.any{event->event.jsonObject["type"]?.jsonPrimitive?.content=="uncaught_exception"}})
+                assertFalse(report.toString().contains("secret-login"))
+                assertFalse(report.toString().contains("native_auth_phase"))
+            }
+        }finally{root.deleteRecursively()}
+    }
+    @Test fun exceptionSnapshotsKeepCauseClassesAndFrameworkFramesWithoutMessages() {
+        val error=IllegalStateException("password=VERY_SECRET",java.io.IOException("https://secret/token"))
+        error.addSuppressed(IllegalArgumentException("otp=183947"))
+        val result=ExceptionSnapshot.capture(error)
+        val raw=result.toString()
+        assertTrue(raw.contains("java.lang.IllegalStateException"))
+        assertTrue(raw.contains("java.io.IOException"))
+        assertTrue(raw.contains("java.lang.IllegalArgumentException"))
+        assertTrue(result.getValue("chain").jsonArray.all{it.jsonObject.getValue("frames").jsonArray.isNotEmpty()})
+        for(secret in listOf("VERY_SECRET","https://secret","183947","password="))assertFalse(raw.contains(secret))
+    }
+    @Test fun crashSnapshotsSurviveRunRotationAndRemainBounded() {
+        val root=Files.createTempDirectory("diagnostic-crashes").toFile()
+        try {
+            repeat(8){CrashSnapshots(root).save(CrashSnapshots.record(IllegalArgumentException("secret"),it,false))}
+            val restored=CrashSnapshots(root).read()
+            assertEquals(5,restored.size)
+            assertEquals(5,root.listFiles()!!.size)
+            assertFalse(restored.toString().contains("secret"))
+        }finally{root.deleteRecursively()}
+    }
+    @Test fun authorizationEventsAndFieldsAreExcludedButMusicActionsRemain() {
+        for(event in listOf("native_auth_phase","native_auth_failed","native_access_renewal","browser_provider"))
+            assertFalse(DiagnosticPolicy.allowed(event,emptyMap()))
+        assertFalse(DiagnosticPolicy.allowed("native_button",mapOf("action" to "native_auth_submit_code")))
+        assertFalse(DiagnosticPolicy.allowed("native_music_request",mapOf("stage" to "identity")))
+        assertFalse(DiagnosticPolicy.allowed("example",mapOf("token" to "secret")))
+        assertTrue(DiagnosticPolicy.allowed("native_button",mapOf("action" to "playback_next")))
+        assertTrue(DiagnosticPolicy.allowed("playback_error",mapOf("code" to 2001)))
+    }
+    private inline fun RunJournal.useJournal(block: (RunJournal)->Unit) {try{block(this)}finally{close()}}
+
 }
