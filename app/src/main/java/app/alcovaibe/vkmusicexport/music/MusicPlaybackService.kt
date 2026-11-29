@@ -151,14 +151,12 @@ class MusicPlaybackService : MediaSessionService() {
         }).build().also{addSession(it)}
         player.addListener(object: Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int){
+                Diagnostics.event("playback_state",mapOf("state" to playbackState,"index" to player.currentMediaItemIndex,"play_when_ready" to player.playWhenReady))
                 updateIdleNotificationMode(player.playbackState!=Player.STATE_IDLE)
                 trace{"state=$playbackState,index=${player.currentMediaItemIndex},ready=${player.playWhenReady}"}
             }
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean,reason: Int) {
                 Diagnostics.event("playback_intent",mapOf("play_when_ready" to playWhenReady,"reason" to reason,"index" to player.currentMediaItemIndex))
-            }
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                Diagnostics.event("playback_state",mapOf("state" to playbackState,"index" to player.currentMediaItemIndex,"play_when_ready" to player.playWhenReady))
             }
             override fun onEvents(player: Player,events: Player.Events){publish(
                 events.contains(Player.EVENT_TIMELINE_CHANGED)||events.contains(Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED),
