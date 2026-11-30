@@ -2,6 +2,7 @@ package app.alcovaibe.vkmusicexport
 
 import android.app.Application
 import android.app.NotificationManager
+import android.app.Notification
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.activity.compose.setContent
@@ -38,7 +39,8 @@ class MaintenanceBackgroundDeviceTest {
         }
         android.util.Log.i("VKMaintenanceTest","Ready $origin; status=${MaintenanceRuntime.status.value}")
     }
-    private fun shell(command: String){ParcelFileDescriptor.AutoCloseInputStream(inst.uiAutomation.executeShellCommand(command)).use{it.readBytes()}}
+    private fun shell(command: String)=ParcelFileDescriptor.AutoCloseInputStream(inst.uiAutomation.executeShellCommand(command))
+        .use{it.readBytes().toString(Charsets.UTF_8).trim()}
     private fun isolated(real: Application,dir: File)=object: Application(){init{attachBaseContext(real)}
         override fun getNoBackupFilesDir()=File(dir,"private").apply{mkdirs()}
         override fun getFilesDir()=File(dir,"files").apply{mkdirs()}
@@ -49,6 +51,57 @@ class MaintenanceBackgroundDeviceTest {
             @Suppress("UNCHECKED_CAST")override fun <T: androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T=
                 NativeMusicViewModel(app,api,maintenanceBeforeItem=before) as T
         })[NativeMusicViewModel::class.java]
+
+    @Test fun completionNotificationSurvivesUpdateQuotaAfterActivityStops()=runBlocking<Unit> {
+        val real=ui.activity.application
+        val manager=real.getSystemService(NotificationManager::class.java)
+        val setting="max_notification_enqueue_rate"
+        val original=shell("settings get global $setting")
+        fun effectiveRate()=Regex("mMaxPackageEnqueueRate=([0-9.]+)")
+            .find(shell("dumpsys notification"))?.groupValues?.get(1)
+            ?:error("NotificationManager did not expose its effective enqueue rate")
+        val effective=effectiveRate()
+        val entered=CompletableDeferred<Unit>();val proceed=CompletableDeferred<Unit>()
+        var worker: Job?=null
+        try {
+            if(android.os.Build.VERSION.SDK_INT>=33)
+                shell("pm grant ${real.packageName} android.permission.POST_NOTIFICATIONS")
+            withContext(Dispatchers.IO){MaintenanceRuntime.initialize(real)}
+            manager.cancel(MaintenanceService.NOTIFICATION_ID)
+            ui.runOnUiThread {
+                MaintenanceRuntime.files.value=SavedFilesState(total=1)
+                worker=MaintenanceRuntime.launch(real,"saved_files_background",UUID.randomUUID().toString()) {
+                    MaintenanceRuntime.awaitAdmission()
+                    entered.complete(Unit);proceed.await()
+                    MaintenanceRuntime.files.value=SavedFilesState(processed=1,total=1)
+                }
+            }
+            withTimeout(20000){entered.await()}
+            until{manager.activeNotifications.any{it.id==MaintenanceService.NOTIFICATION_ID&&
+                it.notification.flags and Notification.FLAG_FOREGROUND_SERVICE!=0}}
+            ui.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+            // Force Android's real update quota only after the running FGS is visible.
+            // Await the server-side setting, rather than sleeping or hoping for CI load.
+            shell("settings put global $setting 0")
+            until{effectiveRate().toFloat()==0f}
+            proceed.complete(Unit)
+            until{!MaintenanceRuntime.busy}
+            assertEquals(MaintenancePhase.COMPLETED,MaintenanceRuntime.status.value.phase)
+            until{manager.activeNotifications.any{it.id==MaintenanceService.NOTIFICATION_ID&&
+                it.notification.extras.getString(Notification.EXTRA_TEXT).orEmpty().contains("Завершено")&&
+                it.notification.flags and Notification.FLAG_ONGOING_EVENT==0}}
+        }finally {
+            // Deleting an absent setting alone leaves NMS's cached zero rate in place.
+            shell("settings put global $setting $effective")
+            until{effectiveRate().toFloat()==effective.toFloat()}
+            if(original=="null")shell("settings delete global $setting")
+            else shell("settings put global $setting $original")
+            proceed.complete(Unit);MaintenanceRuntime.pause()
+            withTimeout(25000){worker?.join()}
+            ui.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+            manager.cancel(MaintenanceService.NOTIFICATION_ID)
+        }
+    }
 
     @Test fun allThreeOperationsContinueWithActivityStoppedAndViewModelClearedAndNotificationReopensProgress()=runBlocking {
         val real=ui.activity.application;lateinit var home: NativeMusicViewModel
