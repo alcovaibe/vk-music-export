@@ -8,7 +8,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.alcovaibe.vkmusicexport.music.*
-import app.alcovaibe.vkmusicexport.diagnostics.Diagnostics
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
@@ -81,7 +80,7 @@ class NativeAudioDeviceTest {
             assertTrue(MusicAccessStore(context).read()!!.renewal!!.parent.contains("PARENT_SECRET"))
             val bytes=file.readBytes();bytes[bytes.lastIndex]=(bytes.last().toInt() xor 1).toByte();file.writeBytes(bytes)
             assertThrows(Exception::class.java){vault.read()}
-            vault.save(MusicAccess(token,"Synthetic Client/1"));assertFalse(Diagnostics.export().contains(token))
+            vault.save(MusicAccess(token,"Synthetic Client/1"));assertDiagnosticReportExcludes(token)
         }finally{vault.delete()}
         // The typed overload appeared in API 33; verify the same providers on Q–S.
         fun provider(authority: String): android.content.pm.ProviderInfo? =

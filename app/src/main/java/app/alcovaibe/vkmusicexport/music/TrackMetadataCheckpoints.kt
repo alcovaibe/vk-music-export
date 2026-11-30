@@ -26,7 +26,18 @@ import java.io.ByteArrayOutputStream
 internal class TrackMetadataCheckpoints(private val db: SQLiteDatabase) {
     private data class Header(val id: String,val count: Int,val digest: String,val progress: TrackMetadataProgress)
     private fun legacy(owner: Long)="track-metadata-run:$owner"
-    private fun hash(raw: String)=MessageDigest.getInstance("SHA-256").digest(raw.toByteArray()).joinToString(""){"%02x".format(it.toInt() and 255)}
+    // Preserve the digest of the existing compact JSON array without constructing
+    // that multi-megabyte array String and its UTF-8 copy in the app heap.
+    private fun targetDigest(targets: List<TrackMetadataTarget>): String {
+        val digest=MessageDigest.getInstance("SHA-256")
+        digest.update('['.code.toByte())
+        targets.forEachIndexed { index,target ->
+            if(index>0)digest.update(','.code.toByte())
+            digest.update(rowPayload(target).toByteArray(Charsets.UTF_8))
+        }
+        digest.update(']'.code.toByte())
+        return digest.digest().joinToString(""){"%02x".format(it.toInt() and 255)}
+    }
     private inline fun <reified T> decode(raw: String): T=try{json.decodeFromString<T>(raw)}
         catch(_: Exception){throw MusicFailure(MusicError.STORAGE)}
     private inline fun <T> atomic(block:()->T): T {
@@ -101,7 +112,7 @@ internal class TrackMetadataCheckpoints(private val db: SQLiteDatabase) {
                 }
             }
         }
-        musicCheck(targets.size==h.count&&hash(json.encodeToString(targets))==h.digest,MusicError.STORAGE)
+        musicCheck(targets.size==h.count&&targetDigest(targets)==h.digest,MusicError.STORAGE)
         val p=h.progress
         TrackMetadataRun(owner,targets,p.next,p.updated,p.current,p.unavailable,p.skipped,p.failed,
             issues(owner,p.issueCount),p.error,h.id).also(::validate)
@@ -115,7 +126,7 @@ internal class TrackMetadataCheckpoints(private val db: SQLiteDatabase) {
     fun save(run: TrackMetadataRun)=atomic{writeFull(run)}
     private fun writeFull(run: TrackMetadataRun) {
         validate(run)
-        val payload=json.encodeToString(run.targets);val digest=hash(payload)
+        val digest=targetDigest(run.targets)
         val old=header(run.owner)
         if(old?.id==run.runId) {
             musicCheck(old.count==run.targets.size&&old.digest==digest&&run.next>=old.progress.next,MusicError.STORAGE)

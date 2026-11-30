@@ -5,7 +5,15 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.util.AtomicFile
-import kotlinx.serialization.json.*
+import android.util.JsonReader
+import android.util.JsonToken
+import android.util.MalformedJsonException
+import java.io.EOFException
+import java.io.FilterInputStream
+import java.io.InputStream
+import java.io.InputStreamReader
+import java.nio.charset.CharacterCodingException
+import java.nio.charset.CodingErrorAction
 import java.io.File
 import java.util.UUID
 
@@ -53,29 +61,63 @@ internal class DuplicateReceiptStore(context: Context): SQLiteOpenHelper(context
             arrayOf<Any>(h.owner,h.generation,h.snapshot,h.created,h.size,h.sequence,if(h.legacyKeys)1 else 0))
     }
     private fun importStatus(db: SQLiteDatabase)=db.rawQuery("SELECT status FROM duplicate_import WHERE singleton=1",null).use{if(it.moveToFirst())it.getString(0)else null}
-    private fun parseLegacy(bytes: ByteArray): Legacy?=try {
-        require(bytes.size<=MAX_JSON)
-        val obj=Json.parseToJsonElement(strictUtf8(bytes)).jsonObject
-        require(obj.getValue("schema").jsonPrimitive.int==2)
-        val owner=obj.getValue("owner").jsonPrimitive.long
-        val snapshot=obj.getValue("snapshot").jsonPrimitive.content
-        val created=obj.getValue("created").jsonPrimitive.long
-        require(owner>0&&created>=0&&DuplicateReceiptKeys.hex.matches(snapshot))
-        val checks=obj.getValue("checks").jsonObject;require(checks.size<=DuplicateReceiptKeys.MAX_CHECKS)
-        val rows=checks.map{(key,value)->
-            val row=value.jsonObject
-            Receipt(key,row.getValue("codec").jsonPrimitive.content,row.getValue("sha256").jsonPrimitive.content).also {
-                require(DuplicateReceiptKeys.hex.matches(it.key)&&it.codec in setOf("mp3","m4a")&&DuplicateReceiptKeys.hex.matches(it.sha256))
-            }
+    private fun parseLegacy(input: InputStream): Legacy?=try {
+        // Bound bytes, not a decoded String/tree. IO errors still abort the
+        // transaction for retry; malformed/oversized archives remain untouched.
+        val bounded=object: FilterInputStream(input) {
+            private var bytes=0L
+            private fun counted(n: Int): Int {if(n>0){bytes+=n;require(bytes<=MAX_JSON)};return n}
+            override fun read(): Int=super.read().also{if(it>=0)counted(1)}
+            override fun read(buffer: ByteArray,offset: Int,length: Int)=counted(input.read(buffer,offset,length))
         }
-        Legacy(owner,snapshot,created,rows)
-    }catch(_: Exception){null} // Parsing only. IO and SQLite failures remain retryable.
+        val decoder=Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
+            .onUnmappableCharacter(CodingErrorAction.REPORT)
+        JsonReader(InputStreamReader(bounded,decoder)).use { reader ->
+            var schema: Int?=null;var owner: Long?=null;var snapshot: String?=null;var created: Long?=null
+            var rows: List<Receipt>?=null
+            reader.beginObject()
+            while(reader.hasNext())when(reader.nextName()) {
+                "schema"->schema=reader.nextString().toInt()
+                "owner"->owner=reader.nextString().toLong()
+                "snapshot"->snapshot=reader.nextString()
+                "created"->created=reader.nextString().toLong()
+                "checks"->{
+                    val checks=LinkedHashMap<String,Receipt>()
+                    reader.beginObject()
+                    while(reader.hasNext()) {
+                        val key=reader.nextName()
+                        var codec: String?=null;var sha: String?=null
+                        reader.beginObject()
+                        while(reader.hasNext())when(reader.nextName()) {
+                            "codec"->codec=reader.nextString()
+                            "sha256"->sha=reader.nextString()
+                            else->reader.skipValue()
+                        }
+                        reader.endObject()
+                        require(DuplicateReceiptKeys.hex.matches(key)&&codec in setOf("mp3","m4a")&&
+                            sha!=null&&DuplicateReceiptKeys.hex.matches(sha))
+                        checks[key]=Receipt(key,codec!!,sha!!)
+                        require(checks.size<=DuplicateReceiptKeys.MAX_CHECKS)
+                    }
+                    reader.endObject();rows=checks.values.toList()
+                }
+                else->reader.skipValue()
+            }
+            reader.endObject()
+            require(reader.peek()==JsonToken.END_DOCUMENT&&schema==2&&owner!=null&&owner!!>0&&created!=null&&created!!>=0&&
+                snapshot!=null&&DuplicateReceiptKeys.hex.matches(snapshot!!)&&rows!=null)
+            Legacy(owner!!,snapshot!!,created!!,rows!!)
+        }
+    }catch(_: MalformedJsonException){null}
+     catch(_: EOFException){null}
+     catch(_: CharacterCodingException){null}
+     catch(_: IllegalArgumentException){null}
+     catch(_: IllegalStateException){null}
     private fun ensureImported(db: SQLiteDatabase,now: Long) {
         if(importStatus(db)!=null)return
         var status="absent"
         if(legacy.baseFile.exists()||File(legacy.baseFile.path+".bak").exists()) {
-            val bytes=legacy.openRead().use{it.readAtMost(MAX_JSON+1)}
-            val old=parseLegacy(bytes)
+            val old=legacy.openRead().use(::parseLegacy)
             status=when{old==null->"invalid";!DuplicateReceiptKeys.fresh(old.created,now)->"expired";else->"imported"}
             if(old!=null&&status=="imported") {
                 old.rows.forEachIndexed{i,row->insert(db,old.owner,row.key,i.toLong(),DuplicateSignature(row.codec,row.sha256))}

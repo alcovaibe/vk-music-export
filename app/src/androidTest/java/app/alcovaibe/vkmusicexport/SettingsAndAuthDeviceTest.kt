@@ -9,7 +9,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModel
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import app.alcovaibe.vkmusicexport.diagnostics.Diagnostics
 import app.alcovaibe.vkmusicexport.music.*
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.delay
@@ -118,8 +117,7 @@ class NativeBrowserAuthDeviceTest {
                 assertEquals(fresh,vault.read()!!.token)
                 assertEquals(1,model.state.value.page!!.tracks.size)
             }
-            val log=Diagnostics.export()
-            for(secret in listOf(old,fresh,anon,hash))assertFalse(log.contains(secret))
+            assertDiagnosticReportExcludes(old,fresh,anon,hash)
         }finally{
             instrumentation.runOnMainSync{store.clear()}
             vault.delete()
