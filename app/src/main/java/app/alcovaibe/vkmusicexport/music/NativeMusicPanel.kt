@@ -256,6 +256,8 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
         value=withContext(Dispatchers.Default){SavedMusicSorting.sorted(unsortedLocalFiles,savedSort)}
     }
     val localError by model.savedLibraryError.collectAsState()
+    val savedRefreshing by model.savedLibraryRefreshing.collectAsState()
+    LaunchedEffect(destination) {if(destination==MusicDestination.SAVED)model.refreshSavedLibrary()}
 
     LaunchedEffect(state.initialized,state.busy) {if(state.initialized&&state.configured&&(state.probe==null||state.readSessionId==null)&&!state.busy&&state.error==null)model.openInitialMusic()}
     LaunchedEffect(state.stage) {if(state.stage=="browser_auth")accessOpen=true}
@@ -263,7 +265,14 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
         val page=friendState.page;val user=friendState.user;val viewer=friendState.viewerAccount
         if(page!=null&&user!=null&&viewer!=null&&friendState.playlist?.kind!=PlaylistKind.UNKNOWN)FriendMusicExport.references(page,user,viewer,friendState.playlist)else emptyList()
     }
-    val savedById=remember(localFiles,state.probe?.owner){localFiles.filter{it.present&&it.file.source?.account==state.probe?.owner}.associateBy{it.file.track.id}}
+    val savedById=remember(unsortedLocalFiles){CollectionSavedTracks.index(unsortedLocalFiles)}
+    val statusHints by MusicTrackStatus.hints.state.collectAsState()
+    val unavailableIds=remember(statusHints,state.readSessionId,state.probe?.library) {
+        state.probe?.library?.tracks.orEmpty().filter{it.restricted||it.metadataError!=null||it.duration<=0}
+            .mapTo(hashSetOf()){it.id}.apply {
+                addAll(statusHints.filterKeys{it.session==state.readSessionId}.keys.map{it.id})
+            }
+    }
     val friendSavedById=remember(localFiles,friendState.viewerAccount){
         val viewer=friendState.viewerAccount
         if(viewer==null)emptyMap()else localFiles.filter{it.present&&it.file.source?.account==viewer}.associate{it.file.track.id to it.file}
@@ -479,7 +488,7 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
                 },
                 onDownload = model::downloadLinkedTrack,
                 onShare = ::shareLink, onPaste = { linkInputOpen = true }, preview = model::previewArtwork,
-                saved = savedById.mapValues{it.value.file}, onOpenSaved = {openFile(it)})
+                saved = savedById, unavailable = unavailableIds, onOpenSaved = {openFile(it)})
         } else if(destination==MusicDestination.SEARCH) {
             musicSearchItems(searchState,model::searchMusic,model::retryMusicSearch,model::moreMusicSearch,
                 onPlay={index->
@@ -524,6 +533,7 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
                 Text("Файлы: ${localFiles.size}",style=MaterialTheme.typography.titleMedium)
                 TextButton(onClick={savedSortOpen=true},modifier=Modifier.testTag("saved_sort")){Text(savedSort.title)}
                 Text("Копии остаются здесь после удаления музыки из ВК. Проверка целостности доступна в инструментах.",style=MaterialTheme.typography.bodySmall)
+                if(savedRefreshing)LinearProgressIndicator(Modifier.fillMaxWidth().testTag("saved_library_refreshing"))
                 if(localError)Text("Не удалось прочитать список файлов. Повтори обновление.",color=MaterialTheme.colorScheme.error)
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     FilledTonalButton(onClick=model::refreshSavedLibrary,shape=RoundedCornerShape(14.dp),contentPadding=PaddingValues(horizontal=8.dp,vertical=12.dp),
@@ -562,7 +572,7 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
             val actions = ArtistTrackActions(
                 remote = remote,
                 downloadEnabled = canPrepare,
-                saved = savedById.mapValues { it.value.file },
+                saved = savedById,
                 savedListeningAllowed = savedListeningAllowed,
                 preview = model::previewArtwork,
                 playRemote = { source, index -> model.playArtistTrack(artists, index, source) },
@@ -573,8 +583,9 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
                 album != null -> {
                     artists.albumTracks?.let { page ->
                         itemsIndexed(page.tracks, key = { index, track -> "artist_album_track_${index}_${track.id}" }) { index, track ->
-                            val saved = savedById[track.id]?.file
+                            val saved = CollectionSavedTracks.matching(track,savedById)
                             MusicTrackRow(track, index + 1, preview = model.previewArtwork(track) ?: album.photo, saved = saved, compact = true,
+                                unavailable = track.id in unavailableIds || track.restricted || track.metadataError!=null || track.duration<=0,
                                 downloading = queue.status == "RUNNING" && queue.account == artists.owner && queue.currentTask?.track?.id == track.id,
                                 enabled = actions.canDownload(track),
                                 onDownload = if (album.kind != PlaylistKind.UNKNOWN) ({ model.downloadArtistTrack(artists, index) }) else null,
@@ -733,8 +744,9 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
                         val track=entry.value;val position=entry.index+1
                         val localRow=state.localPlayback?.takeIf{it.account==state.localCatalogAccount&&it.key==state.selected?.key}
                             ?.rows?.getOrNull(entry.index)?.takeIf{it.track==track}
-                        val saved=localRow?:savedById[track.id]?.file
+                        val saved=localRow?:CollectionSavedTracks.matching(track,savedById)
                         MusicTrackRow(track,position,preview=if(localRow==null)model.previewArtwork(track) ?: collection?.photo else null,saved=saved,compact=collection!=null,
+                            unavailable=track.id in unavailableIds||track.restricted||track.metadataError!=null||track.duration<=0,
                             downloading=queue.status=="RUNNING"&&queue.account==state.probe?.owner&&queue.currentTask?.track?.id==track.id,
                             enabled=canPrepare&&localRow==null,onDownload=if(localRow==null)({model.download(track,position)})else null,
                             onRemove=if(state.selected==null&&state.catalogSection==CatalogSection.LIBRARY)({model.inspectRemoval(track)})else null,

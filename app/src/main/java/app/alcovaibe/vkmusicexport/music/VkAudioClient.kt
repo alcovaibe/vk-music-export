@@ -272,7 +272,7 @@ internal class VkAudioClient(private val client: OkHttpClient = NetworkClients.a
             val page = readTracks { offset ->
                 val result = playlistResponse(sessions?.continueRead(access) ?: access, release.playlist, offset, extended = guest)
                 if (guest) credited += MusicArtists.creditedTracks(result, artist)
-                trackPage(result, offset)
+                trackPage(result, offset).also{rememberStreams(access,(result as JsonObject)["items"] as JsonArray,it.tracks)}
             }
             return page.filter { !guest || it.id in knownArtistTracks || it.id in credited }.map { track ->
                 albumsByTrack.putIfAbsent(track.id, release.trackAlbum)
@@ -365,7 +365,8 @@ internal class VkAudioClient(private val client: OkHttpClient = NetworkClients.a
     }
     override suspend fun libraryPage(access: MusicAccess,owner: Long,offset: Int): NativePage {
         musicCheck(offset in 0..1_000_000)
-        return trackPage(request(access,"audio.get",mapOf("owner_id" to owner.toString(),"count" to NativeProtocol.LIMIT.toString(),"offset" to offset.toString())),offset)
+        val response=request(access,"audio.get",mapOf("owner_id" to owner.toString(),"count" to NativeProtocol.LIMIT.toString(),"offset" to offset.toString()))
+        return trackPage(response,offset).also{rememberStreams(access,(response as JsonObject)["items"] as JsonArray,it.tracks)}
     }
     override suspend fun catalog(access: MusicAccess, owner: Long)=catalogPage(access,owner,0)
     override suspend fun catalogPage(access: MusicAccess,owner: Long,offset: Int)=catalogPage(access,owner,offset,null)
@@ -524,8 +525,13 @@ internal class VkAudioClient(private val client: OkHttpClient = NetworkClients.a
 
     private fun rememberStreams(access: MusicAccess, rows: JsonArray, tracks: List<NativeTrack>) {
         rows.zip(tracks).forEach { (row, track) ->
+            if(track.restricted||track.metadataError!=null||track.duration<=0)
+                MusicTrackStatus.hints.record(access.readSessionId,track.id,true)
             if (row is JsonObject && track.metadataError == null && track.duration > 0 && !track.restricted) {
-                try { VkStreamHints.remember(access, track, NativeProtocol.resolveMediaRow(row, track)) }
+                try {
+                    VkStreamHints.remember(access, track, NativeProtocol.resolveMediaRow(row, track))
+                    MusicTrackStatus.hints.record(access.readSessionId,track.id,false)
+                }
                 catch (_: MusicFailure) { /* A missing or unusable URL leaves on-demand resolution available. */ }
             }
         }
@@ -536,6 +542,17 @@ internal class VkAudioClient(private val client: OkHttpClient = NetworkClients.a
         VkStreamHints.read(access, track) ?: resolveFresh(access, track)
 
     override suspend fun resolveFresh(access: MusicAccess, track: NativeTrack): ResolvedAudio {
+        try {
+            return resolveFreshRecord(access,track).also {
+                MusicTrackStatus.hints.record(access.readSessionId,track.id,false)
+            }
+        }catch(e: TrackUnavailable) {
+            MusicTrackStatus.hints.record(access.readSessionId,track.id,true)
+            throw e
+        }
+    }
+
+    private suspend fun resolveFreshRecord(access: MusicAccess, track: NativeTrack): ResolvedAudio {
         val link = VkMusicLinks.track(track.id, track.accessKey) ?: throw MusicFailure(MusicError.RESPONSE)
         return try {
             val response = audioRecord(access, link)

@@ -48,6 +48,8 @@ internal class SavedLibrary(private val context: Context,private val scope: Coro
     private val presence: suspend(List<PublishedAudio>)->Map<String,SavedAvailability> = {SharedAudioStore(context).presence(it)}) {
     val rows=MutableStateFlow<List<SavedLibraryEntry>>(emptyList())
     val error=MutableStateFlow(false)
+    val refreshing=MutableStateFlow(true)
+    private val refreshRequest=java.util.concurrent.atomic.AtomicLong(0)
     private val lock=Any()
     private val entries=linkedMapOf<String,SavedLibraryEntry>()
     private val checks=linkedMapOf<String,PublishedAudio>()
@@ -60,7 +62,7 @@ internal class SavedLibrary(private val context: Context,private val scope: Coro
             if(file==null){entries.remove(change.uri);checks.remove(change.uri)}else {
                 val old=entries[change.uri]
                 entries[change.uri]=SavedLibraryEntry(file,old?.takeIf{it.file==file}?.availability?:SavedAvailability.UNKNOWN,change.order)
-                checks[change.uri]=file
+                checks.remove(change.uri);checks[change.uri]=file
             }
         }
         publish();wake.trySend(Unit)
@@ -69,9 +71,9 @@ internal class SavedLibrary(private val context: Context,private val scope: Coro
         scope.launch(Dispatchers.IO) {
             for(signal in wake) {
                 while(true) {
-                    val batch=synchronized(lock){checks.entries.take(100).map{it.value}.also{rows->rows.forEach{checks.remove(it.uri)}}}
+                    val batch=synchronized(lock){checks.entries.toList().takeLast(100).asReversed().map{it.value}.also{rows->rows.forEach{checks.remove(it.uri)}}}
                     if(batch.isEmpty())break
-                    val hints=try{presence(batch)}catch(e: CancellationException){throw e}catch(_: Exception){emptyMap()}
+                    val hints=try{withTimeoutOrNull(5_000){presence(batch)}?:emptyMap()}catch(e: CancellationException){throw e}catch(_: Exception){emptyMap()}
                     synchronized(lock) {
                         for(file in batch)entries[file.uri]?.takeIf{it.file==file}?.let{old->
                             entries[file.uri]=old.copy(availability=hints[file.uri]?:SavedAvailability.UNKNOWN)
@@ -83,20 +85,28 @@ internal class SavedLibrary(private val context: Context,private val scope: Coro
             }
         }
         scope.launch(Dispatchers.IO) {
-            var revision=0L;var initialized=false
+            var revision=0L;var initialized=false;var refreshed=-1L
             // A conflated event is safe: all changes after the durable cursor are read, including tombstones.
             launch{SavedLibraryChanges.revision.collect{updates.trySend(Unit)}}
+            // Queue publications also cover commits whose immediate wake-up was missed.
+            launch{AudioExportRuntime.state.map{it.queueId to it.revision}.distinctUntilChanged().collect{updates.trySend(Unit)}}
             for(signal in updates)try {
+                val requested=refreshRequest.get()
+                refreshing.value=true
                 AudioExportStore(context).use{store->
-                    if(!initialized) {
+                    if(!initialized||refreshed!=requested) {
                         revision=store.savedRevision()
                         var before=Long.MAX_VALUE
+                        val seen=hashSetOf<String>()
                         while(true) {
                             ensureActive();val page=store.savedPage(before)
                             if(page.isEmpty())break
-                            merge(page);before=page.last().order;yield()
+                            seen.addAll(page.map{it.uri});merge(page);before=page.last().order;yield()
                         }
-                        initialized=true
+                        synchronized(lock) {
+                            entries.keys.retainAll(seen);checks.keys.retainAll(seen);publish()
+                        }
+                        initialized=true;refreshed=requested
                     }
                     while(true) {
                         ensureActive();val changes=store.savedChanges(revision)
@@ -106,11 +116,12 @@ internal class SavedLibrary(private val context: Context,private val scope: Coro
                 }
                 error.value=false
             }catch(e: CancellationException){throw e}catch(_: Exception){error.value=true}
+             finally{refreshing.value=false}
         }
     }
     fun refresh() {
-        // Recheck hints without cancelling a running pass or dropping already displayed files.
-        synchronized(lock){entries.values.forEach{checks[it.file.uri]=it.file}}
-        wake.trySend(Unit);updates.trySend(Unit)
+        // Reconcile a complete database snapshot, including removals and missed notifications.
+        // Provider hints run independently and never hold back this refresh.
+        refreshRequest.incrementAndGet();refreshing.value=true;updates.trySend(Unit)
     }
 }

@@ -245,7 +245,7 @@ internal fun CollectionHeader(list: NativePlaylist, byline: String?, year: Int?,
 @Composable
 internal fun MusicTrackRow(track: NativeTrack,position: Int,preview: String?=null,saved: PublishedAudio?=null,downloading: Boolean=false,
     enabled: Boolean=true,onDownload:(()->Unit)?=null,onRemove:(()->Unit)?=null,onOpen:(()->Unit)?=null,onPlay:(()->Unit)?=null,tag: String="music_track_${position}_${track.id}",
-    onShare: (() -> Unit)? = null, compact: Boolean = false) {
+    onShare: (() -> Unit)? = null, compact: Boolean = false, unavailable: Boolean = track.metadataError!=null||track.restricted||track.duration<=0) {
     var menu by remember{mutableStateOf(false)}
     val play=onPlay?:onOpen
     Surface(shape=RoundedCornerShape(16.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().testTag(tag).then(if(play!=null)Modifier.clickable(onClickLabel="Воспроизвести ${track.displayTitle}",role=androidx.compose.ui.semantics.Role.Button,onClick=play)else Modifier)) {
@@ -261,13 +261,14 @@ internal fun MusicTrackRow(track: NativeTrack,position: Int,preview: String?=nul
                 Text(track.artist,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,maxLines=1,overflow=TextOverflow.Ellipsis)
             }
             Text("${track.duration/60}:${(track.duration%60).toString().padStart(2,'0')}",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-            val unavailable=track.metadataError!=null||track.restricted||track.duration<=0
-            if(unavailable)Icon(FriendErrorIcon,"Недоступно в ВК",Modifier.size(24.dp).testTag("unavailable_${position}_${track.id}"),tint=MaterialTheme.colorScheme.error)
             when {
-                downloading->CircularProgressIndicator(Modifier.size(28.dp).padding(3.dp),strokeWidth=3.dp)
                 saved!=null->IconButton(enabled=onOpen!=null,onClick={onOpen?.invoke()},modifier=Modifier.testTag("saved_copy_${position}_${track.id}")){
                     Icon(Icons.Default.CheckCircle,"Есть копия на устройстве",tint=MaterialTheme.colorScheme.tertiary)}
-                onDownload!=null&&!unavailable->IconButton(enabled=enabled,onClick=onDownload){Icon(DownloadIcon,"Скачать ${track.displayTitle}, ${track.artist}")}
+                unavailable->Box(Modifier.size(48.dp),contentAlignment=Alignment.Center) {
+                    Icon(FriendErrorIcon,"Недоступно в ВК",Modifier.size(24.dp).testTag("unavailable_${position}_${track.id}"),tint=MaterialTheme.colorScheme.error)
+                }
+                downloading->CircularProgressIndicator(Modifier.size(28.dp).padding(3.dp),strokeWidth=3.dp)
+                onDownload!=null->IconButton(enabled=enabled,onClick=onDownload){Icon(DownloadIcon,"Скачать ${track.displayTitle}, ${track.artist}")}
             }
             if(onRemove!=null||onOpen!=null||onShare!=null)Box {
                 IconButton(onClick={menu=true},modifier=Modifier.testTag("track_menu_${position}_${track.id}")){Icon(Icons.Default.MoreVert,"Действия с треком ${track.displayTitle}, ${track.artist}")}

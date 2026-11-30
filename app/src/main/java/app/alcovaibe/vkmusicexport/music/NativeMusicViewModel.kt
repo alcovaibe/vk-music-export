@@ -336,6 +336,7 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
     private val savedRepository=SavedLibrary(application,viewModelScope)
     val savedLibrary=savedRepository.rows.asStateFlow()
     val savedLibraryError=savedRepository.error.asStateFlow()
+    val savedLibraryRefreshing=savedRepository.refreshing.asStateFlow()
     fun previewArtwork(track: NativeTrack)=api.previewArtwork(track)
     fun refreshSavedLibrary()=savedRepository.refresh()
     fun showArtists(refresh: Boolean=false)=artistController.show(refresh)
