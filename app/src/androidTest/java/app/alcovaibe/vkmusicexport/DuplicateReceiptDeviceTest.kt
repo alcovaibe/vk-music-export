@@ -37,13 +37,22 @@ class DuplicateReceiptDeviceTest {
     }
     private fun audio(context: Context)=File(context.cacheDir,"verified.output").apply{writeBytes(byteArrayOf(1,2,3))}
     private fun legacy(context: Context,tracks: List<NativeTrack>,fullKeys: Boolean=false,created: Long=now): File {
-        val data=buildJsonObject {
-            put("schema",2);put("owner",12);put("snapshot",DuplicateReceiptKeys.snapshot(tracks));put("created",created)
-            putJsonObject("checks"){tracks.forEach{track->putJsonObject(if(fullKeys)DuplicateReceiptKeys.legacy(track)else DuplicateReceiptKeys.key(track)) {
-                put("codec",signature.codec);put("sha256",signature.sha256)
-            }}}
+        // Keep the 20,000-row fixture, but never retain a second JSON tree.
+        return File(context.noBackupFilesDir,"duplicate-scan/checks.json").apply {
+            parentFile!!.mkdirs()
+            bufferedWriter(Charsets.UTF_8).use { output ->
+                android.util.JsonWriter(output).use { writer ->
+                    writer.beginObject().name("schema").value(2).name("owner").value(12)
+                        .name("snapshot").value(DuplicateReceiptKeys.snapshot(tracks)).name("created").value(created)
+                        .name("checks").beginObject()
+                    tracks.forEach { track ->
+                        writer.name(if(fullKeys)DuplicateReceiptKeys.legacy(track)else DuplicateReceiptKeys.key(track))
+                            .beginObject().name("codec").value(signature.codec).name("sha256").value(signature.sha256).endObject()
+                    }
+                    writer.endObject().endObject()
+                }
+            }
         }
-        return File(context.noBackupFilesDir,"duplicate-scan/checks.json").apply{parentFile!!.mkdirs();writeText(data.toString())}
     }
     private fun number(db: SQLiteDatabase,sql: String)=db.rawQuery(sql,null).use{it.moveToFirst();it.getLong(0)}
     private fun primary(db: SQLiteDatabase,sql: String): Long {
@@ -65,6 +74,38 @@ class DuplicateReceiptDeviceTest {
                 cache.begin(12,reordered);assertEquals(3,cache.count())
                 reordered.forEach{assertEquals(signature,cache.get(it))}
             }
+        }finally{dir.deleteRecursively()}
+    }
+    @Test fun streamedLegacyAcceptsReorderedFieldsButRejectsTrailingDataAndInvalidUtf8() {
+        val tracks=listOf(track(1))
+        val key=DuplicateReceiptKeys.key(tracks.single())
+        val raw="""{"checks":{"$key":{"extra":[],"sha256":"${signature.sha256}","codec":"mp3"}},"created":$now,"snapshot":"${DuplicateReceiptKeys.snapshot(tracks)}","owner":12,"schema":2}"""
+        for((name,bytes) in listOf("reordered" to raw.toByteArray(),
+            "trailing" to (raw+"{}").toByteArray(),"utf8" to (raw.dropLast(1)+",\"unknown\":\"").toByteArray()+byteArrayOf(0xc3.toByte(),0x28)+"\"}".toByteArray())) {
+            val(context,dir)=isolated("stream-$name")
+            try {
+                val file=File(context.noBackupFilesDir,"duplicate-scan/checks.json").apply{parentFile!!.mkdirs();writeBytes(bytes)}
+                DuplicateScanCache(context,{now}).use { cache ->
+                    if(name=="reordered") {
+                        cache.begin(12,tracks);assertEquals(signature,cache.get(tracks.single()));assertFalse(file.exists())
+                    }else {
+                        assertEquals(0,cache.count());assertArrayEquals(bytes,file.readBytes())
+                    }
+                }
+            }finally{dir.deleteRecursively()}
+        }
+    }
+    @Test fun oversizedStreamedLegacyIsRetainedWithoutImportingAnyRows() {
+        val(context,dir)=isolated("oversized-stream")
+        try {
+            val file=legacy(context,listOf(track(1)))
+            java.io.FileOutputStream(file,true).use { output ->
+                val padding=ByteArray(8192){32}
+                repeat(1024){output.write(padding)}
+            }
+            val size=file.length()
+            DuplicateScanCache(context,{now}).use{assertEquals(0,it.count())}
+            assertTrue(file.exists());assertEquals(size,file.length())
         }finally{dir.deleteRecursively()}
     }
     @Test fun failedLegacyImportRetainsOriginalAndRetriesWithoutPartialRows() {

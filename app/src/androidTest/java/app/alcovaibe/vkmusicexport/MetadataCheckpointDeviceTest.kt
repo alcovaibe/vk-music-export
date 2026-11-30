@@ -31,6 +31,28 @@ class MetadataCheckpointDeviceTest {
     private fun count(store: AudioExportStore,table: String)=store.readableDatabase.rawQuery("SELECT COUNT(*) FROM $table",null).use{it.moveToFirst();it.getInt(0)}
     private fun number(store: AudioExportStore,sql: String)=store.readableDatabase.rawQuery(sql,null).use{it.moveToFirst();it.getLong(0)}
 
+    @Test fun targetDigestMatchesExistingJsonForEmptyUnicodeAndEscapedTargets() {
+        val(context,dir)=isolated("digest-compatibility")
+        try {
+            AudioExportStore(context).use { store ->
+                val target=TrackMetadataTarget("ключ\"\\\n","content://media/音楽/1","12_1","Песня 🎵\t.mp3")
+                for(targets in listOf(emptyList(),listOf(target,target.copy(taskKey="second")))) {
+                    val cursor=TrackMetadataRun(12,targets)
+                    store.metadataRun(cursor)
+                    val expected=java.security.MessageDigest.getInstance("SHA-256")
+                        .digest(json.encodeToString(targets).toByteArray(Charsets.UTF_8))
+                        .joinToString(""){"%02x".format(it.toInt() and 255)}
+                    val db=store.writableDatabase
+                    val actual=db.rawQuery("SELECT targets_sha256 FROM metadata_runs WHERE owner=12",null)
+                        .use{assertTrue(it.moveToFirst());it.getString(0)}
+                    assertEquals(expected,actual)
+                    // Loading a pre-existing digest must remain compatible too.
+                    db.execSQL("UPDATE metadata_runs SET targets_sha256=? WHERE owner=12",arrayOf(expected))
+                    assertEquals(cursor,store.metadataRun(12))
+                }
+            }
+        }finally{dir.deleteRecursively()}
+    }
     @Test fun v3MigrationRetainsQueueAudioAndLegacyCursorAcrossReopen()=runBlocking<Unit>(Dispatchers.IO) {
         val(context,dir)=isolated("v3");var store=AudioExportStore(context);val shared=SharedAudioStore(context)
         var row: PublishedAudio?=null
