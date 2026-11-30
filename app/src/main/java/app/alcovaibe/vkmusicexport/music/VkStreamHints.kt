@@ -17,6 +17,11 @@ internal object VkStreamHints {
     }
 
     @Synchronized
+    fun forget(access: MusicAccess,track: NativeTrack) {
+        hints.remove(Key(access.readSessionId,track.id,track.accessKey))
+    }
+
+    @Synchronized
     fun read(access: MusicAccess, track: NativeTrack): ResolvedAudio? {
         val key = Key(access.readSessionId, track.id, track.accessKey)
         val hint = hints[key] ?: return null

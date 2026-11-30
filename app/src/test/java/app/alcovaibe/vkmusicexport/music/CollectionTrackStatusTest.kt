@@ -66,7 +66,7 @@ class CollectionTrackStatusTest {
         assertTrue(MusicTrackStatus.hints.unavailable(access.readSessionId,track.id))
         MusicTrackStatus.hints.record(access.readSessionId,track.id,false)
         body="""{"error":{"error_code":6,"error_msg":"Too many requests"}}"""
-        try{api.resolveFresh(access,track);fail("Rate limit expected")}catch(e: MusicFailure){assertEquals(MusicError.RATE_LIMIT,e.code)}
+        try{api.resolve(access,track);fail("Rate limit expected; failed resolution must discard the cached stream")}catch(e: MusicFailure){assertEquals(MusicError.RATE_LIMIT,e.code)}
         assertFalse(MusicTrackStatus.hints.unavailable(access.readSessionId,track.id))
     }
 

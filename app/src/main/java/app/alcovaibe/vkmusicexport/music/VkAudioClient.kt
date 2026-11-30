@@ -525,8 +525,10 @@ internal class VkAudioClient(private val client: OkHttpClient = NetworkClients.a
 
     private fun rememberStreams(access: MusicAccess, rows: JsonArray, tracks: List<NativeTrack>) {
         rows.zip(tracks).forEach { (row, track) ->
-            if(track.restricted||track.metadataError!=null||track.duration<=0)
+            if(track.restricted||track.metadataError!=null||track.duration<=0) {
+                VkStreamHints.forget(access,track)
                 MusicTrackStatus.hints.record(access.readSessionId,track.id,true)
+            }
             if (row is JsonObject && track.metadataError == null && track.duration > 0 && !track.restricted) {
                 try {
                     VkStreamHints.remember(access, track, NativeProtocol.resolveMediaRow(row, track))
@@ -539,15 +541,19 @@ internal class VkAudioClient(private val client: OkHttpClient = NetworkClients.a
 
     override suspend fun media(access: MusicAccess,track: NativeTrack): String=resolve(access,track).url
     override suspend fun resolve(access: MusicAccess, track: NativeTrack): ResolvedAudio =
-        VkStreamHints.read(access, track) ?: resolveFresh(access, track)
+        VkStreamHints.read(access, track)?.also{MusicTrackStatus.hints.record(access.readSessionId,track.id,false)} ?: resolveFresh(access, track)
 
     override suspend fun resolveFresh(access: MusicAccess, track: NativeTrack): ResolvedAudio {
         try {
             return resolveFreshRecord(access,track).also {
+                VkStreamHints.remember(access,track,it)
                 MusicTrackStatus.hints.record(access.readSessionId,track.id,false)
             }
-        }catch(e: TrackUnavailable) {
-            MusicTrackStatus.hints.record(access.readSessionId,track.id,true)
+        }catch(e: MusicFailure) {
+            if(e.code==MusicError.UNAVAILABLE||e.code==MusicError.DENIED) {
+                VkStreamHints.forget(access,track)
+                MusicTrackStatus.hints.record(access.readSessionId,track.id,true)
+            }
             throw e
         }
     }
