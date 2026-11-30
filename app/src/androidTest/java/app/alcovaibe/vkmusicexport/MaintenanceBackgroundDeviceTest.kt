@@ -28,7 +28,7 @@ class MaintenanceBackgroundDeviceTest {
     @get:Rule val ui=createAndroidComposeRule<MainActivity>()
     private val inst=InstrumentationRegistry.getInstrumentation()
     private suspend fun until(check:()->Boolean) {
-        val origin=Throwable().stackTrace.firstOrNull{it.className==javaClass.name&&it.methodName!="until"}
+        val origin=Throwable().stackTrace.firstOrNull{it.className.startsWith(javaClass.name+"$")&&it.methodName=="invokeSuspend"}
         android.util.Log.i("VKMaintenanceTest","Await $origin; status=${MaintenanceRuntime.status.value}")
         try {withTimeout(25000){while(!check())delay(25)}}
         catch(e: TimeoutCancellationException) {
@@ -57,6 +57,9 @@ class MaintenanceBackgroundDeviceTest {
         if(android.os.Build.VERSION.SDK_INT>=33)
             shell("pm grant ${real.packageName} android.permission.POST_NOTIFICATIONS")
         try {
+            val passes=InstrumentationRegistry.getArguments().getString("maintenanceLifecyclePasses")?.toInt()?:1
+            repeat(passes) { pass ->
+            android.util.Log.i("VKMaintenanceTest","Lifecycle pass ${pass+1}/$passes")
             for((number,stage) in MaintenanceRuntime.stages.withIndex()) {
                 val dir=File(real.cacheDir,"maintenance-life-${UUID.randomUUID()}").apply{mkdirs()};val app=isolated(real,dir)
                 val holder=ViewModelStore();val nextHolder=ViewModelStore();val rows=mutableListOf<PublishedAudio>()
@@ -127,6 +130,7 @@ class MaintenanceBackgroundDeviceTest {
                     ui.runOnUiThread{ui.activity.setContent{MusicTheme{Text("CI")}};holder.clear();nextHolder.clear()}
                     withContext(Dispatchers.IO){rows.forEach{real.contentResolver.delete(Uri.parse(it.uri),null,null)};MaintenanceRuntime.initialize(real);dir.deleteRecursively()}
                 }
+            }
             }
         }finally{real.getSystemService(NotificationManager::class.java).cancel(MaintenanceService.NOTIFICATION_ID)}
     }
