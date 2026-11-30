@@ -11,3 +11,4 @@
 - [Обложки и сравнение аудио](artwork-and-duplicates.md)
 - [Контракт диагностики](diagnostics.md)
 - [Зависимости и источники](dependencies.md)
+- [Резервные копии в Google Drive](backups.md)
