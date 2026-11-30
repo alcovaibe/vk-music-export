@@ -27,7 +27,17 @@ import java.util.UUID
 class MaintenanceBackgroundDeviceTest {
     @get:Rule val ui=createAndroidComposeRule<MainActivity>()
     private val inst=InstrumentationRegistry.getInstrumentation()
-    private suspend fun until(check:()->Boolean){withTimeout(25000){while(!check())delay(25)}}
+    private suspend fun until(check:()->Boolean) {
+        val origin=Throwable().stackTrace.firstOrNull{it.className==javaClass.name&&it.methodName!="until"}
+        android.util.Log.i("VKMaintenanceTest","Await $origin; status=${MaintenanceRuntime.status.value}")
+        try {withTimeout(25000){while(!check())delay(25)}}
+        catch(e: TimeoutCancellationException) {
+            val notes=ui.activity.application.getSystemService(NotificationManager::class.java).activeNotifications
+                .map{"${it.id}: ${it.notification.extras.getString("android.text")}"}
+            throw AssertionError("Timeout at $origin; status=${MaintenanceRuntime.status.value}; notifications=$notes",e)
+        }
+        android.util.Log.i("VKMaintenanceTest","Ready $origin; status=${MaintenanceRuntime.status.value}")
+    }
     private fun shell(command: String){ParcelFileDescriptor.AutoCloseInputStream(inst.uiAutomation.executeShellCommand(command)).use{it.readBytes()}}
     private fun isolated(real: Application,dir: File)=object: Application(){init{attachBaseContext(real)}
         override fun getNoBackupFilesDir()=File(dir,"private").apply{mkdirs()}
