@@ -20,11 +20,13 @@ def sync(root, check=False):
     mismatches = []
     for name, content in outputs(root).items():
         path = root / 'app/src/main/assets/legal' / name
-        if not path.is_file() or path.read_text(encoding='utf-8') != content:
+        # Preserve deterministic LF bytes even when run on Windows.
+        expected = content.encode('utf-8')
+        if not path.is_file() or path.read_bytes() != expected:
             mismatches.append(str(path.relative_to(root)))
             if not check:
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(content, encoding='utf-8')
+                path.write_bytes(expected)
     return mismatches
 
 

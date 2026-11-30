@@ -94,6 +94,14 @@ class LegalAssetTests(unittest.TestCase):
             output = root / 'app/src/main/assets/legal'
             expected = 'Notice\n\n\nFull GPL\n\n\n# Components\n\n\nFull Apache\n'
             self.assertEqual((output / 'licenses.txt').read_text(), expected)
+            # CRLF drift must be detected without rewriting in --check mode.
+            privacy = output / 'privacy.txt'
+            canonical = privacy.read_bytes()
+            privacy.write_bytes(canonical.replace(b'\n', b'\r\n'))
+            self.assertEqual(legal.sync(root, check=True), ['app/src/main/assets/legal/privacy.txt'])
+            self.assertIn(b'\r\n', privacy.read_bytes())
+            legal.sync(root)
+            self.assertEqual(privacy.read_bytes(), canonical)
             (root / 'docs/policies/privacy.md').write_text('Updated privacy\n')
             before = (output / 'privacy.txt').read_bytes()
             self.assertEqual(legal.sync(root, check=True), ['app/src/main/assets/legal/privacy.txt'])
