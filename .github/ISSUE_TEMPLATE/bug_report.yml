@@ -4,6 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
+        Инструкция по JSON и шагам воспроизведения: https://github.com/alcovaibe/vk-music-export/blob/main/docs/troubleshooting/diagnostics.md
         Опишите ошибку или проверенные сценарии на устройстве любой поддерживаемой версии Android.
         Report a bug or actual test results on any supported Android version.
         Не публикуйте токены ВК, cookie, пароли, ID аккаунтов, личные данные и ссылки на музыку. Проверьте вложения перед отправкой.

@@ -47,13 +47,15 @@
 
 ## Документация
 
-- [Данные и конфиденциальность](https://github.com/alcovaibe/vk-music-export/blob/main/PRIVACY.md)
-- [Сообщения об уязвимостях](https://github.com/alcovaibe/vk-music-export/blob/main/SECURITY.md)
-- [Сборка и участие в разработке](https://github.com/alcovaibe/vk-music-export/blob/main/CONTRIBUTING.md)
-- [История изменений](https://github.com/alcovaibe/vk-music-export/blob/main/CHANGELOG.md)
+[Открыть центр документации](docs/README.md) · [Первый запуск](docs/user-guide/getting-started.md) · [Решение проблем](docs/troubleshooting/README.md)
+
+- [Данные и конфиденциальность](https://github.com/alcovaibe/vk-music-export/blob/main/docs/policies/privacy.md)
+- [Сообщения об уязвимостях](https://github.com/alcovaibe/vk-music-export/blob/main/docs/SECURITY.md)
+- [Сборка и участие в разработке](https://github.com/alcovaibe/vk-music-export/blob/main/docs/CONTRIBUTING.md)
+- [История изменений](https://github.com/alcovaibe/vk-music-export/blob/main/docs/project/changelog.md)
 
 ## Лицензия
 
 [GNU GPL v3 или более поздняя версия](https://github.com/alcovaibe/vk-music-export/blob/main/LICENSE) (`GPL-3.0-or-later`).
 
-[Уведомления правообладателя](https://github.com/alcovaibe/vk-music-export/blob/main/NOTICE) · [Сторонние компоненты](https://github.com/alcovaibe/vk-music-export/blob/main/THIRD_PARTY_NOTICES.md).
+[Уведомления правообладателя](https://github.com/alcovaibe/vk-music-export/blob/main/NOTICE) · [Сторонние компоненты](https://github.com/alcovaibe/vk-music-export/blob/main/docs/policies/third-party-notices.md).

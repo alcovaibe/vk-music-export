@@ -13,7 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Main app dependencies and their license notices, matching THIRD_PARTY_NOTICES.md.
+ * Main app dependencies and their license notices, matching docs/policies/third-party-notices.md.
  * The complete Apache-2.0 text is bundled with the APK for offline access.
  */
 private data class ThirdPartyComponent(val id: String,val title: String,val owner: String)

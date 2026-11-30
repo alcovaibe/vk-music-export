@@ -39,7 +39,8 @@ class PublisherTest(unittest.TestCase):
                 if include_legal:
                     for asset in ('LICENSE', 'NOTICE'):
                         (out / asset).write_text('Synthetic license fixture')
-                Path('CHANGELOG.md').write_text('## [0.3.0]\n\nVersion-specific fixes.\n')
+                Path('docs/project').mkdir(parents=True)
+                Path('docs/project/changelog.md').write_text('## [0.3.0]\n\nVersion-specific fixes.\n')
                 env = {'GITHUB_SHA': ('b' if recovered else 'a') * 40, 'RUNNER_TEMP':td,
                        'GITHUB_STEP_SUMMARY':str(Path(td)/'summary'), 'GITHUB_REPOSITORY':'alcovaibe/vk-music-export',
                        'RELEASE_CHANNEL':channel, 'GITHUB_RUN_ID':'2000'}
