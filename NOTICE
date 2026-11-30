@@ -16,4 +16,4 @@ You should have received a copy of the GNU General Public License
 along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 The full license is in LICENSE. Third-party components retain their own
-licenses and notices; see THIRD_PARTY_NOTICES.md and third_party/.
+licenses and notices; see docs/policies/third-party-notices.md and third_party/.

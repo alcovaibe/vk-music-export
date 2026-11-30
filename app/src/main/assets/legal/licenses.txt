@@ -16,7 +16,7 @@ You should have received a copy of the GNU General Public License
 along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 The full license is in LICENSE. Third-party components retain their own
-licenses and notices; see THIRD_PARTY_NOTICES.md and third_party/.
+licenses and notices; see docs/policies/third-party-notices.md and third_party/.
 
 
                     GNU GENERAL PUBLIC LICENSE
@@ -708,7 +708,7 @@ Public License instead of this License.  But first, please read
 | OkHttp, Okio | Square / contributors | Apache-2.0 |
 | Guava | Google / Guava contributors | Apache-2.0 |
 
-Полный текст Apache-2.0 — [third_party/Apache-2.0.txt](third_party/Apache-2.0.txt). Сохраняются также поставляемые библиотеками META-INF LICENSE/NOTICE. Таблица описывает основные компоненты приложения; точные транзитивные версии приложения и тестов перечисляются в SBOM `sbom.cdx.json`, сформированном из реально разрешённого Gradle-графа. Он сохраняется с доказательствами сборки в артефактах GitHub Actions `VK-Music-Export-release` или `Verified-release` на 30 дней. Вложения публичного релиза содержат APK и `SHA256SUMS.txt`; отдельный SBOM туда не прикладывается. Порядок воспроизведения сборки описан в [CONTRIBUTING.md](CONTRIBUTING.md#сборка-и-проверки).
+Полный текст Apache-2.0 — [third_party/Apache-2.0.txt](../../third_party/Apache-2.0.txt). Сохраняются также поставляемые библиотеками META-INF LICENSE/NOTICE. Таблица описывает основные компоненты приложения; точные транзитивные версии приложения и тестов перечисляются в SBOM `sbom.cdx.json`, сформированном из реально разрешённого Gradle-графа. Он сохраняется с доказательствами сборки в артефактах GitHub Actions `VK-Music-Export-release` или `Verified-release` на 30 дней. Набор вложений проверяйте у конкретного релиза. Для новых выпусков процедура предусматривает APK, `SHA256SUMS.txt` и `release-evidence.zip` с SBOM; существующие старые выпуски могут иметь другой набор доказательств. Порядок воспроизведения сборки описан в [CONTRIBUTING.md](../development/build.md#сборка-и-проверки).
 
 Gradle plugin/build/test компоненты не обязательно входят в APK и могут иметь другие лицензии (например JUnit/EPL, Hamcrest/BSD). При изменении зависимостей проверяйте их upstream LICENSE/NOTICE и обновляйте этот файл и офлайн-копию в APK; SBOM сам по себе не является юридической проверкой лицензий. Лицензия проекта, уведомления и тексты лицензий доступны в приложении без сети через «О приложении» → «Лицензия».
 
