@@ -59,8 +59,19 @@ class MaintenanceService: Service() {
                 .putExtra(MaintenanceRuntime.OPEN_EXTRA,s.stage).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             return Notification.Builder(context,CHANNEL).setSmallIcon(R.drawable.ic_music_note).setContentTitle(title).setContentText(phase)
                 .setStyle(Notification.BigTextStyle().bigText(listOfNotNull(phase,detail).joinToString("\n")))
+                .addExtras(android.os.Bundle().apply {
+                    putString(MaintenanceRuntime.RUN_EXTRA,s.id)
+                    putString(MaintenanceRuntime.OPEN_EXTRA,s.stage)
+                })
                 .setContentIntent(open).setOnlyAlertOnce(true).setVisibility(Notification.VISIBILITY_PRIVATE).setOngoing(s.busy)
-                .apply{if(s.busy){setProgress(total,done,total<=0)
+                .apply{
+                    // Android exempts completed progress from its notification update quota.
+                    // Removing progress here can silently drop the final status under load.
+                    if(s.phase==MaintenancePhase.COMPLETED) {
+                        val complete=total.coerceAtLeast(1)
+                        setProgress(complete,complete,false)
+                    }
+                    if(s.busy){setProgress(total,done,total<=0)
                     val pause=PendingIntent.getBroadcast(context,NOTIFICATION_ID,Intent(context,MaintenancePauseReceiver::class.java).putExtra(MaintenanceRuntime.RUN_EXTRA,s.id),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                     addAction(Notification.Action.Builder(R.drawable.ic_music_note,"Пауза",pause).build())}}
                 .build()

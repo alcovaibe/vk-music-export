@@ -183,7 +183,7 @@ jobs:
           disk-size: 8G
           pre-emulator-launch-script: grep -E '^target=android-33([.]0)?$' "$ANDROID_AVD_HOME/test.ini"
           disable-animations: true
-          script: ./gradlew --dependency-verification strict connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=app.alcovaibe.vkmusicexport.MaintenanceBackgroundDeviceTest#completionNotificationSurvivesUpdateQuotaAfterActivityStops' -Pkotlin.compiler.execution.strategy=in-process --stacktrace
+          script: ./gradlew --dependency-verification strict connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=app.alcovaibe.vkmusicexport.MaintenanceBackgroundDeviceTest' -Pandroid.testInstrumentationRunnerArguments.maintenanceLifecyclePasses=20 -Pkotlin.compiler.execution.strategy=in-process --stacktrace
       - name: Upload interface screenshots and reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
