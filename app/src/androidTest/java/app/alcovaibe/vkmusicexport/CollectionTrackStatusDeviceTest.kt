@@ -27,12 +27,26 @@ class CollectionTrackStatusDeviceTest {
             MusicTrackRow(track.copy(id="12_99102"),2,compact=true,onDownload={downloaded=true})
         } } } }
         ui.onNodeWithContentDescription("Есть копия на устройстве").assertIsDisplayed().performClick()
-        ui.onAllNodesWithContentDescription("Недоступно в ВК").assertCountEquals(2)
+        ui.onAllNodesWithContentDescription("Недоступно в ВК").assertCountEquals(1)
         ui.onNodeWithText("Ограничение ВК").assertDoesNotExist()
         ui.onNodeWithText("Недоступно").assertDoesNotExist()
         ui.onNodeWithText("Скачано").assertDoesNotExist()
         ui.onNodeWithContentDescription("Скачать Synthetic title, Synthetic artist").assertDoesNotExist()
         ui.runOnIdle { assertTrue(opened);assertFalse(downloaded) }
+    }
+
+    @Test fun unavailableCollectionTrackReplacesDownloadAndSavedCopyWinsOverRemoteFailure() {
+        val track=NativeTrack("12_99111","Collection status","Synthetic",180)
+        val copy=PublishedAudio("test",track,"content://synthetic/audio/1","test.mp3","Music/","mp3","audio/mpeg",180000,100,"0".repeat(64))
+        ui.runOnUiThread { ui.activity.setContent { MusicTheme { Column {
+            MusicTrackRow(track,1,compact=true,unavailable=true,onDownload={})
+            MusicTrackRow(track.copy(id="12_99112"),2,compact=true,unavailable=true,saved=copy,onOpen={})
+            MusicTrackRow(track.copy(id="12_99113"),3,compact=true,onDownload={})
+        } } } }
+        ui.onNodeWithTag("unavailable_1_12_99111").assertIsDisplayed()
+        ui.onNodeWithTag("saved_copy_2_12_99112").assertIsDisplayed()
+        ui.onAllNodesWithContentDescription("Недоступно в ВК").assertCountEquals(1)
+        ui.onAllNodesWithContentDescription("Скачать Collection status, Synthetic").assertCountEquals(1)
     }
 
     @Test fun initialLibraryPaginationAndRefreshContinueAfterOnStopWithoutRestartingPages() {

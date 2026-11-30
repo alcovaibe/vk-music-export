@@ -83,6 +83,30 @@ class SavedLibraryDeviceTest {
             until{reopened.rows.value.size==1};assertEquals(row(2),reopened.rows.value.single().file)
         }finally{reopenedScope.coroutineContext[Job]!!.cancelAndJoin()}
     }
+    @Test fun manualRefreshReconcilesSilentCommitsWhileProviderCheckIsBlocked()=fixture{context,store->
+        store.imported(row(1))
+        val scope=CoroutineScope(SupervisorJob()+Dispatchers.IO)
+        val entered=CompletableDeferred<Unit>();val release=CompletableDeferred<Unit>()
+        try {
+            val repository=SavedLibrary(context,scope){files->
+                entered.complete(Unit);release.await();files.associate{it.uri to SavedAvailability.READY}
+            }
+            withTimeout(10_000){entered.await()}
+            until{!repository.refreshing.value}
+            // An outer transaction commits without the store's immediate in-process wake-up.
+            val db=store.writableDatabase;db.beginTransaction()
+            try{store.imported(row(2));store.forgetFile(row(1));db.setTransactionSuccessful()}finally{db.endTransaction()}
+            repository.refresh()
+            until{!repository.refreshing.value&&repository.rows.value.map{it.file}==listOf(row(2))}
+            assertFalse(release.isCompleted)
+            assertFalse(repository.error.value)
+            assertEquals(row(2),CollectionSavedTracks.matching(row(2).track,CollectionSavedTracks.index(repository.rows.value)))
+            release.complete(Unit);until{repository.rows.value.single().present}
+            AudioExportStore(context).use{it.imported(row(3))}
+            until{repository.rows.value.size==2}
+        }finally{release.complete(Unit);scope.coroutineContext[Job]!!.cancelAndJoin()}
+    }
+
     @Test fun providerBatchHintsKeepOwnershipSizeAndFullHashValidation()=fixture{context,store->
         val shared=SharedAudioStore(context);val published=mutableListOf<PublishedAudio>()
         try {
