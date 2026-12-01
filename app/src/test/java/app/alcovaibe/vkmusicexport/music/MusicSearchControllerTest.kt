@@ -26,7 +26,7 @@ class MusicSearchControllerTest {
     @Test fun debounceAndScreenPausePreventNewRequests()=runTest {
         val api=Api();val reader=controller(api)
         reader.setActive(true);reader.query("first");advanceTimeBy(200);reader.query("second")
-        advanceTimeBy(349);runCurrent();assertTrue(api.calls.isEmpty())
+        advanceTimeBy(999);runCurrent();assertTrue(api.calls.isEmpty())
         advanceTimeBy(1);runCurrent();assertEquals(listOf("second" to 0),api.calls)
         reader.query("third");reader.pause();advanceTimeBy(400);runCurrent()
         assertEquals(1,api.calls.size)
@@ -37,9 +37,9 @@ class MusicSearchControllerTest {
             if(query=="old"){entered.complete(Unit);withContext(NonCancellable){stale.await()}}
             MetadataMatches(listOf(song.copy(title=query)),1,offset)
         }
-        val reader=controller(api);reader.setActive(true);reader.query("old");advanceTimeBy(350);runCurrent()
+        val reader=controller(api);reader.setActive(true);reader.query("old");advanceTimeBy(1000);runCurrent()
         assertTrue(entered.isCompleted)
-        reader.query("new");advanceTimeBy(350);runCurrent()
+        reader.query("new");advanceTimeBy(1000);runCurrent()
         stale.complete(Unit);runCurrent()
         assertEquals("new",reader.state.value.tracks.single().title)
         assertEquals(MusicSearchPhase.RESULTS,reader.state.value.phase)
@@ -50,7 +50,7 @@ class MusicSearchControllerTest {
             api.search={_,offset->result.await();MetadataMatches(listOf(song),1,offset)}
             val reader=MusicSearchController(backgroundScope,api,{current},
                 {initial->MusicReadIdentity(initial).require(current);current})
-            reader.setActive(true);reader.query("test");advanceTimeBy(350);runCurrent()
+            reader.setActive(true);reader.query("test");advanceTimeBy(1000);runCurrent()
             current=MusicAccess("b".repeat(64),"CI",accountId=12,
                 readSessionId=if(independent)"new-login" else access.readSessionId)
             result.complete(Unit);runCurrent()
@@ -60,7 +60,7 @@ class MusicSearchControllerTest {
     }
     @Test fun pagingKeepsOccurrencesAndOriginalOwnersForTrackActions()=runTest {
         val api=Api();api.search={_,offset->MetadataMatches(listOf(song),2,offset)}
-        val reader=controller(api);reader.setActive(true);reader.query("test");advanceTimeBy(350);runCurrent()
+        val reader=controller(api);reader.setActive(true);reader.query("test");advanceTimeBy(1000);runCurrent()
         assertTrue(reader.state.value.canLoadMore)
         reader.more();runCurrent()
         assertEquals(listOf("test" to 0,"test" to 1),api.calls)
@@ -80,7 +80,7 @@ class MusicSearchControllerTest {
         val api = Api()
         api.search = { _, offset -> MetadataMatches(if (offset == 0) listOf(unrelated, solo) else listOf(duet), 3, offset) }
         val reader = controller(api)
-        reader.setActive(true); reader.query(" aRtIsT "); advanceTimeBy(350); runCurrent()
+        reader.setActive(true); reader.query(" aRtIsT "); advanceTimeBy(1000); runCurrent()
         reader.more(); runCurrent()
         val results = reader.state.value
         assertEquals(2, results.artistTrackCount)
@@ -93,7 +93,7 @@ class MusicSearchControllerTest {
         val api = Api()
         api.search = { _, offset -> MetadataMatches(listOf(song.copy(id = "99_${offset + 7}")), 2, offset) }
         val reader = controller(api)
-        reader.setActive(true); reader.query("test"); advanceTimeBy(350); runCurrent()
+        reader.setActive(true); reader.query("test"); advanceTimeBy(1000); runCurrent()
         reader.more(); runCurrent()
 
         reader.pause()
@@ -109,10 +109,10 @@ class MusicSearchControllerTest {
             MusicError.CAPTCHA to MusicSearchPhase.CHALLENGE,MusicError.VALIDATION to MusicSearchPhase.CHALLENGE,
             MusicError.NETWORK to MusicSearchPhase.ERROR,MusicError.METHOD to MusicSearchPhase.UNAVAILABLE)) {
             val api=Api();api.search={_,_->throw MusicFailure(error)}
-            val reader=controller(api);reader.setActive(true);reader.query("test");advanceTimeBy(350);runCurrent()
+            val reader=controller(api);reader.setActive(true);reader.query("test");advanceTimeBy(1000);runCurrent()
             assertEquals(phase,reader.state.value.phase)
         }
-        val empty=controller(Api());empty.setActive(true);empty.query("none");advanceTimeBy(350);runCurrent()
+        val empty=controller(Api());empty.setActive(true);empty.query("none");advanceTimeBy(1000);runCurrent()
         assertEquals(MusicSearchPhase.EMPTY,empty.state.value.phase)
         val missing=controller(object: MusicApi by Api(){override val capabilities=ApiCapabilities()})
         missing.setActive(true);missing.query("none");runCurrent()
@@ -122,7 +122,7 @@ class MusicSearchControllerTest {
         val api=Api()
         api.search={_,offset->MetadataMatches(List(MusicSearchQuery.PAGE_SIZE){index->song.copy(id="99_${offset+index+1}")},
             MusicSearchQuery.PAGE_SIZE*2,offset)}
-        val reader=controller(api);reader.setActive(true);reader.query("test");advanceTimeBy(350);runCurrent()
+        val reader=controller(api);reader.setActive(true);reader.query("test");advanceTimeBy(1000);runCurrent()
         assertEquals(100,reader.state.value.tracks.size);assertTrue(reader.state.value.canLoadMore)
         reader.more();runCurrent()
         assertEquals(200,reader.state.value.tracks.size)

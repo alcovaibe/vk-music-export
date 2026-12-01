@@ -158,7 +158,7 @@ class FollowedArtistsClientTest {
         }
     }
 
-    @Test fun aDeniedMethodKeepsItsApiErrorWhenMyMusicHasNoSubscriptionSection() = runBlocking {
+    @Test fun aDeniedMethodStopsWithoutCatalogueFallback() = runBlocking {
         val api = client { request ->
             when (request.method) {
                 "audio.getFollowedArtists" -> """{"error":{"error_code":15}}"""
@@ -179,7 +179,7 @@ class FollowedArtistsClientTest {
             assertEquals("audio.getFollowedArtists", failure.method)
             assertEquals(15, failure.remoteCode)
         }
-        assertEquals(listOf("audio.getFollowedArtists", "catalog.getAudio", "catalog.getSection", "catalog.getAudio", "catalog.getSection"), calls.map { it.method })
-        assertEquals(listOf(2, 3, 4, 5), progress)
+        assertEquals(listOf("audio.getFollowedArtists"), calls.map { it.method })
+        assertTrue(progress.isEmpty())
     }
 }

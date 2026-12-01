@@ -88,6 +88,14 @@ class MusicSessionTest {
         try{m.current();fail()}catch(e: MusicFailure){assertEquals(MusicError.NETWORK,e.code)}
         assertEquals(2,calls);assertSame(old,store.value)
     }
+    @Test fun rateLimitOrChallengeNeverReturnsTheOldCredential()=runTest {
+        for(code in listOf(MusicError.RATE_LIMIT,MusicError.CAPTCHA,MusicError.VALIDATION)) {
+            val store=Store(access());var calls=0
+            val m=manager(store,{calls++;throw MusicFailure(code)})
+            repeat(2){try{m.current();fail("Restricted renewal returned access")}catch(e: MusicFailure){assertEquals(code,e.code)}}
+            assertEquals(1,calls)
+        }
+    }
     @Test fun malformedRenewalOfExpiredAccessPausesInsteadOfSkippingTheDownloadQueue()=runTest {
         val store=Store(access(now-1));var calls=0
         val m=manager(store,{calls++;throw MusicFailure(MusicError.RESPONSE)})
