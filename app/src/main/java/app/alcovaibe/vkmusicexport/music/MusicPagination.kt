@@ -23,6 +23,7 @@ internal object MusicPagination {
         do {
             currentCoroutineContext().ensureActive()
             // Only retry transport errors. A changing library or malformed reply needs a new scan.
+            musicCheck(pages.size<1000,MusicError.INCOMPLETE)
             val page=retryTransientPage{fetch(tracks.size)}
             musicCheck(expected==null||page.count==expected,MusicError.LIBRARY_CHANGED);expected=page.count
             musicCheck(tracks.size+page.tracks.size<=page.count,MusicError.LIBRARY_CHANGED)
@@ -52,7 +53,7 @@ internal object MusicPagination {
             catch(e: MusicFailure) {
                 val transient=e.code in setOf(MusicError.NETWORK,MusicError.TIMEOUT) ||
                     isTransientHttpFailure(e) || retryAlso(e)
-                if(!transient||attempt>=2)throw e
+                if(e.code.requiresSafetyStop()||!transient||attempt>=2)throw e
                 attempt++;onRetry()
                 delay(attempt*500L)
             }
@@ -68,7 +69,7 @@ internal object MusicPagination {
 
         do {
             currentCoroutineContext().ensureActive()
-            if(requests>=10000){reason=CatalogStopReason.PAGE_LIMIT;break}
+            if(requests>=1000){reason=CatalogStopReason.PAGE_LIMIT;break}
             requests++
             val page=retryTransientPage(onRetry={retries++}){fetch(offset,cursor)}
             musicCheck(expected==null||page.count==expected,MusicError.LIBRARY_CHANGED);expected=page.count

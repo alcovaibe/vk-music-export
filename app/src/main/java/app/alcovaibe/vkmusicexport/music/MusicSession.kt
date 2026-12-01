@@ -106,11 +106,11 @@ internal class VkMusicRenewer(private val base: OkHttpClient=NetworkClients.api(
             musicCheck(r.status==200,MusicError.HTTP)
             musicCheck(!jar.limited,MusicError.RESPONSE)
             val fresh=try{WebExchangeProtocol.access(WebExchangeProtocol.response(WebExchangeProtocol.body(r)),wall())}
-                catch(e: DeviceAuthFailure){throw MusicFailure(if(e.issue==DeviceAuthIssue.TOKEN_EXCHANGE||e.issue==DeviceAuthIssue.PARTIAL)MusicError.ACCESS else MusicError.RESPONSE)}
+                catch(e: DeviceAuthFailure){throw MusicFailure(e.musicError ?: if(e.issue==DeviceAuthIssue.TOKEN_EXCHANGE||e.issue==DeviceAuthIssue.PARTIAL)MusicError.ACCESS else MusicError.RESPONSE,e.remoteCode)}
             musicCheck(fresh.renewalOwner==grant.owner,MusicError.ACCESS)
             return fresh.withSession(renewal=WebRenewal(grant.parent,grant.owner,jar.snapshot()))
         }catch(e: CancellationException){throw e}
-         catch(e: MusicFailure){throw e}
+         catch(e: MusicFailure){AccountSafetyManager.stop(e.code);throw e}
          catch(e: java.io.IOException){throw networkFailure(e)}
         finally{jar.clear()}
     }
@@ -172,7 +172,7 @@ internal class MusicSessionManager(private val store: MusicCredentialStore,priva
         val retryDelay=old.expiresAtMs?.let{((it-attemptedAt)/2).coerceIn(1_000,300_000)}?:300_000
         if(attemptedId==old.credentialId&&now>=attemptedAt&&now-attemptedAt<retryDelay){
             publish(old,SessionStatus.RETRY)
-            if(expired||force)throw lastFailure?:MusicFailure(MusicError.ACCESS);return old
+            if(expired||force||lastFailure?.code?.requiresSafetyStop()==true)throw lastFailure?:MusicFailure(MusicError.ACCESS);return old
         }
         attemptedId=old.credentialId;attemptedAt=now
         publish(old,SessionStatus.RENEWING);event("started")
@@ -190,7 +190,7 @@ internal class MusicSessionManager(private val store: MusicCredentialStore,priva
             val failure=e as? MusicFailure?:MusicFailure(MusicError.RESPONSE)
             // An unusable expired credential must pause the queue, never fail every track as a parser error.
             val retryFailure=if(failure.code in setOf(MusicError.NETWORK,MusicError.HTTP,MusicError.RATE_LIMIT,
-                MusicError.TLS,MusicError.TIMEOUT,MusicError.STORAGE))failure else MusicFailure(MusicError.ACCESS)
+                MusicError.TLS,MusicError.TIMEOUT,MusicError.STORAGE,MusicError.CAPTCHA,MusicError.VALIDATION))failure else MusicFailure(MusicError.ACCESS)
             lastFailure=retryFailure
             val blocked=failure.code==MusicError.ACCESS||failure.code==MusicError.DENIED
             if(blocked)withContext(io){store.replace(old,old.withSession(blocked=true,rejected=force))}
@@ -198,7 +198,7 @@ internal class MusicSessionManager(private val store: MusicCredentialStore,priva
             if(remaining==null||remaining.credentialId!=old.credentialId){publish(remaining);throw MusicFailure(MusicError.ACCESS)}
             publish(remaining,if(blocked)SessionStatus.LOGIN_REQUIRED else SessionStatus.RETRY)
             event(if(blocked)"reconnect_required" else "retry_later")
-            if(expired||force)throw retryFailure
+            if(expired||force||failure.code.requiresSafetyStop())throw retryFailure
             return remaining
         }
     }

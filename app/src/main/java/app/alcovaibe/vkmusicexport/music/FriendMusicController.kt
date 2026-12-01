@@ -217,6 +217,7 @@ internal class FriendMusicController(private val application: Application,privat
                 mutable.update{it.copy(tracks=page,tracksComplete=true,friendAccess=it.friendAccess+(user.id to FriendAudioAccess.AVAILABLE))}
             }catch(e: CancellationException){throw e}catch(e: MusicReadChanged){throw e}catch(e: Exception){
                 val issue=FriendMusicProblem.from(e)
+                if(issue.code.requiresSafetyStop()||issue.code==MusicError.ACCESS)throw e
                 val denied=issue.remoteCode==201||issue.code==MusicError.DENIED
                 if(denied)availabilityCache.put(user.id,FriendAudioAccess.DENIED)
                 mutable.update{it.copy(problems=it.problems+(FriendMusicTab.TRACKS to issue),
