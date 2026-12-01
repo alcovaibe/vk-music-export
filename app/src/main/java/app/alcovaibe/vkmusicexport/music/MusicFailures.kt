@@ -12,6 +12,7 @@ import javax.net.ssl.SSLException
 
 /** Fixed categories only. Never retain a Throwable, its message, cause, URL or stack. */
 internal fun networkFailure(error: IOException): MusicFailure {
+    if(error is SafetyBlocked)return MusicFailure(error.reason)
     val kind=when(error) {
         is SSLException->MusicFailureKind.TLS
         is SocketTimeoutException,is InterruptedIOException->MusicFailureKind.TIMEOUT
