@@ -130,7 +130,7 @@ internal object DeviceAuthProtocol {
             metadata["success_envelope"]=false;shape(metadata)
             val issue=if(e.code==MusicError.RATE_LIMIT)DeviceAuthIssue.RATE_LIMIT
                 else if(e.remoteCode!=null)DeviceAuthIssue.SERVER else DeviceAuthIssue.RESPONSE
-            throw DeviceAuthFailure(issue,e.remoteCode)
+            throw DeviceAuthFailure(issue,e.remoteCode,e.code)
         }
     }
     private fun text(o: JsonObject,key: String): String {
@@ -206,15 +206,16 @@ internal class VkDeviceAuthClient(private val client: OkHttpClient=NetworkClient
             null->"missing";else->"other"
         }
         observe("native_auth_http",mapOf("stage" to stage,"http_status" to r.status,"bytes" to r.bytes.size,"media_type" to kind))
-        if(r.status==429)throw DeviceAuthFailure(DeviceAuthIssue.RATE_LIMIT)
+        if(r.status==429){AccountSafetyManager.stop(MusicError.RATE_LIMIT);throw DeviceAuthFailure(DeviceAuthIssue.RATE_LIMIT,musicError=MusicError.RATE_LIMIT)}
         r
     }catch(e: CancellationException){throw e}
      catch(e: DeviceAuthFailure){throw e}
      catch(_: SSLException){throw DeviceAuthFailure(DeviceAuthIssue.TLS)}
      catch(e: MusicFailure){
          observe("native_auth_transport_failure",mapOf("stage" to stage,"code" to e.code.name))
-         throw DeviceAuthFailure(DeviceAuthIssue.RESPONSE)
+         throw DeviceAuthFailure(if(e.code==MusicError.RATE_LIMIT)DeviceAuthIssue.RATE_LIMIT else DeviceAuthIssue.SERVER,e.remoteCode,e.code)
      }
+     catch(e: SafetyBlocked){throw DeviceAuthFailure(if(e.reason==MusicError.RATE_LIMIT)DeviceAuthIssue.RATE_LIMIT else DeviceAuthIssue.SERVER,musicError=e.reason)}
      catch(_: Exception){throw DeviceAuthFailure(DeviceAuthIssue.NETWORK)}
 
     private suspend fun request(method: String,fields: Map<String,String>): JsonElement {
@@ -237,7 +238,8 @@ internal class VkDeviceAuthClient(private val client: OkHttpClient=NetworkClient
                 observe("native_auth_response_shape",mapOf("stage" to stage,"parser" to "strict_utf8","valid" to false))
                 throw DeviceAuthFailure(DeviceAuthIssue.RESPONSE)
             }
-            DeviceAuthProtocol.response(raw){shape->observe("native_auth_response_shape",mapOf("stage" to stage)+shape)}
+            try {DeviceAuthProtocol.response(raw){shape->observe("native_auth_response_shape",mapOf("stage" to stage)+shape)}}
+            catch(e: DeviceAuthFailure){e.musicError?.let{AccountSafetyManager.stop(it)};throw e}
         }
     }
     override suspend fun begin(deviceName: String): DeviceSession {

@@ -51,7 +51,7 @@ internal class ArtworkLoader(private val api: MusicApi,private val client: OkHtt
                         report(hop+1,ArtworkAttemptOutcome.STARTED)
                         musicCheck(remaining>0,MusicError.TOO_LARGE)
                         val req=Request.Builder().url(url).header("User-Agent","VK-Music-Export-Artwork/1").get().build()
-                        val response=client.newCall(req).readBounded(minOf(2*1024*1024,remaining))
+                        val response=try{client.newCall(req).readBounded(minOf(2*1024*1024,remaining))}catch(e: SafetyBlocked){throw MusicFailure(e.reason)}
                         remaining-=response.bytes.size
                         report(hop+1,ArtworkAttemptOutcome.RESPONSE,response.status)
                         if(response.status in setOf(301,302,303,307,308)) {
@@ -60,6 +60,7 @@ internal class ArtworkLoader(private val api: MusicApi,private val client: OkHtt
                             url=try{ArtworkAddress.require(ArtworkAddress.require(url).resolve(location)?.toString()?:throw MusicFailure(MusicError.MEDIA_URL)).toString()}
                                 catch(_: MusicFailure){throw ArtworkFetchFailure(response.status,ArtworkFetchReason.REDIRECT_UNSAFE,MusicError.MEDIA_URL)}
                         }else {
+                            if(response.status==429)throw ArtworkFetchFailure(response.status,ArtworkFetchReason.HTTP_STATUS,MusicError.RATE_LIMIT)
                             if(response.status!=200)throw ArtworkFetchFailure(response.status,ArtworkFetchReason.HTTP_STATUS)
                             onStep(ArtworkStep.DECODE_COVER)
                             val image=decode(response.bytes);cache[candidate.url]=image

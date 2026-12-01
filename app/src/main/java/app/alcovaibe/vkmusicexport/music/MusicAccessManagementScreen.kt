@@ -61,7 +61,14 @@ internal fun MusicAccessManagementScreen(
     onBack:()->Unit,onCheck:()->Unit,onConnect:()->Unit,onConfirm:()->Unit,onForget:()->Unit,onCancel:()->Unit
 ) {
     var details by rememberSaveable{mutableStateOf(false)}
-    val enabled=state.initialized&&!state.busy&&!backgroundCheck
+    val safety by AccountSafetyManager.state.collectAsState()
+    var safetyConfirm by rememberSaveable{mutableStateOf(false)}
+    var safetyError by remember{mutableStateOf(false)}
+    val enabled=state.initialized&&!state.busy&&!backgroundCheck&&safety.reason==null
+    if(safetyConfirm)AlertDialog(onDismissRequest={safetyConfirm=false},title={Text("Возобновить доступ?")},
+        text={Text("Убедись в официальном клиенте ВК, что проверка завершена и аккаунт не ограничен. Это не гарантирует безопасность внутреннего протокола.")},
+        confirmButton={TextButton(onClick={safetyConfirm=false;safetyError=!runCatching{AccountSafetyManager.acknowledge()}.getOrDefault(false)}){Text("Подтверждаю")}},
+        dismissButton={TextButton(onClick={safetyConfirm=false}){Text("Отмена")}})
     val expiry=session.expiresAtMs
     val expired=expiry!=null&&expiry<=now
     val needsLogin=session.status==SessionStatus.LOGIN_REQUIRED||expired
@@ -76,6 +83,19 @@ internal fun MusicAccessManagementScreen(
         ))}) {padding->
         LazyColumn(Modifier.fillMaxSize().padding(padding).testTag("music_access_management_list"),
             contentPadding=PaddingValues(start=16.dp,end=16.dp,top=12.dp,bottom=24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            item("account_safety") {
+                AccessCard("account_safety") {
+                    Text("Безопасность аккаунта",fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleLarge)
+                    Text("Приложение использует внутренний протокол ВК. Возможны ограничения доступа и блокировка аккаунта; отсутствие санкций не гарантируется.")
+                    safety.reason?.let { reason ->
+                        Text(reason.label,color=MaterialTheme.colorScheme.error)
+                        Text("Запросы к ВК приостановлены на этом устройстве. Локальная музыка доступна.")
+                        if(reason==MusicError.RATE_LIMIT)Text("Не ранее: "+DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm").withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(safety.resumeAfter)))
+                        OutlinedButton(enabled=state.initialized&&!state.busy&&!queueWorking&&!backgroundCheck&&(reason!=MusicError.RATE_LIMIT||now>=safety.resumeAfter),onClick={safetyConfirm=true}){Text("Подтвердить снятие ограничения")}
+                    }
+                    if(safetyError)Text("Не удалось снять паузу. Проверь срок ограничения и повтори позже.",color=MaterialTheme.colorScheme.error)
+                }
+            }
             item("connection") {
                 AccessCard("music_access_connection") {
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
