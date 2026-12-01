@@ -94,7 +94,7 @@ internal class AudioExportEngine(private val store: AudioExportStore,private val
                                     task.track.duration.takeIf{it>0}?:resolvedTrack.duration,null)
                                 break
                             }catch(e: MusicFailure) {
-                                val retry=e.code in setOf(MusicError.NETWORK,MusicError.HTTP)||
+                                val retry=e.code==MusicError.NETWORK||MusicPagination.isTransientHttpFailure(e)||
                                     e is MediaHttpFailure&&e.code==MusicError.UNAVAILABLE ||
                                     attempt==0 && task.track.audioOrigin!=null && e.code==MusicError.INCOMPLETE
                                 if(attempt==2||!retry)throw e

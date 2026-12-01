@@ -72,7 +72,7 @@ internal class MusicDuplicates(private val api: MusicApi,private val hasher: Dup
             }
             catch(e: kotlinx.coroutines.CancellationException){throw e}
             catch(e: MusicFailure){
-                if(e.code in setOf(MusicError.ACCESS,MusicError.INVALID_ACCESS,MusicError.CAPTCHA,MusicError.VALIDATION,MusicError.RATE_LIMIT,MusicError.NETWORK,MusicError.TLS,MusicError.TIMEOUT,MusicError.STORAGE))throw e
+                if(e.code in setOf(MusicError.ACCESS,MusicError.INVALID_ACCESS,MusicError.CAPTCHA,MusicError.VALIDATION,MusicError.RATE_LIMIT,MusicError.NETWORK,MusicError.TLS,MusicError.TIMEOUT,MusicError.STORAGE,MusicError.RESPONSE,MusicError.HTTP))throw e
                 problems.add(DuplicateProblem(track,(e as? TrackUnavailable)?.issue?.label?:"SHA-256 не подтверждён: ${e.code.label}",e.code))
             }
         }

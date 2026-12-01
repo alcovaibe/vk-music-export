@@ -36,7 +36,7 @@ internal class AvailabilityCheck(private val api: MusicApi,private val guard: su
             }catch(e: CancellationException){throw e}
              catch(e: MusicFailure) {
                 if(e.code in setOf(MusicError.ACCESS,MusicError.INVALID_ACCESS,MusicError.NETWORK,MusicError.TLS,MusicError.TIMEOUT,
-                    MusicError.RATE_LIMIT,MusicError.CAPTCHA,MusicError.VALIDATION,MusicError.STORAGE))throw e
+                    MusicError.RATE_LIMIT,MusicError.CAPTCHA,MusicError.VALIDATION,MusicError.STORAGE,MusicError.RESPONSE,MusicError.HTTP))throw e
                 TrackAvailability(track,false,(e as? TrackUnavailable)?.issue?.label?:e.code.label)
             }
             results.add(row);progress(i+1,candidates.size,row)
