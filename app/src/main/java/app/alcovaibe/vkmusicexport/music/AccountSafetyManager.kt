@@ -77,7 +77,7 @@ internal object AccountSafetyManager {
         policy = SafetyPolicy(System::currentTimeMillis, AccountSafetyState(reason, prefs.getLong("resume_after", 0))) { value ->
             val editor = prefs.edit().putLong("resume_after", value.resumeAfter)
             if (value.reason == null) editor.remove("reason") else editor.putString("reason", value.reason.name)
-            check(editor.commit()) { "VK_SAFETY_STORAGE" }
+            kotlin.check(editor.commit()) { "VK_SAFETY_STORAGE" }
         }
     }
 
@@ -88,6 +88,7 @@ internal object AccountSafetyManager {
         val host = chain.request().url.host
         val api = host == "api.vk.com" || host == "login.vk.com" || host == "id.vk.com"
         policy?.admit(api)
+        // No transport replay: the shared client disables retryOnConnectionFailure.
         val response = chain.proceed(chain.request())
         if (response.code == 429) {
             try { stop(MusicError.RATE_LIMIT, response.header("Retry-After")) }

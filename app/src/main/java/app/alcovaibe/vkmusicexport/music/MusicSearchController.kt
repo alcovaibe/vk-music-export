@@ -70,6 +70,7 @@ internal class MusicSearchController(private val scope: CoroutineScope,private v
             try {
                 if(!append)delay(debounceMs)
                 active(g)
+                try{AccountSafetyManager.check()}catch(e: SafetyBlocked){throw MusicFailure(e.reason)}
                 val initial=access();active(g)
                 val current=checked(initial);active(g)
                 val owner=current.accountId?:api.accountOwner(current)

@@ -347,7 +347,7 @@ internal class VkAudioClient(private val client: OkHttpClient = NetworkClients.a
             if(response.status in setOf(401,403)) {
                 val explicit=runCatching{NativeProtocol.envelope(strictUtf8(response.bytes))}.exceptionOrNull() as? MusicFailure
                 if(explicit?.remoteCode!=null)throw explicit
-                throw MusicFailure(MusicError.ACCESS,httpStatus=response.status)
+                throw MusicFailure(if(response.status==401)MusicError.ACCESS else MusicError.DENIED,httpStatus=response.status)
             }
             if(response.status!=200)throw MusicFailure(MusicError.HTTP,httpStatus=response.status)
             withContext(Dispatchers.Default){NativeProtocol.envelope(strictUtf8(response.bytes)).also(::rememberPreviews)}

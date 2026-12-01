@@ -23,7 +23,9 @@ internal object PlaybackNetwork {
         var request=chain.request()
         for(hop in 0..5) {
             MediaAddress.require(request.url.toString())
+            AccountSafetyManager.check()
             val response=chain.proceed(request)
+            if(response.code==429)AccountSafetyManager.stop(MusicError.RATE_LIMIT,response.header("Retry-After"))
             if(response.code !in setOf(301,302,303,307,308))return@addInterceptor response
             val target=try {
                 if(hop==5)throw IOException("PLAYBACK_REDIRECT_LIMIT")
