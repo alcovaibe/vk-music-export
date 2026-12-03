@@ -89,6 +89,22 @@ jobs:
             done
             exit 1
           }
+      - name: Snapshot verified Gradle dependency cache for this run
+        shell: bash
+        run: |
+          ./gradlew --stop
+          cache_home="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          test -d "$cache_home/caches/modules-2/files-2.1"
+          tar --exclude='*.lock' --exclude='gc.properties' -C "$cache_home/caches" -cf "$RUNNER_TEMP/gradle-dependency-cache.tar" modules-2
+      - name: Share verified Gradle dependency cache with matrix jobs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Gradle-dependencies-this-run
+          path: ${{ runner.temp }}/gradle-dependency-cache.tar
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+          compression-level: 0
       - name: Generate SBOM and scan application plugins and Actions with OSV
         run: |
           python3 tools/toolchain-inventory.py
@@ -125,7 +141,7 @@ jobs:
 
   interface-tests:
     name: interface (API ${{ matrix.api-level }})
-    needs: changes
+    needs: [changes, build]
     if: ${{ needs.changes.outputs.run_android == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -183,6 +199,18 @@ jobs:
       - name: Pin canonical emulator SDK tools
         run: bash tools/pin-sdk-tools.sh "$ANDROID_HOME"
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Download this run's Gradle dependency cache
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: Gradle-dependencies-this-run
+          path: ${{ runner.temp }}/gradle-shared-download
+      - name: Enable the shared read-only Gradle dependency cache
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/gradle-shared"
+          tar --no-same-owner -xf "$RUNNER_TEMP/gradle-shared-download/gradle-dependency-cache.tar" -C "$RUNNER_TEMP/gradle-shared"
+          test -d "$RUNNER_TEMP/gradle-shared/modules-2/files-2.1"
+          echo "GRADLE_RO_DEP_CACHE=$RUNNER_TEMP/gradle-shared" >> "$GITHUB_ENV"
       - run: sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0'
       - name: Enable KVM
         run: |
@@ -288,7 +316,7 @@ jobs:
 
   r8-playback:
     name: R8 playback (API ${{ matrix.api }})
-    needs: changes
+    needs: [changes, build]
     if: needs.changes.outputs.run_android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -310,6 +338,18 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - run: bash tools/pin-sdk-tools.sh "$ANDROID_HOME"
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+      - name: Download this run's Gradle dependency cache
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: Gradle-dependencies-this-run
+          path: ${{ runner.temp }}/gradle-shared-download
+      - name: Enable the shared read-only Gradle dependency cache
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/gradle-shared"
+          tar --no-same-owner -xf "$RUNNER_TEMP/gradle-shared-download/gradle-dependency-cache.tar" -C "$RUNNER_TEMP/gradle-shared"
+          test -d "$RUNNER_TEMP/gradle-shared/modules-2/files-2.1"
+          echo "GRADLE_RO_DEP_CACHE=$RUNNER_TEMP/gradle-shared" >> "$GITHUB_ENV"
       - run: sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0'
       - name: Compile dedicated non-debuggable minified playback test
         run: ./gradlew --dependency-verification strict -Pr8PlaybackCheck=true assembleRelease assembleReleaseAndroidTest -Pkotlin.compiler.execution.strategy=in-process --stacktrace
@@ -340,8 +380,8 @@ jobs:
           retention-days: 30
 
   channel-delivery:
-    needs: changes
-    if: needs.changes.outputs.scope != 'markdown_only' && needs.changes.outputs.scope != 'acceptance_record_only'
+    needs: [changes, build]
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.scope != 'markdown_only' && needs.changes.outputs.scope != 'acceptance_record_only' && (needs.changes.outputs.run_android != 'true' || needs.build.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -358,6 +398,20 @@ jobs:
       - name: Pin canonical emulator SDK tools
         run: bash tools/pin-sdk-tools.sh "$ANDROID_HOME"
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Download this run's Gradle dependency cache
+        if: needs.changes.outputs.run_android == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: Gradle-dependencies-this-run
+          path: ${{ runner.temp }}/gradle-shared-download
+      - name: Enable the shared read-only Gradle dependency cache
+        if: needs.changes.outputs.run_android == 'true'
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/gradle-shared"
+          tar --no-same-owner -xf "$RUNNER_TEMP/gradle-shared-download/gradle-dependency-cache.tar" -C "$RUNNER_TEMP/gradle-shared"
+          test -d "$RUNNER_TEMP/gradle-shared/modules-2/files-2.1"
+          echo "GRADLE_RO_DEP_CACHE=$RUNNER_TEMP/gradle-shared" >> "$GITHUB_ENV"
       - run: sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0'
       - name: Verify candidate public APK, signature and actual manifest
         env:
