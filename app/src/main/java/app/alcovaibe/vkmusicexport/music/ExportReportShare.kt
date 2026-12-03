@@ -10,7 +10,7 @@ import java.io.File
 
 /** Explicit user export of song metadata. Kept separate from redacted diagnostic reports. */
 internal object ExportReportShare {
-    fun intent(context: Context): Intent {
+    fun intent(context: Context,anonymous: Boolean=false): Intent {
         val json=Json{encodeDefaults=true}
         val directory=File(context.cacheDir,"diagnostic-export").apply{mkdirs()}
         val file=File(directory,"vk-music-export-result-${java.util.UUID.randomUUID()}.json")
@@ -19,7 +19,13 @@ internal object ExportReportShare {
                 val db=store.readableDatabase;db.beginTransaction()
                 try {
                     val snapshot=store.snapshot()
-                    file.bufferedWriter(Charsets.UTF_8).use{out->
+                    if(anonymous) {
+                        val errors=mutableMapOf<MusicError,Int>()
+                        fun count(code: MusicError){errors[code]=(errors[code]?:0)+1}
+                        store.forEachReportRow{it.error?.let(::count)}
+                        store.forEachReportSource{count(it.error)}
+                        file.writeText(anonymousExportReport(snapshot,errors),Charsets.UTF_8)
+                    }else file.bufferedWriter(Charsets.UTF_8).use{out->
                         val header=buildJsonObject {
                             put("schema",1);put("account",snapshot.account);put("state",snapshot.status)
                             put("selected",snapshot.total);put("saved",snapshot.done);put("failed",snapshot.failed);put("sourceIssues",snapshot.sourceIssues)

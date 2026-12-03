@@ -14,6 +14,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -46,11 +48,13 @@ internal fun downloadFraction(p: AudioProgress?)=p?.takeIf{it.stage=="segments"&
 internal fun LazyListScope.downloadsItems(queue: ExportSnapshot,pageState: DownloadsPageState,tab: DownloadsTab,busy: Boolean,
     actionError: MusicError?,onTab:(DownloadsTab)->Unit,onPage:(Int)->Unit,onReload:()->Unit,
     onPause:()->Unit,onResume:()->Unit,onRetry:()->Unit,onClear:()->Unit,onReport:()->Unit,
-    onSourceRetry:(ExportSourceFailure,String)->Unit,onOpenSaved:(PublishedAudio)->Unit,canOpenSaved: Boolean) {
+    onSourceRetry:(ExportSourceFailure,String)->Unit,onOpenSaved:(PublishedAudio)->Unit,canOpenSaved: Boolean,
+    safety: AccountSafetyState=AccountSafetyState(),onManageSafety:()->Unit={},onAnonymousReport:()->Unit={}) {
     val working=queue.status in setOf("RUNNING","QUEUED")
     val current=queue.currentTask.takeIf{queue.status=="RUNNING"}
     val page=pageState.page?.takeIf{it.queueId==queue.queueId&&it.tab==tab}
     val currentPage=page!=null&&page.revision>=queue.revision&&!pageState.loading
+    if(safety.reason!=null)item("downloads_safety"){SafetyPauseNotice(safety,onManageSafety)}
     item("downloads_summary") {
         Surface(shape=RoundedCornerShape(20.dp),color=MaterialTheme.colorScheme.secondaryContainer,modifier=Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -127,8 +131,9 @@ internal fun LazyListScope.downloadsItems(queue: ExportSnapshot,pageState: Downl
             if(queue.total>0)Text("Обработано: ${queue.done+queue.failed}/${queue.total} · с обложкой: ${queue.covered}",style=MaterialTheme.typography.bodySmall)
             if(queue.account>0)Text("Аккаунт ВК: ${queue.account}",style=MaterialTheme.typography.bodySmall)
             if(queue.sourceIssues>0)Text("Экспорт всей библиотеки не подтверждён: не прочитаны источники/подборки.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.error)
+            OutlinedButton(onClick=onAnonymousReport,modifier=Modifier.fillMaxWidth().testTag("downloads_issue_report")){Text("Обезличенный отчёт для GitHub Issues")}
             OutlinedButton(onClick=onReport,modifier=Modifier.fillMaxWidth().testTag("downloads_export_report")){Text("Поделиться полным отчётом")}
-            Text("Отчёт содержит названия песен, источники, результаты и пути файлов. Токены и ссылки ВК не включаются.",style=MaterialTheme.typography.bodySmall)
+            Text("Полный отчёт содержит ID аккаунта, названия песен, источники, результаты и пути файлов. Проверь его перед отправкой. Токены и ссылки ВК не включаются.",style=MaterialTheme.typography.bodySmall)
             if(!working)TextButton(onClick=onClear,enabled=!busy,modifier=Modifier.fillMaxWidth().testTag("downloads_clear")){Text("Очистить очередь · файлы останутся")}
         }
     }}
@@ -178,6 +183,20 @@ private fun DownloadTaskCard(row: ExportQueueRow,onOpen:(()->Unit)?) {
             }
             row.error?.let{Text(it.label,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.error)}
             row.details?.let{Text(it.label,style=MaterialTheme.typography.bodySmall)}
+        }
+    }
+}
+
+@Composable
+internal fun SafetyPauseNotice(safety: AccountSafetyState,onManage:()->Unit) {
+    Surface(shape=RoundedCornerShape(20.dp),color=MaterialTheme.colorScheme.errorContainer,modifier=Modifier.fillMaxWidth().testTag("downloads_safety")) {
+        Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            Text("Запросы к ВК приостановлены",style=MaterialTheme.typography.titleMedium,
+                modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite})
+            Text(safety.reason?.label.orEmpty())
+            Text("Локальная музыка доступна. Для продолжения открой доступ к музыке и явно подтверди снятие паузы.")
+            if(!safety.storageOk)Text("Сохранить паузу не удалось. Её сохранение после перезапуска не подтверждено.")
+            OutlinedButton(onClick=onManage,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("downloads_safety_manage")){Text("Открыть доступ к музыке")}
         }
     }
 }
