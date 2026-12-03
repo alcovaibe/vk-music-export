@@ -62,6 +62,27 @@ class AccountSafetyDeviceTest {
             mono+=3_600_000;mediaRestored.check("sun9.userapi.com")
         }finally{app.deleteSharedPreferences(name);app.deleteSharedPreferences(resourceName)}
     }
+    @Test fun mainThreadCallersNeverPersistSafetyStateOnTheUiThread()=kotlinx.coroutines.runBlocking<Unit>(kotlinx.coroutines.Dispatchers.IO) {
+        var writes=0
+        val policy=SafetyPolicy(System::currentTimeMillis,persist={
+            assertNotEquals(android.os.Looper.getMainLooper(),android.os.Looper.myLooper());writes++
+        })
+        fun fixture(body: String)=NetworkClients.api(policy,ResourceCooldown()).newBuilder().addInterceptor{chain->
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Fixture").body(body.toResponseBody()).build()
+        }.build()
+        val access=MusicAccess("a".repeat(64),"Fixture/1")
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+            try{VkAudioClient(fixture("""{"error":{"error_code":14}}"""),observe={_,_->}).accountOwner(access);fail()}
+            catch(e: MusicFailure){assertEquals(MusicError.CAPTCHA,e.code)}
+        }
+        assertTrue(policy.acknowledge())
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+            try{VkDeviceAuthClient(fixture("<html>maintenance</html>"),observe={_,_->}).begin("fixture");fail()}
+            catch(e: DeviceAuthFailure){assertEquals(DeviceAuthIssue.RESPONSE,e.issue)}
+        }
+        assertEquals(MusicError.AUTH_UNCERTAIN,policy.state.value.reason);assertTrue(writes>=4)
+    }
+
 }
 
 @RunWith(AndroidJUnit4::class)

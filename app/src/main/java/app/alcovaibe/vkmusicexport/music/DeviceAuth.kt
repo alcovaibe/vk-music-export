@@ -200,10 +200,12 @@ internal class VkDeviceAuthClient(private val client: OkHttpClient=NetworkClient
     private val wallNow: ()->Long={System.currentTimeMillis()},
     private val observe: (String,Map<String,Any?>)->Unit={t,f->Diagnostics.event(t,f)}): DeviceAuthApi {
     private val safety=client.safetyPolicy()
-    private suspend fun <T> guarded(block: suspend ()->T): T = try{block()}catch(e: DeviceAuthFailure){
+    private suspend fun <T> guarded(block: suspend ()->T): T = withContext(Dispatchers.IO) {
+        try{block()}catch(e: DeviceAuthFailure){
         e.musicError?.let{safety?.stop(it)}
         if(e.musicError?.requiresSafetyStop()!=true)safety?.uncertainAuth(e.issue)
         throw e
+        }
     }
     private suspend fun read(request: Request,stage: String,max: Int): BoundedResponse = try {
         val r=client.newCall(request).readBounded(max)

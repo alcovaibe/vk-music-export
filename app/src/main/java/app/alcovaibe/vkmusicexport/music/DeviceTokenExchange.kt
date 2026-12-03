@@ -132,7 +132,8 @@ internal class VkWebTokenExchange(private val baseClient: OkHttpClient,
     private val now: ()->Long,private val observe:(String,Map<String,Any?>)->Unit) {
     private val safety=baseClient.safetyPolicy()
     private fun deadline(session: DeviceSession){if(now()>=session.expiresAt)throw DeviceAuthFailure(DeviceAuthIssue.EXPIRED)}
-    private suspend fun <T> transport(stage: String,block: suspend ()->T): T = try {block()}
+    private suspend fun <T> transport(stage: String,block: suspend ()->T): T = withContext(Dispatchers.IO) {
+        try {block()}
         catch(e: CancellationException){throw e}
         catch(e: DeviceAuthFailure){e.musicError?.let{safety?.stop(it)};if(e.musicError?.requiresSafetyStop()!=true)safety?.uncertainAuth(e.issue);throw e}
         catch(_: SSLException){throw DeviceAuthFailure(DeviceAuthIssue.TLS)}
@@ -142,6 +143,7 @@ internal class VkWebTokenExchange(private val baseClient: OkHttpClient,
         }
         catch(e: SafetyBlocked){throw DeviceAuthFailure(if(e.reason==MusicError.RATE_LIMIT)DeviceAuthIssue.RATE_LIMIT else DeviceAuthIssue.SERVER,musicError=e.reason)}
         catch(_: Exception){throw DeviceAuthFailure(DeviceAuthIssue.NETWORK)}
+    }
 
     suspend fun exchange(session: DeviceSession,result: DeviceCheck.ExchangeRequired): MusicAccess {
         val jar=PairingCookieJar()

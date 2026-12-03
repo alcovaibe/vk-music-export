@@ -197,11 +197,11 @@ internal object AccountSafetyManager {
     val state get()=policy?.state?:empty.asStateFlow()
     @Synchronized fun initialize(context: Context) {
         if(policy==null){
-            NetworkClients.resources.initialize(context);policy=restore(context)
-            if(!NetworkClients.resources.storageOk)policy?.stop(MusicError.SAFETY_STORAGE)
+            NetworkClients.resources.initialize(context)
+            policy=restore(context,forceStorageStop=!NetworkClients.resources.storageOk)
         }
     }
-    internal fun restore(context: Context,name: String="account_safety"): SafetyPolicy {
+    internal fun restore(context: Context,name: String="account_safety",forceStorageStop: Boolean=false): SafetyPolicy {
         val prefs=context.applicationContext.getSharedPreferences(name,Context.MODE_PRIVATE)
         val initial=try {
             prefs.getString("state",null)?.let{Json.decodeFromString<AccountSafetyState>(it).also{value->
@@ -214,7 +214,8 @@ internal object AccountSafetyManager {
             }
         }catch(_: Exception){AccountSafetyState(MusicError.SAFETY_STORAGE,storageOk=false)}
         val boot=runCatching{Settings.Global.getInt(context.contentResolver,Settings.Global.BOOT_COUNT).toString()}.getOrElse{java.util.UUID.randomUUID().toString()}
-        return SafetyPolicy(System::currentTimeMillis,initial,SystemClock::elapsedRealtime,boot) {value->
+        val loaded=if(forceStorageStop)initial.copy(reason=MusicError.SAFETY_STORAGE,storageOk=false)else initial
+        return SafetyPolicy(System::currentTimeMillis,loaded,SystemClock::elapsedRealtime,boot) {value->
             kotlin.check(prefs.edit().putString("state",Json.encodeToString(value)).remove("reason").remove("resume_after").commit())
         }
     }

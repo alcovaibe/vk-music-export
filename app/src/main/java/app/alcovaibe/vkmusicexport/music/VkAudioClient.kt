@@ -307,7 +307,7 @@ internal class VkAudioClient(private val client: OkHttpClient = NetworkClients.a
     private suspend fun request(access: MusicAccess, method: String, fields: Map<String,String> = emptyMap()): JsonElement {
         return sessions?.request(access){requestRaw(it,method,fields)}?:requestRaw(access,method,fields)
     }
-    private suspend fun requestRaw(access: MusicAccess,method: String,fields: Map<String,String>): JsonElement {
+    private suspend fun requestRaw(access: MusicAccess,method: String,fields: Map<String,String>): JsonElement = withContext(Dispatchers.IO) {
         musicCheck(NativeProtocol.validAccess(access.token,access.agent),MusicError.INVALID_ACCESS)
         musicCheck(method in NativeProtocol.methods && fields.keys.none { it in setOf("access_token","v","method") })
         val form = FormBody.Builder().add("access_token",access.token).add("v","5.199")
@@ -330,7 +330,7 @@ internal class VkAudioClient(private val client: OkHttpClient = NetworkClients.a
         )
         if (method == NativeProtocol.FOLLOWED_ARTISTS) startFields["limit"] = fields["limit"]?.toIntOrNull()
         observe("native_music_request", startFields)
-        return try {
+        return@withContext try {
             val safetyLease=safety?.lease()
             MusicApiPacer.awaitSlot()
             if(safetyLease!=null)safety?.check(safetyLease)

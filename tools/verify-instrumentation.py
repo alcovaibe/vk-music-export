@@ -49,7 +49,8 @@ QUEUE_DOWNLOADS_TESTS = {
     ),
     'PlaybackDeviceTest': ('realOfflinePlaybackContinuesThroughDownloadsAndBack',
         'localPlayerRemainsAvailableWhileTheIndependentApiPolicyIsPaused'),
-    'AccountSafetyDeviceTest': ('cdnAndApi429UseIndependentStateAndPersistUntilExplicitResume',),
+    'AccountSafetyDeviceTest': ('cdnAndApi429UseIndependentStateAndPersistUntilExplicitResume',
+        'mainThreadCallersNeverPersistSafetyStateOnTheUiThread'),
     'AccountSafetyUiDeviceTest': ('largeFontPauseNoticeHasLiveStatusRecoveryActionAndFocusedCancel',),
     'LargeAudioAndReuseDeviceTest': (
         'completeSourceRefreshRemovesReplacesAndReordersDuplicatesWithoutDeletingAudio',

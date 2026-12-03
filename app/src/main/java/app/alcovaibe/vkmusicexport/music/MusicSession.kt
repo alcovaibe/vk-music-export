@@ -90,7 +90,7 @@ internal data class MusicReadIdentity(val readSessionId: String,val accountId: L
 internal class VkMusicRenewer(private val base: OkHttpClient=NetworkClients.api(),
     private val wall: ()->Long=System::currentTimeMillis): MusicRenewer {
     private val safety=base.safetyPolicy()
-    override suspend fun renew(access: MusicAccess): MusicAccess {
+    override suspend fun renew(access: MusicAccess): MusicAccess = withContext(Dispatchers.IO) {
         val grant=access.renewal?:throw MusicFailure(MusicError.ACCESS)
         val jar=PairingCookieJar()
         val url="https://login.vk.com/?act=web_token".toHttpUrl()
@@ -113,7 +113,7 @@ internal class VkMusicRenewer(private val base: OkHttpClient=NetworkClients.api(
             val fresh=try{WebExchangeProtocol.access(WebExchangeProtocol.response(WebExchangeProtocol.body(r)),wall())}
                 catch(e: DeviceAuthFailure){throw MusicFailure(e.musicError ?: if(e.issue==DeviceAuthIssue.TOKEN_EXCHANGE||e.issue==DeviceAuthIssue.PARTIAL)MusicError.ACCESS else MusicError.RESPONSE,e.remoteCode)}
             musicCheck(fresh.renewalOwner==grant.owner,MusicError.ACCESS)
-            return fresh.withSession(renewal=WebRenewal(grant.parent,grant.owner,jar.snapshot()))
+            return@withContext fresh.withSession(renewal=WebRenewal(grant.parent,grant.owner,jar.snapshot()))
         }catch(e: CancellationException){throw e}
          catch(e: MusicFailure){safety?.stop(e.code);if(e.code in setOf(MusicError.HTTP,MusicError.RESPONSE))safety?.stop(MusicError.AUTH_UNCERTAIN);throw e}
          catch(e: java.io.IOException){throw networkFailure(e)}
