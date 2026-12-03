@@ -32,7 +32,7 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 # Resolve an actual navigation target from the accessibility hierarchy instead of
 # assuming that the unauthenticated home can scroll or using fixed coordinates.
 tap_nav() {
-  local label="$1" sample="$2" action x y attempt coords dump
+  local label="$1" sample="$2" mode="${3:-tap}" action x y attempt coords dump
   # am start -W can return before Compose draws. Keep each observation as evidence,
   # and recover only the emulator's System UI ANR, never an application ANR.
   for attempt in {1..10}; do
@@ -42,11 +42,14 @@ tap_nav() {
        adb exec-out cat /sdcard/r8-window.xml > "$dump" &&
        coords=$(python3 tools/r8-navigation-target.py "$dump" "$label"); then
       read -r action x y <<< "$coords"
-      adb shell input tap "$x" "$y"
+      if [[ "$action" == wait || "$mode" == tap ]]; then adb shell input tap "$x" "$y"; fi
       if [[ "$action" == tap ]]; then
         return 0
       fi
-      echo "Emulator System UI ANR: requested Wait (attempt $attempt)"
+      echo "Recognized emulator system ANR: requested Wait (attempt $attempt)"
+    elif [[ $? == 20 ]]; then
+      dump_crash
+      return 1
     fi
     sleep 1
   done
@@ -65,6 +68,7 @@ for sample in 1 2 3 4 5; do
   adb shell am start -W -n app.alcovaibe.vkmusicexport/.MainActivity > "r8-evidence/warm-$sample.txt"
   cat "r8-evidence/cold-$sample.txt" "r8-evidence/warm-$sample.txt"
   tap_nav 'Сохранённое' "$sample-saved"
+  tap_nav 'Добавить обложки к сохранённым' "$sample-saved-open" verify
   sleep 1
   tap_nav 'Библиотека' "$sample-library"
   sleep 1
