@@ -33,7 +33,7 @@ class DownloadContinuityDeviceTest {
     }
     private fun transfer(status:(String)->Int={200},request:(String)->Unit={}): AudioTransfer {
         val bytes=instrumentation.context.assets.open("native-audio/tone.mp3").use{it.readBytes()}
-        val client=NetworkClients.media().newBuilder().addInterceptor{chain->
+        val client=NetworkClients.media(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             val id=chain.request().url.encodedPath.removePrefix("/");request(id)
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(status(id))
                 .message("Synthetic").body(bytes.toResponseBody()).build()

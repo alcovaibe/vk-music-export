@@ -146,7 +146,7 @@ internal class MusicMaintenanceCoordinator(
                                         _artwork.update{it.copy(issues=it.issues+issue)}
                                         diagnostic.result("FAILED",e)
                                         try{repair.recover()}catch(recovery: Exception){diagnostic.step=ArtworkStep.RECOVERY;throw recovery}
-                                        if((e as? MusicFailure)?.code in setOf(MusicError.ACCESS,MusicError.INVALID_ACCESS,MusicError.DENIED,MusicError.CAPTCHA,MusicError.VALIDATION,MusicError.RATE_LIMIT,MusicError.STORAGE,MusicError.NETWORK,MusicError.TLS,MusicError.TIMEOUT)||e is java.io.IOException)throw e
+                                        if((e as? MusicFailure)?.code in setOf(MusicError.ACCESS,MusicError.INVALID_ACCESS,MusicError.DENIED,MusicError.CAPTCHA,MusicError.VALIDATION,MusicError.RATE_LIMIT,MusicError.STORAGE,MusicError.NETWORK,MusicError.TLS,MusicError.TIMEOUT,MusicError.RESPONSE,MusicError.HTTP)||e is java.io.IOException)throw e
                                         _artwork.update{it.copy(failed=it.failed+1)}
                                     }
                                 }

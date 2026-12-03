@@ -41,7 +41,7 @@ class TrackMetadataTest {
         assertNotEquals(DuplicateNames.key(track),DuplicateNames.key(fresh))
     }
     @Test fun exactMetadataLookupNeedsNeitherLibraryMembershipNorMediaOrArtworkAndRejectsWrongIds()=runBlocking {
-        val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             assertEquals("/method/audio.getById",chain.request().url.encodedPath)
             val form=chain.request().body as FormBody
             assertEquals(track.id,(0 until form.size).associate{form.name(it) to form.value(it)}["audios"])

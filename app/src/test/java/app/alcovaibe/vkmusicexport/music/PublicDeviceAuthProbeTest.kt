@@ -10,7 +10,7 @@ class PublicDeviceAuthProbeTest {
     @Test fun currentNativeCodeCanCreateAnUnapprovedAnonymousPairingRequest()=runBlocking {
         assumeTrue(System.getenv("VKM_PUBLIC_BOOTSTRAP_PROBE")=="1")
         fun mono()=System.nanoTime()/1_000_000
-        val api=VkDeviceAuthClient(NetworkClients.api(),::mono,{System.currentTimeMillis()}){type,fields->
+        val api=VkDeviceAuthClient(NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()),::mono,{System.currentTimeMillis()}){type,fields->
             // The production observer contains only fixed stages, shape flags and numbers.
             println("PUBLIC_NATIVE_PROBE "+type+" "+fields)
         }

@@ -30,7 +30,7 @@ class LibraryTrackRemovalTest {
     }
     @Test fun clientBindsExactAccountAndSendsOnePostWithoutPlaylistOrTokenInUrl()=runBlocking<Unit> {
         val requests=mutableListOf<Request>()
-        val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             val req=chain.request();requests.add(req)
             val body=if(req.url.encodedPath.endsWith("users.get"))"""{"response":[{"id":12}]}""" else """{"response":1}"""
             Response.Builder().request(req).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic").body(body.toResponseBody("application/json".toMediaType())).build()
@@ -42,7 +42,7 @@ class LibraryTrackRemovalTest {
         assertEquals(setOf("access_token","v","owner_id","audio_id"),fields.keys)
         assertEquals("12",fields["owner_id"]);assertEquals("34",fields["audio_id"])
         requests.clear()
-        val wrong=NetworkClients.api().newBuilder().addInterceptor{chain->
+        val wrong=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             requests.add(chain.request())
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic")
                 .body("""{"response":[{"id":13}]}""".toResponseBody("application/json".toMediaType())).build()
@@ -53,7 +53,7 @@ class LibraryTrackRemovalTest {
     }
     @Test fun removingPlaylistMembersOnlyTargetsTheirCollection() = runBlocking {
         val requests = mutableListOf<Request>()
-        val client = NetworkClients.api().newBuilder().addInterceptor { chain ->
+        val client = NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor { chain ->
             val req = chain.request()
             requests.add(req)
             val result = if (req.url.encodedPath.endsWith("users.get")) """[{"id":12}]""" else "1"
@@ -72,7 +72,7 @@ class LibraryTrackRemovalTest {
 
     @Test fun accessFailureIsNotRetriedAndOnlyIntegerOneMeansConfirmedSuccess()=runBlocking<Unit> {
         val methods=mutableListOf<String>()
-        val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             val req=chain.request();methods.add(req.url.encodedPath.substringAfterLast('/'))
             val body=if(methods.last()=="users.get")"""{"response":[{"id":12}]}""" else """{"error":{"error_code":5}}"""
             Response.Builder().request(req).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic").body(body.toResponseBody("application/json".toMediaType())).build()

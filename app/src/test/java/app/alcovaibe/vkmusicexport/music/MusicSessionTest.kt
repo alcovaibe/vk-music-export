@@ -88,6 +88,14 @@ class MusicSessionTest {
         try{m.current();fail()}catch(e: MusicFailure){assertEquals(MusicError.NETWORK,e.code)}
         assertEquals(2,calls);assertSame(old,store.value)
     }
+    @Test fun rateLimitOrChallengeNeverReturnsTheOldCredential()=runTest {
+        for(code in listOf(MusicError.RATE_LIMIT,MusicError.CAPTCHA,MusicError.VALIDATION)) {
+            val store=Store(access());var calls=0
+            val m=manager(store,{calls++;throw MusicFailure(code)})
+            repeat(2){try{m.current();fail("Restricted renewal returned access")}catch(e: MusicFailure){assertEquals(code,e.code)}}
+            assertEquals(1,calls)
+        }
+    }
     @Test fun malformedRenewalOfExpiredAccessPausesInsteadOfSkippingTheDownloadQueue()=runTest {
         val store=Store(access(now-1));var calls=0
         val m=manager(store,{calls++;throw MusicFailure(MusicError.RESPONSE)})
@@ -168,7 +176,7 @@ class MusicSessionTest {
     }
     @Test fun actualReissueClientPostsOnlyToLoginAndPreservesExpiryWithoutLeakingSecrets()=runTest {
         val requests=mutableListOf<Request>()
-        val client=NetworkClients.api().newBuilder().addInterceptor {chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor {chain->
             val r=chain.request();requests.add(r)
             Response.Builder().request(r).protocol(Protocol.HTTP_1_1).code(200).message("fixture")
                 .body("""{"type":"okay","data":{"access_token":"${fresh().token}","user_id":12,"expires":3600}}""".toResponseBody("application/json".toMediaType())).build()

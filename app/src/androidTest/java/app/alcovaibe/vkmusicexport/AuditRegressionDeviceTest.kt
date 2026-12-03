@@ -206,7 +206,7 @@ class AuditRegressionDeviceTest {
             val row=shared.publish(t,TransferResult(fixture(root),ProcessedAudio("mp3","audio/mpeg",1200),coverEmbedded=true),store.directory(t)){}
             store.done(t,row);assertTrue(shared.valid(row));assertEquals(1,store.snapshot().covered)
             val bytes=fixture(root).readBytes()
-            val client=NetworkClients.media().newBuilder().addInterceptor{chain->
+            val client=NetworkClients.media(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
                 Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic preview")
                     .body(bytes.toResponseBody()).build()
             }.build()

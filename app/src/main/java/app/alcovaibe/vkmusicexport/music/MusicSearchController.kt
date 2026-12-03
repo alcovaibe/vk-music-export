@@ -28,7 +28,7 @@ internal data class MusicSearchState(val query: String="",val phase: MusicSearch
 /** User search owns its own cancellation/generation; it never takes the file mutation gate. */
 internal class MusicSearchController(private val scope: CoroutineScope,private val api: MusicApi,
     private val access: suspend()->MusicAccess,private val checked: suspend(MusicAccess)->MusicAccess,
-    private val debounceMs: Long=350) {
+    private val debounceMs: Long=1000) {
     private val mutable=MutableStateFlow(MusicSearchState(capability=api.capabilities.search,audio=api.capabilities.directAudioStream))
     val state=mutable.asStateFlow()
     private var work: Job?=null
@@ -70,6 +70,7 @@ internal class MusicSearchController(private val scope: CoroutineScope,private v
             try {
                 if(!append)delay(debounceMs)
                 active(g)
+                try{AccountSafetyManager.check()}catch(e: SafetyBlocked){throw MusicFailure(e.reason)}
                 val initial=access();active(g)
                 val current=checked(initial);active(g)
                 val owner=current.accountId?:api.accountOwner(current)

@@ -94,7 +94,8 @@ internal object WebExchangeProtocol {
             metadata["response_kind"]=when(rt){null->"missing";"auth_token"->"auth_token";else->"other"}
             if(type=="error" || type=="captcha") {
                 val code=(root["error_code"] as? JsonPrimitive)?.takeIf{!it.isString}?.intOrNull?.takeIf{it in 0..1000000}
-                throw DeviceAuthFailure(DeviceAuthIssue.TOKEN_EXCHANGE,code)
+                val error=if(type=="captcha")MusicError.CAPTCHA else code?.let(NativeProtocol::error)
+                throw DeviceAuthFailure(if(error==MusicError.RATE_LIMIT)DeviceAuthIssue.RATE_LIMIT else DeviceAuthIssue.TOKEN_EXCHANGE,code,error)
             }
             if(type!="okay" || data==null)throw DeviceAuthFailure(DeviceAuthIssue.RESPONSE)
             partial(root);partial(data)
@@ -129,16 +130,20 @@ internal object WebExchangeProtocol {
 /** Web pairing only. Credentials use POST; callback URLs and the native cookie jar stay in memory. */
 internal class VkWebTokenExchange(private val baseClient: OkHttpClient,
     private val now: ()->Long,private val observe:(String,Map<String,Any?>)->Unit) {
+    private val safety=baseClient.safetyPolicy()
     private fun deadline(session: DeviceSession){if(now()>=session.expiresAt)throw DeviceAuthFailure(DeviceAuthIssue.EXPIRED)}
-    private suspend fun <T> transport(stage: String,block: suspend ()->T): T = try {block()}
+    private suspend fun <T> transport(stage: String,block: suspend ()->T): T = withContext(Dispatchers.IO) {
+        try {block()}
         catch(e: CancellationException){throw e}
-        catch(e: DeviceAuthFailure){throw e}
+        catch(e: DeviceAuthFailure){e.musicError?.let{safety?.stop(it)};if(e.musicError?.requiresSafetyStop()!=true)safety?.uncertainAuth(e.issue);throw e}
         catch(_: SSLException){throw DeviceAuthFailure(DeviceAuthIssue.TLS)}
         catch(e: MusicFailure){
             observe("native_auth_transport_failure",mapOf("stage" to stage,"code" to e.code.name))
-            throw DeviceAuthFailure(DeviceAuthIssue.RESPONSE)
+            throw DeviceAuthFailure(if(e.code==MusicError.RATE_LIMIT)DeviceAuthIssue.RATE_LIMIT else DeviceAuthIssue.SERVER,e.remoteCode,e.code)
         }
+        catch(e: SafetyBlocked){throw DeviceAuthFailure(if(e.reason==MusicError.RATE_LIMIT)DeviceAuthIssue.RATE_LIMIT else DeviceAuthIssue.SERVER,musicError=e.reason)}
         catch(_: Exception){throw DeviceAuthFailure(DeviceAuthIssue.NETWORK)}
+    }
 
     suspend fun exchange(session: DeviceSession,result: DeviceCheck.ExchangeRequired): MusicAccess {
         val jar=PairingCookieJar()
@@ -159,8 +164,12 @@ internal class VkWebTokenExchange(private val baseClient: OkHttpClient,
             observe("native_auth_http",mapOf("stage" to stage,"http_status" to reply.status,"bytes" to reply.bytes.size,
                 "media_type" to when(reply.mediaType){"application/json"->"json";"text/html"->"html";null->"missing";else->"other"}))
             deadline(session);healthy()
-            if(reply.status==429)throw DeviceAuthFailure(DeviceAuthIssue.RATE_LIMIT)
-            if(reply.status!=200)throw DeviceAuthFailure(DeviceAuthIssue.HTTP)
+            if(reply.status==429)throw DeviceAuthFailure(DeviceAuthIssue.RATE_LIMIT,musicError=MusicError.RATE_LIMIT)
+            if(reply.status!=200) {
+                val explicit=runCatching{WebExchangeProtocol.response(WebExchangeProtocol.body(reply))}.exceptionOrNull() as? DeviceAuthFailure
+                if(explicit?.musicError?.requiresSafetyStop()==true)throw explicit
+                throw DeviceAuthFailure(DeviceAuthIssue.HTTP)
+            }
             withContext(Dispatchers.Default){WebExchangeProtocol.response(WebExchangeProtocol.body(reply)){shape->
                 observe("native_auth_response_shape",mapOf("stage" to stage)+shape)
             }}
@@ -196,7 +205,7 @@ internal class VkWebTokenExchange(private val baseClient: OkHttpClient,
                                 val resolved=url.resolve(location)?:throw DeviceAuthFailure(DeviceAuthIssue.RESPONSE)
                                 WebExchangeProtocol.callback(resolved.toString())
                             }
-                            429 -> throw DeviceAuthFailure(DeviceAuthIssue.RATE_LIMIT)
+                            429 -> throw DeviceAuthFailure(DeviceAuthIssue.RATE_LIMIT,musicError=MusicError.RATE_LIMIT)
                             else -> throw DeviceAuthFailure(DeviceAuthIssue.HTTP)
                         }
                     }

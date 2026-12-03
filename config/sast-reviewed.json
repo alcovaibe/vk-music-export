@@ -25,9 +25,9 @@
     {
       "rule": "java/weak-cryptographic-algorithm",
       "path": "app/src/main/java/app/alcovaibe/vkmusicexport/music/AudioTransfer.kt",
-      "line": 135,
-      "source_sha256": "337d021cbcbcb90ec2112ccaf4c8c87589ec6a2b070f31809d10e2d0712275ce",
-      "rationale": "This is decryption of provider HLS AES-128 segments, whose wire format requires AES-CBC and PKCS padding. It is not encryption/storage of app credentials. Segment/key URLs and bounds are checked; bad padding maps to INCOMPLETE and there is no network decryption-oracle endpoint. Switching to GCM would break the provider protocol."
+      "line": 143,
+      "source_sha256": "db92f8c04e98485b8fa87a322ae0452e102302cc90cdc3ba0ee8b94058a180be",
+      "rationale": "Re-reviewed 2026-12-03: provider HLS AES-128 requires AES-CBC with PKCS padding; this code only decrypts provider segments, never encrypts app credentials. The new implementation bounds encrypted input in a temporary file and uses 32 KiB update buffers, verifies final padding and input lengths, honors cancellation and removes the spool on every exit. Bad padding is INCOMPLETE; no output is published until local media integrity/duration checks pass. There is no remote decryption-oracle endpoint. GCM is incompatible with the HLS wire format."
     },
     {
       "rule": "java/android/arbitrary-apk-installation",
@@ -39,9 +39,9 @@
     {
       "rule": "java/android/missing-certificate-pinning",
       "path": "app/src/main/java/app/alcovaibe/vkmusicexport/music/DeviceAuth.kt",
-      "line": 231,
-      "source_sha256": "bf5c6df38f261713b61273d0be1b28814baf56b267d65ff9cfaa55a637149861",
-      "rationale": "The auth adapter uses a fixed HTTPS api.vk.com endpoint and system certificate/hostname validation. SPKI pinning is not implemented; this is an acknowledged hardening limitation, not a disabled TLS verifier. Adding a reliable provider pin-rotation policy is outside these started findings. Re-reviewed for browser/search changes: fixed VK HTTPS endpoint and system trust remain unchanged; browser selection does not grant music capabilities."
+      "line": 240,
+      "source_sha256": "cb72cbb66ca1e000d714f9c2cf0b8e4e04c0e1b388c665846c2bf888aadcc296",
+      "rationale": "Re-reviewed 2026-12-03 against SARIF 15540705855 and the safety adapter changes. Credentials remain in a POST to the fixed HTTPS api.vk.com endpoint; redirects, automatic authentication, cookies and transport replay are disabled. The platform certificate chain and hostname verifier remain enabled. The injected policy only denies calls and never changes TLS trust. A maintained VK SPKI pin set and rotation contract are unavailable: inventing a pin would risk login outages without a trustworthy recovery path. Provider SPKI pinning remains an explicit hardening limitation for the owner, not a claim that pinning exists. Unknown response shapes now persist a separate manual stop instead of being called CAPTCHA. The follow-up also parses only known JSON safety codes in non-200 responses before classifying an unexplained refusal; arbitrary HTML still cannot become CAPTCHA. The adapter now explicitly runs transport and semantic safety persistence on Dispatchers.IO even when invoked from Main; endpoints and trust configuration remain unchanged."
     },
     {
       "rule": "java/android/missing-certificate-pinning",
@@ -53,9 +53,9 @@
     {
       "rule": "java/android/missing-certificate-pinning",
       "path": "app/src/main/java/app/alcovaibe/vkmusicexport/music/VkAudioClient.kt",
-      "line": 314,
-      "source_sha256": "5261c278a79a2d14b0ccb506d63530f46b3262d781774c789d5d0d7f30c81e26",
-      "rationale": "The request still uses the fixed HTTPS api.vk.com host, an allowlisted method and platform certificate and hostname validation. Shared track access keys and catalogue URLs stay in POST form values, and request telemetry does not include them or the access token. The production client disables redirects, cookies and automatic authentication. Library writes check the identity of the exact token and additionally disable connection retries. Provider SPKI pinning remains a hardening limitation and would require a maintained rotation scheme. The two artist subscription methods use this same fixed endpoint and non-retrying mutation client. Artist ID and ref are encoded in the form body. Artist credits are parsed from the existing audio.search response. This change adds no API endpoint or credential transport. Collection writes verify the owner on the sending credential and use the same fixed host and non-retrying client. Re-reviewed for 0.14.1 collection status propagation: only exact track IDs and login session IDs enter the in-memory status map; it holds no tokens, access keys or URLs and is not logged. Validated stream hints remain process-local and are discarded on confirmed access failure. Fixed endpoints, POST encoding, platform TLS checks, redirect policy and credential transport are unchanged."
+      "line": 315,
+      "source_sha256": "f2e164293d6e85aafd19a66bbd61e38ca2e3cac109eda1d63eb54048b7fb0969",
+      "rationale": "Re-reviewed 2026-12-03 against SARIF 15540705855. API methods and form fields remain allowlisted and sent by POST only to fixed HTTPS api.vk.com with platform certificate and hostname validation. No custom trust manager, TLS bypass, credential logging, automatic transport retry or redirect was introduced. Request admission and semantic error handling use the policy attached to the actual transport, allowing isolated tests while production uses the persistent device gate. Music and image hosts cannot inherit API credentials. Reliable VK SPKI pinning still requires an owner-maintained pin/rotation/recovery policy; this limitation remains accepted explicitly rather than simulated by an unverified pin. Generation checks before and after the API pacer prevent a pre-pause operation from sending after a later acknowledgement. They do not change the endpoint, TLS or POST body. The adapter now explicitly runs transport and semantic safety persistence on Dispatchers.IO even when invoked from Main; endpoints and trust configuration remain unchanged."
     }
   ]
 }

@@ -16,7 +16,7 @@ internal class AudioExportEngine(private val store: AudioExportStore,private val
         temporary.mkdirs();temporary.listFiles()?.filter{it.isFile}?.forEach{it.delete()}
         reconcile()
         store.recoverItems()
-        try{SharedPlaylistStore(shared.context,store).repairLocations()}
+        try{SharedPlaylistStore(shared.context,store).let{it.repairLocations();it.publishRefreshes()}}
         catch(e: MusicFailure) {
             if(e.code!=MusicError.PLAYLIST_CHANGED)throw e
             store.sourceFailure(ExportSourceFailure(ExportSource(store.account(),"playlist_file","all"),"Файлы порядка M3U8",e.code))
@@ -94,14 +94,14 @@ internal class AudioExportEngine(private val store: AudioExportStore,private val
                                     task.track.duration.takeIf{it>0}?:resolvedTrack.duration,null)
                                 break
                             }catch(e: MusicFailure) {
-                                val retry=e.code in setOf(MusicError.NETWORK,MusicError.RATE_LIMIT,MusicError.HTTP)||
+                                val retry=e.code==MusicError.NETWORK||MusicPagination.isTransientHttpFailure(e)||
                                     e is MediaHttpFailure&&e.code==MusicError.UNAVAILABLE ||
                                     attempt==0 && task.track.audioOrigin!=null && e.code==MusicError.INCOMPLETE
                                 if(attempt==2||!retry)throw e
                                 result?.file?.delete()
                                 result=null
                                 observe("audio_queue_retry",mapOf("attempt" to attempt+1,"code" to e.code.name))
-                                delay(if(e.code==MusicError.RATE_LIMIT)5000L*(attempt+1) else 1500L*(attempt+1))
+                                delay(1500L*(attempt+1))
                             }
                         }
                         result=withArtwork(result?:throw MusicFailure(MusicError.INCOMPLETE),resolvedTrack)
@@ -119,7 +119,7 @@ internal class AudioExportEngine(private val store: AudioExportStore,private val
                     observe("audio_queue_item",mapOf("outcome" to "failed","code" to code.name,"vk_code" to failure?.remoteCode,"kind" to failure?.kind?.name))
                     if(code in setOf(MusicError.ACCESS,MusicError.INVALID_ACCESS,MusicError.CAPTCHA,MusicError.VALIDATION,
                             MusicError.NETWORK,MusicError.HTTP,MusicError.RATE_LIMIT,MusicError.TLS,MusicError.STORAGE,MusicError.TIMEOUT,
-                            MusicError.ACCOUNT_CHANGED,MusicError.QUEUE_ACCOUNT)&&
+                            MusicError.ACCOUNT_CHANGED,MusicError.QUEUE_ACCOUNT,MusicError.RESPONSE,MusicError.AUTH_UNCERTAIN,MusicError.SAFETY_STORAGE)&&
                             !(e is MediaHttpFailure&&code!=MusicError.RATE_LIMIT)) {
                         store.status("PAUSED",code);break
                     }

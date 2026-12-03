@@ -168,7 +168,7 @@ class CatalogProfileRegressionTest {
     }
     @Test fun realClientUsesCursorWithoutOffsetAndReportsGlobalMalformedTrackPosition()=runBlocking {
         val forms=mutableListOf<Map<String,String>>();val events=mutableListOf<String>()
-        val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             val form=chain.request().body as FormBody
             val values=(0 until form.size).associate{form.name(it) to form.value(it)};forms.add(values)
             val body=when {

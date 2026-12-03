@@ -90,7 +90,7 @@ class DeviceAuthTest {
     }
     @Test fun actualRequestBuildersUseCurrentJsonBootstrapAndKeepSecretsOutOfDiagnostics()=runBlocking {
         val requests=mutableListOf<Request>();val events=mutableListOf<String>()
-        val client=NetworkClients.api().newBuilder().addInterceptor {chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor {chain->
             val r=chain.request();requests.add(r)
             val body=when(r.url.encodedPath) {
                 "/method/auth.getAnonymToken"->"{\"response\":{\"token\":\""+anon+"\",\"expired_at\":1792518600}}"
@@ -140,7 +140,7 @@ class DeviceAuthTest {
     }
     @Test fun failureOfFirstJsonStageStopsBeforeCreatingOrOpeningAnything()=runBlocking {
         val requests=mutableListOf<Request>();val events=mutableListOf<String>()
-        val client=NetworkClients.api().newBuilder().addInterceptor {chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor {chain->
             requests.add(chain.request())
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
                 .body("<html>PRIVATE_BODY_SECRET +79991234567</html>".toResponseBody("text/html".toMediaType())).build()
@@ -156,7 +156,7 @@ class DeviceAuthTest {
     }
     @Test fun jsonApiNeverFollowsRedirectToAnUnapprovedHost()=runBlocking {
         val calls=AtomicInteger()
-        val client=NetworkClients.api().newBuilder().addInterceptor {chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor {chain->
             calls.incrementAndGet()
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(302).message("Found")
                 .header("Location","https://evil.test/collect").body("".toResponseBody()).build()

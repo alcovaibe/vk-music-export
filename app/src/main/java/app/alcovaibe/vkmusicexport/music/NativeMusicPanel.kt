@@ -72,6 +72,7 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
         lifecycle.lifecycle.addObserver(observer)
         onDispose{lifecycle.lifecycle.removeObserver(observer)}
     }
+    val accountSafety by AccountSafetyManager.state.collectAsState()
     val state by model.state.collectAsState()
     val friendState by model.friends.state.collectAsState()
     val session by model.sessionState.collectAsState()
@@ -519,7 +520,8 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
                 onTab={downloadsTab=it;downloadsOffset=0},onPage={downloadsOffset=it},onReload=model::retryDownloadsPage,
                 onPause=model::pauseQueue,onResume={model.resumeQueue()},onRetry={model.resumeQueue(true)},onClear=model::clearQueue,
                 onReport={model.shareExportReport(context)},onSourceRetry={issue,identity->model.retrySource(issue,identity)},
-                onOpenSaved=::openFile,canOpenSaved=savedListeningAllowed)
+                onOpenSaved=::openFile,canOpenSaved=savedListeningAllowed,safety=accountSafety,
+                onManageSafety={accessOpen=true},onAnonymousReport={model.shareExportReport(context,true)})
         }else if(destination==MusicDestination.SAVED) {
             item("saved_tools") {Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 Text("Music/VK Music Export",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)

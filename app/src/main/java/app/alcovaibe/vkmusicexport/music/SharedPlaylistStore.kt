@@ -74,10 +74,28 @@ internal class SharedPlaylistStore(private val context: Context,private val stor
         val expected=M3uPlaylist.render(stored.directory,tasks,files.associateBy{it.taskKey}).toByteArray(Charsets.UTF_8)
         return current.contentEquals(expected)
     }
+    /** Replay a durable complete-source reconciliation, including deletion to an empty list. */
+    suspend fun publishRefreshes() {
+        val groups=store.taskRows().groupBy{it.first.source?.key}
+        val shared=SharedAudioStore(context)
+        for((marker,directory)in store.checkpoints("m3u-refresh:")) {
+            currentCoroutineContext().ensureActive()
+            val identity=marker.removePrefix("m3u-refresh:")
+            val entries=groups[identity].orEmpty()
+            val files=linkedMapOf<String,PublishedAudio>()
+            for((task,state)in entries)if(state=="DONE")store.existing(task.key)?.let{if(shared.valid(it))files[task.key]=it}
+            // Never replace a complete public playlist with a partial download result.
+            if(files.size!=entries.size)continue
+            publish("m3u:"+identity,directory,M3uPlaylist.render(directory,entries.map{it.first},files).toByteArray(Charsets.UTF_8))
+            store.removeCheckpoint(marker)
+        }
+    }
     suspend fun publishAll() {
+        publishRefreshes()
         val rows=store.taskRows()
         val groups=rows.groupBy{it.first.source?.key?:it.first.folders.joinToString("/")}
         for((identity,entries)in groups) {
+            if(store.checkpoint("m3u-refresh:"+identity)!=null)continue
             currentCoroutineContext().ensureActive()
             val tasks=entries.map{it.first}
             val directory=store.directory(tasks.first())

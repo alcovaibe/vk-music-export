@@ -24,7 +24,7 @@ import javax.crypto.spec.SecretKeySpec
 @androidx.annotation.OptIn(UnstableApi::class)
 class AudioTransferTest {
     private val track=NativeTrack("12_34","Название","Исполнитель",2)
-    private fun client(route:(Request)->Pair<Int,ByteArray>,requests: MutableList<Request>)=NetworkClients.media().newBuilder().addInterceptor {chain->
+    private fun client(route:(Request)->Pair<Int,ByteArray>,requests: MutableList<Request>)=NetworkClients.media(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor {chain->
         val r=chain.request();requests.add(r);val response=route(r)
         Response.Builder().request(r).protocol(Protocol.HTTP_1_1).code(response.first).message("Synthetic").body(response.second.toResponseBody("application/octet-stream".toMediaType())).build()
     }.build()
@@ -56,7 +56,7 @@ class AudioTransferTest {
     }
     @Test fun cancellationDuringStreamingRemovesTemporaryAndNoReadyResultIsReturned()=runBlocking {
         val directory=Files.createTempDirectory("audio-cancel").toFile();val started=CompletableDeferred<Unit>()
-        val c=NetworkClients.media().newBuilder().addInterceptor {chain->
+        val c=NetworkClients.media(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor {chain->
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic").body(ByteArray(1024*1024).toResponseBody()).build()
         }.build()
         try {
@@ -107,7 +107,7 @@ class AudioTransferTest {
     }
     @Test fun dnsFailureBeforeHeadersIsNetworkAndOnlyItsFixedCategoryIsRecorded()=runBlocking {
         val directory=Files.createTempDirectory("audio-dns").toFile();val events=mutableListOf<Pair<String,Map<String,Any?>>>()
-        val c=NetworkClients.media().newBuilder().addInterceptor{throw UnknownHostException("PRIVATE_HOST_AND_TOKEN")}.build()
+        val c=NetworkClients.media(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{throw UnknownHostException("PRIVATE_HOST_AND_TOKEN")}.build()
         try {
             try{AudioTransfer(c,AudioProcessor{_,_,_,_->error("must not run")}){t,f->events.add(t to f)}.download("https://a.userapi.com/f",track,directory){};fail()}
             catch(e: MusicFailure){assertEquals(MusicError.NETWORK,e.code);assertEquals(MusicFailureKind.DNS,e.kind)}
@@ -119,7 +119,7 @@ class AudioTransferTest {
     @Test fun socketFailureWhileReadingBodyStaysNetworkAndDoesNotInvokeLocalProcessor()=runBlocking {
         val directory=Files.createTempDirectory("audio-body-io").toFile();val events=mutableListOf<Pair<String,Map<String,Any?>>>()
         var processed=false
-        val c=NetworkClients.media().newBuilder().addInterceptor {chain->
+        val c=NetworkClients.media(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor {chain->
             val body=object: ResponseBody() {
                 override fun contentType()="audio/mpeg".toMediaType()
                 override fun contentLength()=1024L
@@ -217,4 +217,12 @@ class AudioTransferTest {
             }
         }finally{directory.deleteRecursively()}
     }
+    @Test fun mediaStatusesKeepTheHttpContractAndOnlyAllowlistedServerErrorsAreTransient() {
+        for(status in listOf(400,403,404,429,500,501,502,503,504)) {
+            val failure=MediaHttpFailure(status)
+            assertEquals(status,failure.httpStatus)
+            assertEquals(status in setOf(500,502,503,504),MusicPagination.isTransientHttpFailure(failure))
+        }
+    }
+
 }

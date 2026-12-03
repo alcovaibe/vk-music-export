@@ -92,6 +92,14 @@ class QueueReadDeviceTest {
         assertEquals(67,exported.count{it.jsonObject["errorDetails"]?.jsonObject?.get("httpStatus")?.jsonPrimitive?.int==503})
         assertFalse(text.contains("content://"));assertFalse(text.contains("https://"))
         assertEquals(67,report.getValue("failed").jsonPrimitive.int)
+        val anonymous=ExportReportShare.intent(context,true)
+        val anonymousText=context.contentResolver.openInputStream(anonymous.clipData!!.getItemAt(0).uri)!!.bufferedReader().use{it.readText()}
+        val issueReport=Json.parseToJsonElement(anonymousText).jsonObject
+        assertTrue(issueReport.getValue("anonymous").jsonPrimitive.boolean)
+        assertEquals(70,issueReport.getValue("selected").jsonPrimitive.int)
+        for(key in listOf("account","tracks","sources","files","queueId","path"))assertFalse(issueReport.containsKey(key))
+        assertFalse(anonymousText.contains("Queue "));assertFalse(anonymousText.contains("Source "));assertFalse(anonymousText.contains("content://"))
+
         store.clearSourceFailure(issue(1).source);store.retryFailed()
         assertEquals(67,store.queuePage(DownloadsTab.QUEUE).total);assertEquals(2,store.queuePage(DownloadsTab.ERRORS,50).total)
         store.clearQueue();assertEquals(3,store.savedPage().size)

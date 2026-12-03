@@ -13,6 +13,15 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,6 +29,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -61,7 +71,26 @@ internal fun MusicAccessManagementScreen(
     onBack:()->Unit,onCheck:()->Unit,onConnect:()->Unit,onConfirm:()->Unit,onForget:()->Unit,onCancel:()->Unit
 ) {
     var details by rememberSaveable{mutableStateOf(false)}
-    val enabled=state.initialized&&!state.busy&&!backgroundCheck
+    val safety by AccountSafetyManager.state.collectAsState()
+    var safetyConfirm by rememberSaveable{mutableStateOf(false)}
+    var safetyError by remember{mutableStateOf(false)}
+    var safetySaving by remember{mutableStateOf(false)}
+    val safetyScope=rememberCoroutineScope()
+    val resumeFocus=remember{FocusRequester()}
+    var restoreFocus by remember{mutableStateOf(false)}
+    fun closeSafety(){safetyConfirm=false;restoreFocus=true}
+    val accessWindowFocused=LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(safetyConfirm,restoreFocus,accessWindowFocused) {
+        if(accessWindowFocused&&!safetyConfirm&&restoreFocus&&safety.reason!=null){resumeFocus.requestFocus();restoreFocus=false}
+    }
+    val enabled=state.initialized&&!state.busy&&!backgroundCheck&&safety.reason==null
+    if(safetyConfirm)SafetyResumeDialog(safetySaving,onConfirm={
+        safetySaving=true
+        safetyScope.launch {
+            try{safetyError=!withContext(Dispatchers.IO){AccountSafetyManager.acknowledge()}}
+            finally{safetySaving=false;closeSafety()}
+        }
+    },onDismiss={closeSafety()})
     val expiry=session.expiresAtMs
     val expired=expiry!=null&&expiry<=now
     val needsLogin=session.status==SessionStatus.LOGIN_REQUIRED||expired
@@ -76,6 +105,20 @@ internal fun MusicAccessManagementScreen(
         ))}) {padding->
         LazyColumn(Modifier.fillMaxSize().padding(padding).testTag("music_access_management_list"),
             contentPadding=PaddingValues(start=16.dp,end=16.dp,top=12.dp,bottom=24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            item("account_safety") {
+                AccessCard("account_safety") {
+                    Text("Безопасность аккаунта",fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleLarge)
+                    Text("Приложение использует внутренний протокол ВК. Возможны ограничения доступа и блокировка аккаунта; отсутствие санкций не гарантируется.")
+                    safety.reason?.let { reason ->
+                        Text(reason.label,color=MaterialTheme.colorScheme.error,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite})
+                        Text("Запросы к ВК приостановлены на этом устройстве. Локальная музыка доступна.")
+                        if(safety.resumeAfter>0)Text("Не ранее: "+DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm").withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(safety.resumeAfter)))
+                        if(!safety.storageOk)Text("Пауза не сохранена: её сохранение после перезапуска не подтверждено.",color=MaterialTheme.colorScheme.error)
+                        OutlinedButton(modifier=Modifier.focusRequester(resumeFocus).focusProperties{canFocus=true},enabled=!safetySaving&&state.initialized&&!state.busy&&!queueWorking&&!backgroundCheck&&AccountSafetyManager.canAcknowledge(),onClick={safetyConfirm=true}){Text("Подтвердить снятие ограничения")}
+                    }
+                    if(safetyError)Text("Не удалось снять паузу. Проверь срок ограничения и повтори позже.",color=MaterialTheme.colorScheme.error)
+                }
+            }
             item("connection") {
                 AccessCard("music_access_connection") {
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -182,4 +225,20 @@ internal fun MusicAccessManagementScreen(
             }
         }
     }
+}
+
+@Composable
+internal fun SafetyResumeDialog(saving: Boolean,onConfirm:()->Unit,onDismiss:()->Unit) {
+    val cancelFocus=remember{FocusRequester()}
+    AlertDialog(onDismissRequest={if(!saving)onDismiss()},title={Text("Возобновить доступ?")},
+        text={Text("Убедись в официальном клиенте ВК, что проверка завершена и аккаунт не ограничен. Это не гарантирует безопасность внутреннего протокола.")},
+        confirmButton={TextButton(enabled=!saving,onClick=onConfirm){Text("Подтверждаю")}},
+        dismissButton={
+            // Focus belongs to the dialog's window; an activity effect can run before it is attached.
+            val windowFocused=LocalWindowInfo.current.isWindowFocused
+            LaunchedEffect(windowFocused,saving) {
+                if(windowFocused&&!saving){withFrameNanos{};cancelFocus.requestFocus()}
+            }
+            TextButton(enabled=!saving,modifier=Modifier.focusRequester(cancelFocus).focusProperties{canFocus=true},onClick=onDismiss){Text("Отмена")}
+        })
 }

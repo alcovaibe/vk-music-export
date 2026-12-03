@@ -13,17 +13,27 @@ def center(node):
     return None
 
 
+class ApplicationAnr(ValueError):
+    pass
+
+
 def resolve(root, label):
     nodes = list(root.iter('node'))
     system = [node for node in nodes if node.get('package') == 'android']
-    if any(node.get('text') == "System UI isn't responding" for node in system):
+    titles = [node for node in system if "isn't responding" in node.get('text', '')]
+    known = {"System UI isn't responding", "Quickstep isn't responding"}
+    if any(node.get('text') not in known for node in titles):
+        raise ApplicationAnr('Application or unknown ANR must not be dismissed by the navigation test')
+    if titles:
+        if len(titles) != 1 or titles[0].get('resource-id') != 'android:id/alertTitle':
+            raise ValueError('System ANR title is not uniquely identified')
         waits = {point for node in system if node.get('text') == 'Wait'
+                 and node.get('resource-id') == 'android:id/aerr_wait'
+                 and node.get('clickable') == 'true' and node.get('enabled') == 'true'
                  if (point := center(node)) is not None}
         if len(waits) != 1:
-            raise ValueError('System UI ANR has no unique Wait action')
+            raise ValueError('System ANR has no unique enabled Wait action')
         return 'wait', *waits.pop()
-    if any("isn't responding" in node.get('text', '') for node in system):
-        raise ValueError('Application ANR must not be dismissed by the navigation test')
     points = {point for node in nodes
               if node.get('package') == 'app.alcovaibe.vkmusicexport'
               and label in (node.get('text'), node.get('content-desc'))
@@ -36,5 +46,8 @@ def resolve(root, label):
 if __name__ == '__main__':
     try:
         print(*resolve(ET.parse(sys.argv[1]).getroot(), sys.argv[2]))
+    except ApplicationAnr as error:
+        print(str(error), file=sys.stderr)
+        sys.exit(20)
     except (ValueError, ET.ParseError) as error:
         sys.exit(str(error))

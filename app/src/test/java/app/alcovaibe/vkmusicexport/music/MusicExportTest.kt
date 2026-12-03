@@ -74,7 +74,7 @@ class MusicExportTest {
     }
     @Test fun actualClientRequestsHundredPositionsAndExplicitOffsetWithoutLoggingAccessOrMetadata()=runBlocking {
         val requests=mutableListOf<Request>();val events=mutableListOf<String>();val token="vk1.a."+"SECRET".repeat(12)
-        val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             val request=chain.request();requests.add(request)
             Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic")
                 .body("""{"response":{"count":4449,"items":[]}}""".toResponseBody("application/json".toMediaType())).build()

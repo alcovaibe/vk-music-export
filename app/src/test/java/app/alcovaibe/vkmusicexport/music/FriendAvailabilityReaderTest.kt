@@ -85,7 +85,7 @@ class FriendAvailabilityReaderTest {
     @Test fun pausingTheReaderCancelsTheActualOkHttpCall()=runBlocking {
         val entered=java.util.concurrent.CountDownLatch(1)
         val cancelled=java.util.concurrent.CountDownLatch(1)
-        val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             entered.countDown()
             val deadline=System.nanoTime()+java.util.concurrent.TimeUnit.SECONDS.toNanos(10)
             while(!chain.call().isCanceled()&&System.nanoTime()<deadline)Thread.sleep(5)

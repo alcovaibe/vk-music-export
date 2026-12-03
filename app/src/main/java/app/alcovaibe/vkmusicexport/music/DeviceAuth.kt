@@ -130,7 +130,7 @@ internal object DeviceAuthProtocol {
             metadata["success_envelope"]=false;shape(metadata)
             val issue=if(e.code==MusicError.RATE_LIMIT)DeviceAuthIssue.RATE_LIMIT
                 else if(e.remoteCode!=null)DeviceAuthIssue.SERVER else DeviceAuthIssue.RESPONSE
-            throw DeviceAuthFailure(issue,e.remoteCode)
+            throw DeviceAuthFailure(issue,e.remoteCode,e.code)
         }
     }
     private fun text(o: JsonObject,key: String): String {
@@ -199,6 +199,14 @@ internal class VkDeviceAuthClient(private val client: OkHttpClient=NetworkClient
     private val now: ()->Long={SystemClock.elapsedRealtime()},
     private val wallNow: ()->Long={System.currentTimeMillis()},
     private val observe: (String,Map<String,Any?>)->Unit={t,f->Diagnostics.event(t,f)}): DeviceAuthApi {
+    private val safety=client.safetyPolicy()
+    private suspend fun <T> guarded(block: suspend ()->T): T = withContext(Dispatchers.IO) {
+        try{block()}catch(e: DeviceAuthFailure){
+        e.musicError?.let{safety?.stop(it)}
+        if(e.musicError?.requiresSafetyStop()!=true)safety?.uncertainAuth(e.issue)
+        throw e
+        }
+    }
     private suspend fun read(request: Request,stage: String,max: Int): BoundedResponse = try {
         val r=client.newCall(request).readBounded(max)
         val kind=when(r.mediaType) {
@@ -206,15 +214,16 @@ internal class VkDeviceAuthClient(private val client: OkHttpClient=NetworkClient
             null->"missing";else->"other"
         }
         observe("native_auth_http",mapOf("stage" to stage,"http_status" to r.status,"bytes" to r.bytes.size,"media_type" to kind))
-        if(r.status==429)throw DeviceAuthFailure(DeviceAuthIssue.RATE_LIMIT)
+        if(r.status==429){safety?.stop(MusicError.RATE_LIMIT);throw DeviceAuthFailure(DeviceAuthIssue.RATE_LIMIT,musicError=MusicError.RATE_LIMIT)}
         r
     }catch(e: CancellationException){throw e}
      catch(e: DeviceAuthFailure){throw e}
      catch(_: SSLException){throw DeviceAuthFailure(DeviceAuthIssue.TLS)}
      catch(e: MusicFailure){
          observe("native_auth_transport_failure",mapOf("stage" to stage,"code" to e.code.name))
-         throw DeviceAuthFailure(DeviceAuthIssue.RESPONSE)
+         throw DeviceAuthFailure(if(e.code==MusicError.RATE_LIMIT)DeviceAuthIssue.RATE_LIMIT else DeviceAuthIssue.SERVER,e.remoteCode,e.code)
      }
+     catch(e: SafetyBlocked){throw DeviceAuthFailure(if(e.reason==MusicError.RATE_LIMIT)DeviceAuthIssue.RATE_LIMIT else DeviceAuthIssue.SERVER,musicError=e.reason)}
      catch(_: Exception){throw DeviceAuthFailure(DeviceAuthIssue.NETWORK)}
 
     private suspend fun request(method: String,fields: Map<String,String>): JsonElement {
@@ -231,16 +240,21 @@ internal class VkDeviceAuthClient(private val client: OkHttpClient=NetworkClient
         val r=read(Request.Builder().url("https://api.vk.com/method/"+method).header("User-Agent",NativeProtocol.DEFAULT_AGENT)
             .header("Origin","https://id.vk.com").header("Referer","https://id.vk.com/").header("Accept","application/json")
             .post(form.build()).build(),stage,1_048_576)
-        if(r.status!=200)throw DeviceAuthFailure(DeviceAuthIssue.HTTP)
+        if(r.status!=200) {
+            val explicit=runCatching{DeviceAuthProtocol.response(strictUtf8(r.bytes))}.exceptionOrNull() as? DeviceAuthFailure
+            if(explicit?.musicError?.requiresSafetyStop()==true)throw explicit
+            throw DeviceAuthFailure(DeviceAuthIssue.HTTP)
+        }
         return withContext(Dispatchers.Default){
             val raw=try{strictUtf8(r.bytes)}catch(_: MusicFailure){
                 observe("native_auth_response_shape",mapOf("stage" to stage,"parser" to "strict_utf8","valid" to false))
                 throw DeviceAuthFailure(DeviceAuthIssue.RESPONSE)
             }
-            DeviceAuthProtocol.response(raw){shape->observe("native_auth_response_shape",mapOf("stage" to stage)+shape)}
+            try {DeviceAuthProtocol.response(raw){shape->observe("native_auth_response_shape",mapOf("stage" to stage)+shape)}}
+            catch(e: DeviceAuthFailure){e.musicError?.let{safety?.stop(it)};safety?.uncertainAuth(e.issue);throw e}
         }
     }
-    override suspend fun begin(deviceName: String): DeviceSession {
+    override suspend fun begin(deviceName: String): DeviceSession = guarded {
         val anonymous=DeviceAuthProtocol.anonymous(request("auth.getAnonymToken",mapOf("access_token" to "")))
         val b=DeviceAuthProtocol.bootstrap(anonymous,request("auth.getQrAuthData",mapOf("access_token" to "",
             "app_id" to DeviceAuthProtocol.WEB_CLIENT,"app_settings" to "","http_origin" to "","http_referer" to "",
@@ -253,10 +267,10 @@ internal class VkDeviceAuthClient(private val client: OkHttpClient=NetworkClient
         val expiry=(r as? JsonObject)?.get("expires_in")?.jsonPrimitive?.longOrNull ?: 0
         observe("native_auth_session",mapOf("phase" to "ready","expiry_format" to
             if(expiry>=1_000_000_000L)"unix_seconds" else "relative_seconds","remaining_ms" to (session.expiresAt-started)))
-        return session
+        session
     }
-    override suspend fun poll(session: DeviceSession): DeviceCheck {
-        if(now()>=session.expiresAt)return DeviceCheck.Expired
+    override suspend fun poll(session: DeviceSession): DeviceCheck = guarded {
+        if(now()>=session.expiresAt)return@guarded DeviceCheck.Expired
         val response=request("auth.checkAuthCode",mapOf("auth_hash" to session.hash,"anonymous_token" to session.anonymous,"web_auth" to "1"))
         val o=response as? JsonObject
         val status=(o?.get("status") as? JsonPrimitive)?.takeIf{!it.isString}?.intOrNull?.takeIf{it in -1..10000}
@@ -266,19 +280,19 @@ internal class VkDeviceAuthClient(private val client: OkHttpClient=NetworkClient
             else -> "none"
         }
         observe("native_auth_poll_result",mapOf("status" to status,"token_kind" to kind))
-        return DeviceAuthProtocol.poll(response)
+        DeviceAuthProtocol.poll(response)
     }
-    override suspend fun validate(session: DeviceSession,code: DeviceConfirmationCode): DeviceValidation {
-        if(now()>=session.expiresAt)return DeviceValidation.EXPIRED
+    override suspend fun validate(session: DeviceSession,code: DeviceConfirmationCode): DeviceValidation = guarded {
+        if(now()>=session.expiresAt)return@guarded DeviceValidation.EXPIRED
         val response=request("auth.validateAuthCode",mapOf("auth_hash" to session.hash,
             "validation_code" to code.value,"access_token" to session.anonymous))
         val status=(response as? JsonObject)?.get("status")?.let{it as? JsonPrimitive}
             ?.takeIf{!it.isString}?.intOrNull?.takeIf{it in -1..10000}
         observe("native_auth_validation_result",mapOf("status" to status))
-        return DeviceAuthProtocol.validation(response)
+        DeviceAuthProtocol.validation(response)
     }
     override suspend fun exchange(session: DeviceSession,result: DeviceCheck.ExchangeRequired): MusicAccess =
-        VkWebTokenExchange(client,now,observe).exchange(session,result)
+        guarded {VkWebTokenExchange(client,now,observe).exchange(session,result)}
 }
 
 /** No polling while браузере/app is backgrounded. Expiration also covers waiting for the user's gesture. */

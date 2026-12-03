@@ -21,7 +21,7 @@ class CatalogClassificationRegressionTest {
     }
     @Test fun emptyAndNullCursorFieldsDoNotTruncateOffsetPagesAndDiagnosticsOmitPrivateValues()=runBlocking {
         val forms=mutableListOf<Map<String,String>>();val events=mutableListOf<String>()
-        val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             val form=chain.request().body as FormBody
             val values=(0 until form.size).associate{form.name(it) to form.value(it)};forms.add(values)
             val offset=values.getValue("offset").toInt()
@@ -104,7 +104,7 @@ class CatalogClassificationRegressionTest {
     }
     @Test fun detailRequestUsesExactIdentityAndAccessKeyAndAProfileDenialDoesNotBecomeAccountExpiry()=runBlocking {
         val requests=mutableListOf<Map<String,String>>();var denied=false
-        val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             assertTrue(chain.request().url.encodedPath.endsWith("audio.getPlaylistById"))
             val form=chain.request().body as FormBody
             requests.add((0 until form.size).associate{form.name(it) to form.value(it)})

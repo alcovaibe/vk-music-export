@@ -81,7 +81,7 @@ internal class FriendAvailabilityReader(
                                 FriendAudioAccess.DENIED else FriendAudioAccess.CHECK_FAILED
                             cache.put(id,status);publish(id,status);report(issue)
                             if(issue.code in setOf(MusicError.RATE_LIMIT,MusicError.ACCESS,
-                                    MusicError.INVALID_ACCESS,MusicError.ACCOUNT_CHANGED))halted=true
+                                    MusicError.INVALID_ACCESS,MusicError.ACCOUNT_CHANGED,MusicError.CAPTCHA,MusicError.VALIDATION))halted=true
                         }finally{inFlight.remove(id);tried.add(id)}
                     }
                 }}

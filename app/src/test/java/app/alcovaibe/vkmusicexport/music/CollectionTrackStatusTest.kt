@@ -48,7 +48,7 @@ class CollectionTrackStatusTest {
     @Test fun listRestrictionsAndFinalResolveFailuresPropagateButMissingListUrlsAndNetworkErrorsDoNot()=runBlocking {
         val access=MusicAccess("SYNTHETIC".repeat(12),"CI/1")
         var body="""{"response":{"count":1,"items":[{"owner_id":12,"id":1,"title":"Song","artist":"Artist","duration":180,"is_restricted":true}]}}"""
-        val client=NetworkClients.api().newBuilder().addInterceptor { chain ->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor { chain ->
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
                 .body(body.toResponseBody()).build()
         }.build()

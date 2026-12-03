@@ -105,7 +105,7 @@ class DuplicateHashDeviceTest {
             val image=try{ByteArrayOutputStream().also{bitmap.compress(Bitmap.CompressFormat.JPEG,90,it)}.toByteArray()}finally{bitmap.recycle()}
             val covered=File(dir,"covered.mp3");EmbeddedArtwork.write(plain,covered,"mp3",CoverImage(image,"image/jpeg"))
             val before=listOf(fileSha256(plain),fileSha256(covered));assertNotEquals(before[0],before[1])
-            val client=NetworkClients.media().newBuilder().addInterceptor{chain->
+            val client=NetworkClients.media(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
                 val bytes=(if(chain.request().url.encodedPath.endsWith("12_1.mp3"))plain else covered).readBytes()
                 Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic")
                     .header("Content-Type","audio/mpeg").body(bytes.toResponseBody()).build()
@@ -167,7 +167,7 @@ class DuplicateResumeDeviceTest {
     private fun closeCaches(){openedCaches.forEach{it.close()};openedCaches.clear()}
     private fun clean(dir: File){closeCaches();dir.deleteRecursively()}
     private val access=MusicAccess("a".repeat(64),"Synthetic")
-    private fun client(onRequest: ()->Unit={}): OkHttpClient=NetworkClients.media().newBuilder().addInterceptor{chain->
+    private fun client(onRequest: ()->Unit={}): OkHttpClient=NetworkClients.media(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
         onRequest()
         val data=instrumentation.context.assets.open("native-audio/tone.mp3").use{it.readBytes()}
         Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic")

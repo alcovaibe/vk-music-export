@@ -122,12 +122,17 @@ internal object AudioExportRuntime {
             database.bindAccount(owner);refresh()
         }
     }
-    suspend fun retrySource(context: Context,source: ExportSource,tasks: List<AudioExportTask>,failures: List<ExportSourceFailure> = emptyList(),expectedQueueId: String?=null) {
+    suspend fun retrySource(context: Context,source: ExportSource,tasks: List<AudioExportTask>,failures: List<ExportSourceFailure> = emptyList(),expectedQueueId: String?=null,completedSources: List<ExportSource> = tasks.mapNotNull{it.source}.distinct(),catalogSources: List<ExportSource>?=null) {
         initialize(context);controls.withLock {
             musicCheck(!active.get()&&state.value.status!="QUEUED"&&!DuplicateCheckRuntime.transferring&&!MaintenanceRuntime.busy,MusicError.BUSY)
             musicCheck(expectedQueueId==null||database.snapshot().queueId==expectedQueueId,MusicError.LIBRARY_CHANGED)
+            engine.recover() // Settle any publication completed just before an in-process pause.
             queueAccess()
-            database.retrySource(source,tasks);failures.forEach{database.sourceFailure(it)};refresh()
+            database.retrySource(source,tasks,completedSources,catalogSources,failures)
+            try{SharedPlaylistStore(app,database).publishRefreshes()}catch(e: MusicFailure){
+                database.sourceFailure(ExportSourceFailure(ExportSource(database.account(),"playlist_file","all"),"Файлы порядка M3U8",e.code))
+            }
+            refresh()
         }
     }
     suspend fun pause(context: Context) {

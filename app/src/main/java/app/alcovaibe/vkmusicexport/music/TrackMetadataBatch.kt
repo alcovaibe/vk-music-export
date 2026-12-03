@@ -67,7 +67,7 @@ internal class TrackMetadataBatch(private val api: MusicApi,private val access:s
                 recover()
                 val code=(e as? MusicFailure)?.code?:MusicError.STORAGE
                 if(code in setOf(MusicError.ACCESS,MusicError.INVALID_ACCESS,MusicError.ACCOUNT_CHANGED,MusicError.METHOD,MusicError.CAPTCHA,MusicError.VALIDATION,
-                        MusicError.RATE_LIMIT,MusicError.STORAGE,MusicError.NETWORK,MusicError.HTTP,MusicError.TLS,MusicError.TIMEOUT)||e is java.io.IOException) {
+                        MusicError.RATE_LIMIT,MusicError.STORAGE,MusicError.NETWORK,MusicError.HTTP,MusicError.TLS,MusicError.TIMEOUT,MusicError.RESPONSE)||e is java.io.IOException) {
                     run=run.copy(error=code);persist(before,run);progress(run,target.name);throw e
                 }
                 run=run.copy(failed=run.failed+1,issues=run.issues+TrackMetadataIssue(target.name,code.label))

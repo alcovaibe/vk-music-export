@@ -179,7 +179,7 @@ class ArtworkLookupTest {
     }
     @Test fun actualClientUsesSearchReadOnlyParametersAndNeverLogsQueryUrlsOrNames()=runBlocking {
         val requests=mutableListOf<Request>();val events=mutableListOf<Pair<String,Map<String,Any?>>>()
-        val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             requests.add(chain.request());val body=if(chain.request().url.encodedPath.endsWith("audio.search"))"""{"response":{"count":1,"items":[${track(1)}]}}""" else """{"response":[${track(1)}]}"""
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic").body(body.toResponseBody()).build()
         }.build()
@@ -192,7 +192,7 @@ class ArtworkLookupTest {
     }
     @Test fun deniedSearchIsReportedWithoutFallbackMutation()=runBlocking {
         var calls=0
-        val client=NetworkClients.api().newBuilder().addInterceptor{chain->calls++
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->calls++
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic")
                 .body("""{"error":{"error_code":15,"error_msg":"PRIVATE"}}""".toResponseBody()).build()
         }.build()
@@ -211,7 +211,7 @@ class ArtworkLookupTest {
         val sessions=MusicSessionManager(store,object: MusicRenewer {
             override suspend fun renew(access: MusicAccess): MusicAccess {renewals++;throw MusicFailure(MusicError.ACCESS)}
         },verify={error("No renewal verification expected")},wall={now},io=Dispatchers.Unconfined)
-        val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             val path=chain.request().url.encodedPath
             val (status,body)=when {
                 path.endsWith("audio.search")->{searchCalls++;403 to "Forbidden"}

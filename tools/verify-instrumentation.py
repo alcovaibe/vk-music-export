@@ -47,7 +47,16 @@ QUEUE_DOWNLOADS_TESTS = {
         'downloadsReturnToSavedAndFriendsAndNotificationOpensTheSameQueue',
         'errorsAreReadByPageAndLargeTextKeepsTabsBackAndClearUsable',
     ),
-    'PlaybackDeviceTest': ('realOfflinePlaybackContinuesThroughDownloadsAndBack',),
+    'PlaybackDeviceTest': ('realOfflinePlaybackContinuesThroughDownloadsAndBack',
+        'localPlayerRemainsAvailableWhileTheIndependentApiPolicyIsPaused'),
+    'AccountSafetyDeviceTest': ('cdnAndApi429UseIndependentStateAndPersistUntilExplicitResume',
+        'mainThreadCallersNeverPersistSafetyStateOnTheUiThread'),
+    'AccountSafetyUiDeviceTest': ('largeFontPauseNoticeHasLiveStatusRecoveryActionAndFocusedCancel',),
+    'LargeAudioAndReuseDeviceTest': (
+        'completeSourceRefreshRemovesReplacesAndReordersDuplicatesWithoutDeletingAudio',
+        'nearLimitEncryptedAndPlainHlsSegmentsUseBoundedReadsAndCleanSpoolOnApi29Plus',
+        'fullRecoveryAndM3uPublicationMeasureLargeQueuesWithRealIntegrityChecks',
+    ),
     'BackgroundCheckDeviceTest': ('pendingLegacyStartsArePromotedBeforeImmediatePauseWithoutRunningEitherQueue',),
 }
 
@@ -178,7 +187,7 @@ def verify(results: Path, minimum_tests: int = 136, api_level: int | None = None
         raise ValueError('Required media finalization tests did not execute')
     if sum(name == 'app.alcovaibe.vkmusicexport.DownloadContinuityDeviceTest' for name, _ in executed) < 4:
         raise ValueError('Required download continuity tests did not execute')
-    if sum(name == 'app.alcovaibe.vkmusicexport.LargeAudioAndReuseDeviceTest' for name, _ in executed) < 10:
+    if sum(name == 'app.alcovaibe.vkmusicexport.LargeAudioAndReuseDeviceTest' for name, _ in executed) < 13:
         raise ValueError('Required large audio and reuse tests did not execute')
     if sum(name == 'app.alcovaibe.vkmusicexport.TrackMetadataDeviceTest' for name, _ in executed) < 7:
         raise ValueError('Required track metadata tests did not execute')

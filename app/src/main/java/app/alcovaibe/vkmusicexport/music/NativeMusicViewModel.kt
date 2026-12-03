@@ -1547,17 +1547,20 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
             val lists=if(issue.source.kind=="catalog_page")catalog.lists.filter{it.kind==issue.category}
                 else listOf(catalog.lists.singleOrNull{it.key==issue.source.id}?:throw MusicFailure(MusicError.UNAVAILABLE))
             val tasks=mutableListOf<AudioExportTask>();val failures=mutableListOf<ExportSourceFailure>()
+            val completed=mutableListOf<ExportSource>()
             for(list in lists) {
                 val kind=list.kind
                 try {
                     val page=MusicPagination.tracks({offset->active(g);api.playlistPage(a,list,offset)})
                     tasks.addAll(ExportLayout.playlist(page,list,kind,account=proof.owner))
+                    completed.add(ExportSource(proof.owner,"catalog",list.key))
                 }catch(e: MusicFailure) {
                     if(e.code !in setOf(MusicError.DENIED,MusicError.UNAVAILABLE,MusicError.METHOD,MusicError.INCOMPLETE,MusicError.LIBRARY_CHANGED))throw e
                     failures.add(ExportSourceFailure(ExportSource(proof.owner,"catalog",list.key),list.title,e.code,kind))
                 }
             }
-            active(g);AudioExportRuntime.retrySource(getApplication(),issue.source,tasks,failures,expectedQueueId)
+            active(g);AudioExportRuntime.retrySource(getApplication(),issue.source,tasks,failures,expectedQueueId,completed,
+                if(issue.source.kind=="catalog_page")lists.map{ExportSource(proof.owner,"catalog",it.key)}else null)
             active(g);startDownloads()
         }}
     }
@@ -1573,10 +1576,10 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
         Diagnostics.button("audio_recent_clear")
         run("recent_clear"){g->withContext(Dispatchers.IO){active(g);AudioExportRuntime.clearRecentFiles(getApplication())}}
     }
-    fun shareExportReport(context: android.content.Context) {
+    fun shareExportReport(context: android.content.Context,anonymous: Boolean=false) {
         viewModelScope.launch {
             try {
-                val intent=withContext(Dispatchers.IO){ExportReportShare.intent(context)}
+                val intent=withContext(Dispatchers.IO){ExportReportShare.intent(context,anonymous)}
                 context.startActivity(android.content.Intent.createChooser(intent,"Отчёт о сохранении музыки"))
             }catch(e: CancellationException){throw e}
              catch(_: Exception){_state.update{it.copy(error=MusicError.STORAGE)}}
