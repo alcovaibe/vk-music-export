@@ -18,6 +18,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -113,7 +114,7 @@ internal fun MusicAccessManagementScreen(
                         Text("Запросы к ВК приостановлены на этом устройстве. Локальная музыка доступна.")
                         if(safety.resumeAfter>0)Text("Не ранее: "+DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm").withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(safety.resumeAfter)))
                         if(!safety.storageOk)Text("Пауза не сохранена: её сохранение после перезапуска не подтверждено.",color=MaterialTheme.colorScheme.error)
-                        OutlinedButton(modifier=Modifier.focusRequester(resumeFocus),enabled=!safetySaving&&state.initialized&&!state.busy&&!queueWorking&&!backgroundCheck&&AccountSafetyManager.canAcknowledge(),onClick={safetyConfirm=true}){Text("Подтвердить снятие ограничения")}
+                        OutlinedButton(modifier=Modifier.focusRequester(resumeFocus).focusProperties{canFocus=true},enabled=!safetySaving&&state.initialized&&!state.busy&&!queueWorking&&!backgroundCheck&&AccountSafetyManager.canAcknowledge(),onClick={safetyConfirm=true}){Text("Подтвердить снятие ограничения")}
                     }
                     if(safetyError)Text("Не удалось снять паузу. Проверь срок ограничения и повтори позже.",color=MaterialTheme.colorScheme.error)
                 }
@@ -238,6 +239,6 @@ internal fun SafetyResumeDialog(saving: Boolean,onConfirm:()->Unit,onDismiss:()-
             LaunchedEffect(windowFocused,saving) {
                 if(windowFocused&&!saving){withFrameNanos{};cancelFocus.requestFocus()}
             }
-            TextButton(enabled=!saving,modifier=Modifier.focusRequester(cancelFocus),onClick=onDismiss){Text("Отмена")}
+            TextButton(enabled=!saving,modifier=Modifier.focusRequester(cancelFocus).focusProperties{canFocus=true},onClick=onDismiss){Text("Отмена")}
         })
 }
