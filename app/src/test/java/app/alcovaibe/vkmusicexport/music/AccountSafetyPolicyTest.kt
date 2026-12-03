@@ -19,12 +19,14 @@ class AccountSafetyPolicyTest {
     }
 
     @Test fun captchaStopsEveryKindOfRequestAndCannotBeReplacedByTimedLimit() {
-        val policy=SafetyPolicy({1_800_000_000_000L})
+        var time=1_800_000_000_000L
+        val policy=SafetyPolicy({time})
         policy.stop(MusicError.CAPTCHA)
         policy.stop(MusicError.RATE_LIMIT)
         for(api in listOf(true,false)) {
             assertEquals(MusicError.CAPTCHA,assertThrows(SafetyBlocked::class.java){policy.admit(api)}.reason)
         }
+        assertFalse(policy.acknowledge());time+=900_000
         assertTrue(policy.acknowledge())
         policy.admit(false)
     }
@@ -121,4 +123,39 @@ class AccountSafetyRegressionTest {
         try{auth.begin("fixture");fail()}catch(_: DeviceAuthFailure){}
         assertEquals(1,requests)
     }
+    @Test fun challengeAndRateLimitOverlapNeverShortensEitherCooldown() {
+        for(challengeFirst in listOf(false,true)) {
+            val p=policy()
+            if(challengeFirst)p.stop(MusicError.CAPTCHA)
+            p.stop(MusicError.RATE_LIMIT,"3600")
+            if(!challengeFirst)p.stop(MusicError.CAPTCHA)
+            val restored=policy(saved)
+            assertEquals(MusicError.CAPTCHA,restored.state.value.reason)
+            assertFalse(restored.acknowledge())
+            mono+=3_600_000;assertTrue(restored.acknowledge())
+        }
+    }
+
+    @Test fun absoluteRetryAfterUsesServerDateEvenWhenTheDeviceClockIsWrong() {
+        wall+=7*86_400_000
+        val p=policy()
+        p.stop(MusicError.RATE_LIMIT,"Thu, 03 Dec 2026 08:00:00 GMT",serverDate="Thu, 03 Dec 2026 07:00:00 GMT")
+        assertFalse(p.acknowledge());mono+=3_599_999;assertFalse(p.acknowledge())
+        mono++;assertTrue(p.acknowledge())
+    }
+
+    @Test fun acknowledgementDoesNotResurrectAnOperationAdmittedBeforeThePause() {
+        val p=policy();val before=p.lease()
+        p.stop(MusicError.CAPTCHA);assertTrue(p.acknowledge())
+        assertThrows(SafetyBlocked::class.java){p.check(before)}
+        p.check(p.lease())
+        val resources=ResourceCooldown({wall},{mono})
+        val call=client(p,200).newCall(okhttp3.Request.Builder().url("https://sun9.userapi.com/test").build())
+        val old=resources.register("sun9.userapi.com",call)
+        resources.stop("sun9.userapi.com","1");mono+=1000
+        assertTrue(call.isCanceled())
+        assertThrows(SafetyBlocked::class.java){resources.check("sun9.userapi.com",old)}
+        resources.check("sun9.userapi.com")
+    }
+
 }

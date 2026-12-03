@@ -69,10 +69,10 @@ class InstrumentationReportTest(unittest.TestCase):
         cases += ''.join(f'<testcase classname="app.alcovaibe.vkmusicexport.SourceMembershipDeviceTest" name="{name}"/>' for name in verification['SOURCE_MEMBERSHIP_TESTS'])
         for suite, methods in verification['LOCAL_CATALOG_TESTS'].items():
             cases += ''.join(f'<testcase classname="app.alcovaibe.vkmusicexport.{suite}" name="{name}"/>' for name in methods)
-        return f'<testsuites tests="220" failures="0" errors="0" skipped="0"><testsuite>{cases}</testsuite></testsuites>'
+        return f'<testsuites tests="226" failures="0" errors="0" skipped="0"><testsuite>{cases}</testsuite></testsuites>'
 
     def test_successful_full_suite_is_accepted(self):
-        self.assertEqual(self.check([self.successful_report()], '0'), 220)
+        self.assertEqual(self.check([self.successful_report()], '0'), 226)
 
     def test_missing_bulk_download_scenario_is_rejected_even_with_enough_other_tests(self):
         name=verification['BULK_DOWNLOAD_TESTS'][0]
@@ -125,9 +125,9 @@ class InstrumentationReportTest(unittest.TestCase):
                 self.check([report], '0', api_level=api)
             executed = report.replace('name="job0"',
                                       'name="legacyDuplicateForegroundServiceStartsFromVisibleActivityAndPausesWithoutCredentials"')
-            self.assertEqual(self.check([executed], '0', api_level=api), 220)
+            self.assertEqual(self.check([executed], '0', api_level=api), 226)
         # UIDT-era devices do not need to run the legacy FGS test.
-        self.assertEqual(self.check([report], '0', api_level=34), 220)
+        self.assertEqual(self.check([report], '0', api_level=34), 226)
 
     def test_every_source_membership_migration_and_index_case_is_required(self):
         for name in verification['SOURCE_MEMBERSHIP_TESTS']:
@@ -191,7 +191,7 @@ class InstrumentationReportTest(unittest.TestCase):
 
     def test_missing_large_audio_and_reuse_coverage_is_rejected(self):
         report = self.successful_report().replace('app.alcovaibe.vkmusicexport.LargeAudioAndReuseDeviceTest', 'OtherTest')
-        with self.assertRaisesRegex(ValueError, 'Required large audio and reuse'):
+        with self.assertRaisesRegex(ValueError, 'Required queue/downloads integration test did not execute: LargeAudioAndReuseDeviceTest'):
             self.check([report])
 
     def test_missing_metadata_coverage_is_rejected(self):

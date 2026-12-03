@@ -163,7 +163,11 @@ internal class VkWebTokenExchange(private val baseClient: OkHttpClient,
                 "media_type" to when(reply.mediaType){"application/json"->"json";"text/html"->"html";null->"missing";else->"other"}))
             deadline(session);healthy()
             if(reply.status==429)throw DeviceAuthFailure(DeviceAuthIssue.RATE_LIMIT,musicError=MusicError.RATE_LIMIT)
-            if(reply.status!=200)throw DeviceAuthFailure(DeviceAuthIssue.HTTP)
+            if(reply.status!=200) {
+                val explicit=runCatching{WebExchangeProtocol.response(WebExchangeProtocol.body(reply))}.exceptionOrNull() as? DeviceAuthFailure
+                if(explicit?.musicError?.requiresSafetyStop()==true)throw explicit
+                throw DeviceAuthFailure(DeviceAuthIssue.HTTP)
+            }
             withContext(Dispatchers.Default){WebExchangeProtocol.response(WebExchangeProtocol.body(reply)){shape->
                 observe("native_auth_response_shape",mapOf("stage" to stage)+shape)
             }}

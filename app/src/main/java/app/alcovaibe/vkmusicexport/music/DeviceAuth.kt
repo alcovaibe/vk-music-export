@@ -238,7 +238,11 @@ internal class VkDeviceAuthClient(private val client: OkHttpClient=NetworkClient
         val r=read(Request.Builder().url("https://api.vk.com/method/"+method).header("User-Agent",NativeProtocol.DEFAULT_AGENT)
             .header("Origin","https://id.vk.com").header("Referer","https://id.vk.com/").header("Accept","application/json")
             .post(form.build()).build(),stage,1_048_576)
-        if(r.status!=200){safety?.uncertainAuth(DeviceAuthIssue.HTTP);throw DeviceAuthFailure(DeviceAuthIssue.HTTP)}
+        if(r.status!=200) {
+            val explicit=runCatching{DeviceAuthProtocol.response(strictUtf8(r.bytes))}.exceptionOrNull() as? DeviceAuthFailure
+            if(explicit?.musicError?.requiresSafetyStop()==true)throw explicit
+            throw DeviceAuthFailure(DeviceAuthIssue.HTTP)
+        }
         return withContext(Dispatchers.Default){
             val raw=try{strictUtf8(r.bytes)}catch(_: MusicFailure){
                 observe("native_auth_response_shape",mapOf("stage" to stage,"parser" to "strict_utf8","valid" to false))

@@ -71,7 +71,10 @@ internal fun LazyListScope.downloadsItems(queue: ExportSnapshot,pageState: Downl
                     Icon(PlayerPlayIcon,null);Spacer(Modifier.width(8.dp));Text("Продолжить скачивание")
                 }
                 if(!working&&queue.failed>0)OutlinedButton(onClick=onRetry,enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("downloads_retry")){Text("Повторить пропущенные треки")}
-                queue.error?.let{Text(it.label,color=MaterialTheme.colorScheme.error)}
+                queue.error?.let{Text(if(it==MusicError.RATE_LIMIT&&safety.reason==null)
+                    "Сервер медиа ограничил запросы. Аккаунт не поставлен на общую паузу; дождись срока Retry-After и продолжи вручную."
+                    else it.label,color=MaterialTheme.colorScheme.error)}
+                if(!NetworkClients.resources.storageOk)Text("Задержку сервера медиа сохранить не удалось. Её сохранение после перезапуска не подтверждено.",color=MaterialTheme.colorScheme.error)
                 actionError?.takeIf{it!=queue.error}?.let{Text(it.label,color=MaterialTheme.colorScheme.error)}
                 if(queue.sourceIssues>0)Text("Есть непрочитанные источники: ${queue.sourceIssues}",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
             }

@@ -126,6 +126,7 @@ internal object AudioExportRuntime {
         initialize(context);controls.withLock {
             musicCheck(!active.get()&&state.value.status!="QUEUED"&&!DuplicateCheckRuntime.transferring&&!MaintenanceRuntime.busy,MusicError.BUSY)
             musicCheck(expectedQueueId==null||database.snapshot().queueId==expectedQueueId,MusicError.LIBRARY_CHANGED)
+            engine.recover() // Settle any publication completed just before an in-process pause.
             queueAccess()
             database.retrySource(source,tasks,completedSources,catalogSources,failures)
             try{SharedPlaylistStore(app,database).publishRefreshes()}catch(e: MusicFailure){

@@ -27,16 +27,22 @@ class AccountSafetyDeviceTest {
     @Test fun cdnAndApi429UseIndependentStateAndPersistUntilExplicitResume() {
         val app=InstrumentationRegistry.getInstrumentation().targetContext
         val name="safety-fixture-${UUID.randomUUID()}"
+        val resourceName="$name-media"
+        var mono=10_000L
         try {
             val policy=AccountSafetyManager.restore(app,name)
+            val resources=ResourceCooldown(elapsed={mono}).apply{initialize(app,resourceName)}
             var requests=0
-            val client=NetworkClients.api(policy,ResourceCooldown()).newBuilder().addInterceptor{chain->
+            val client=NetworkClients.api(policy,resources).newBuilder().addInterceptor{chain->
                 requests++
                 Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(429).message("Fixture")
                     .header("Retry-After","3600").body(byteArrayOf().toResponseBody()).build()
             }.build()
             client.newCall(Request.Builder().url("https://sun9.userapi.com/cover").build()).execute().close()
             assertNull(policy.state.value.reason)
+            val mediaRestored=ResourceCooldown(elapsed={mono}).apply{initialize(app,resourceName)}
+            assertThrows(SafetyBlocked::class.java){mediaRestored.check("sun9.userapi.com")}
+            mediaRestored.check("audio.userapi.com")
             client.newCall(Request.Builder().url("https://api.vk.com/method/fixture").build()).execute().close()
             val restored=AccountSafetyManager.restore(app,name)
             assertEquals(MusicError.RATE_LIMIT,restored.state.value.reason)
@@ -47,9 +53,14 @@ class AccountSafetyDeviceTest {
             policy.stop(MusicError.CAPTCHA)
             val challenge=AccountSafetyManager.restore(app,name)
             assertEquals(MusicError.CAPTCHA,challenge.state.value.reason)
-            assertTrue(challenge.acknowledge())
+            assertFalse(challenge.acknowledge()) // The earlier Retry-After still applies.
+            app.getSharedPreferences(name,android.content.Context.MODE_PRIVATE).edit().clear().commit()
+            val fresh=AccountSafetyManager.restore(app,name);fresh.stop(MusicError.CAPTCHA)
+            assertTrue(AccountSafetyManager.restore(app,name).acknowledge())
             assertNull(AccountSafetyManager.restore(app,name).state.value.reason)
-        }finally{app.deleteSharedPreferences(name)}
+            assertThrows(SafetyBlocked::class.java){mediaRestored.check("sun9.userapi.com")}
+            mono+=3_600_000;mediaRestored.check("sun9.userapi.com")
+        }finally{app.deleteSharedPreferences(name);app.deleteSharedPreferences(resourceName)}
     }
 }
 

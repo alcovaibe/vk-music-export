@@ -109,9 +109,9 @@ internal fun MusicAccessManagementScreen(
                     safety.reason?.let { reason ->
                         Text(reason.label,color=MaterialTheme.colorScheme.error,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite})
                         Text("Запросы к ВК приостановлены на этом устройстве. Локальная музыка доступна.")
-                        if(reason==MusicError.RATE_LIMIT)Text("Не ранее: "+DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm").withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(safety.resumeAfter)))
+                        if(safety.resumeAfter>0)Text("Не ранее: "+DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm").withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(safety.resumeAfter)))
                         if(!safety.storageOk)Text("Пауза не сохранена: её сохранение после перезапуска не подтверждено.",color=MaterialTheme.colorScheme.error)
-                        OutlinedButton(modifier=Modifier.focusRequester(resumeFocus),enabled=!safetySaving&&state.initialized&&!state.busy&&!queueWorking&&!backgroundCheck&&(reason!=MusicError.RATE_LIMIT||now>=safety.resumeAfter),onClick={safetyConfirm=true}){Text("Подтвердить снятие ограничения")}
+                        OutlinedButton(modifier=Modifier.focusRequester(resumeFocus),enabled=!safetySaving&&state.initialized&&!state.busy&&!queueWorking&&!backgroundCheck&&AccountSafetyManager.canAcknowledge(),onClick={safetyConfirm=true}){Text("Подтвердить снятие ограничения")}
                     }
                     if(safetyError)Text("Не удалось снять паузу. Проверь срок ограничения и повтори позже.",color=MaterialTheme.colorScheme.error)
                 }

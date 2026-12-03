@@ -263,6 +263,11 @@ internal class AudioExportStore(context: Context,private val queueQuery: ((Strin
         writableDatabase.delete("source_failures","source_key=?",arrayOf(source.key))
         failures.forEach{sourceFailure(it)}
         put("queue_saved_titles","[]")
+        val covered=readableDatabase.rawQuery("SELECT f.payload FROM tasks t JOIN files f ON f.task_key=t.task_key WHERE t.state='DONE'",null).use{c->
+            var count=0;while(c.moveToNext())if(json.decodeFromString<PublishedAudio>(c.getString(0)).coverEmbedded)count++
+            count
+        }
+        put("covered_count",covered.toString())
         status("PAUSED")
     }
     @Synchronized fun taskRows(): List<Pair<AudioExportTask,String>> = readableDatabase.rawQuery(

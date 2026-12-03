@@ -103,8 +103,12 @@ internal class VkMusicRenewer(private val base: OkHttpClient=NetworkClients.api(
                 .header("Origin","https://id.vk.com").header("Referer","https://id.vk.com/").header("Accept","application/json").build()
             val r=client.newCall(request).readBounded(1_048_576)
             if(r.status==429)throw MusicFailure(MusicError.RATE_LIMIT)
-            if(r.status in setOf(401,403))throw MusicFailure(MusicError.ACCESS)
-            musicCheck(r.status==200,MusicError.HTTP)
+            if(r.status!=200) {
+                val explicit=runCatching{WebExchangeProtocol.response(WebExchangeProtocol.body(r))}.exceptionOrNull() as? DeviceAuthFailure
+                if(explicit?.musicError?.requiresSafetyStop()==true)throw MusicFailure(checkNotNull(explicit.musicError),explicit.remoteCode)
+                if(r.status in setOf(401,403))throw MusicFailure(MusicError.ACCESS)
+                throw MusicFailure(MusicError.AUTH_UNCERTAIN)
+            }
             musicCheck(!jar.limited,MusicError.RESPONSE)
             val fresh=try{WebExchangeProtocol.access(WebExchangeProtocol.response(WebExchangeProtocol.body(r)),wall())}
                 catch(e: DeviceAuthFailure){throw MusicFailure(e.musicError ?: if(e.issue==DeviceAuthIssue.TOKEN_EXCHANGE||e.issue==DeviceAuthIssue.PARTIAL)MusicError.ACCESS else MusicError.RESPONSE,e.remoteCode)}

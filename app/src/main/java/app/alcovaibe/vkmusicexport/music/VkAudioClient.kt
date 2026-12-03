@@ -331,9 +331,9 @@ internal class VkAudioClient(private val client: OkHttpClient = NetworkClients.a
         if (method == NativeProtocol.FOLLOWED_ARTISTS) startFields["limit"] = fields["limit"]?.toIntOrNull()
         observe("native_music_request", startFields)
         return try {
-            safety?.check()
+            val safetyLease=safety?.lease()
             MusicApiPacer.awaitSlot()
-            safety?.check()
+            if(safetyLease!=null)safety?.check(safetyLease)
             val response = (if(method in NativeProtocol.collectionWrites || method in setOf("audio.add", "audio.delete", "audio.followArtist", "audio.unfollowArtist"))mutationClient else client).newCall(req).readBounded(1_048_576)
             observe("native_music_request",mapOf("stage" to step,"method" to method,"phase" to "response","http_status" to response.status,"bytes" to response.bytes.size))
             if(response.status==429)throw MusicFailure(MusicError.RATE_LIMIT,httpStatus=response.status)
