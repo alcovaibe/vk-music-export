@@ -16,7 +16,7 @@ internal class AudioExportEngine(private val store: AudioExportStore,private val
         temporary.mkdirs();temporary.listFiles()?.filter{it.isFile}?.forEach{it.delete()}
         reconcile()
         store.recoverItems()
-        try{SharedPlaylistStore(shared.context,store).repairLocations()}
+        try{SharedPlaylistStore(shared.context,store).let{it.repairLocations();it.publishRefreshes()}}
         catch(e: MusicFailure) {
             if(e.code!=MusicError.PLAYLIST_CHANGED)throw e
             store.sourceFailure(ExportSourceFailure(ExportSource(store.account(),"playlist_file","all"),"Файлы порядка M3U8",e.code))
@@ -119,7 +119,7 @@ internal class AudioExportEngine(private val store: AudioExportStore,private val
                     observe("audio_queue_item",mapOf("outcome" to "failed","code" to code.name,"vk_code" to failure?.remoteCode,"kind" to failure?.kind?.name))
                     if(code in setOf(MusicError.ACCESS,MusicError.INVALID_ACCESS,MusicError.CAPTCHA,MusicError.VALIDATION,
                             MusicError.NETWORK,MusicError.HTTP,MusicError.RATE_LIMIT,MusicError.TLS,MusicError.STORAGE,MusicError.TIMEOUT,
-                            MusicError.ACCOUNT_CHANGED,MusicError.QUEUE_ACCOUNT,MusicError.RESPONSE)&&
+                            MusicError.ACCOUNT_CHANGED,MusicError.QUEUE_ACCOUNT,MusicError.RESPONSE,MusicError.AUTH_UNCERTAIN,MusicError.SAFETY_STORAGE)&&
                             !(e is MediaHttpFailure&&code!=MusicError.RATE_LIMIT)) {
                         store.status("PAUSED",code);break
                     }

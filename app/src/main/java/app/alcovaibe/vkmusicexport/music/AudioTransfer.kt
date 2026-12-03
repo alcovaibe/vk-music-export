@@ -75,6 +75,7 @@ internal class AudioTransfer(private val client: OkHttpClient = NetworkClients.m
     suspend fun download(url: String,track: NativeTrack,directory: File,progress:(AudioProgress)->Unit): TransferResult = withContext(Dispatchers.IO) {
         val id=UUID.randomUUID().toString();val trace=Trace(id,observe)
         val raw=File(directory,"$id.media");val converted=File(directory,"$id.output")
+        val segmentFile=File(directory,"$id.segment")
         try {
             trace.stage("preparing")
             musicCheck(track.duration>0&&!track.restricted,MusicError.UNAVAILABLE)
@@ -121,25 +122,42 @@ internal class AudioTransfer(private val client: OkHttpClient = NetworkClients.m
                     var total=0L
                     val keys=mutableMapOf<String,ByteArray>()
                     storage{FileOutputStream(raw,false).use { output ->
-                        media.init?.let { init ->
-                            val data=bytes(init,MAX_SEGMENT,trace,"init").second;total+=data.size;output.write(data)
-                        }
+                        suspend fun appendResource(url: String,kind: String): Long =
+                            resource(url,MAX_SEGMENT.toLong(),trace,kind){r->
+                                copy(r.body!!.byteStream(),output,MAX_SEGMENT.toLong()){n->AudioStorage.requireSpace(directory,total+n,2)}
+                            }.bytes
+                        media.init?.let {total+=appendResource(it,"init")}
                         for((i,segment) in media.segments.withIndex()) {
                             currentCoroutineContext().ensureActive()
-                            val encrypted=bytes(segment.url,MAX_SEGMENT,trace,"segment").second
-                            val data=if(segment.key==null)encrypted else {
+                            if(segment.key==null)total+=appendResource(segment.url,"segment") else {
                                 val key=keys[segment.key.url]?:bytes(segment.key.url,16,trace,"key").second.also{
                                     musicCheck(it.size==16&&keys.size<64,MusicError.HLS);keys[segment.key.url]=it
                                 }
+                                // Bound network input on disk; decrypt in fixed chunks. No whole-segment arrays.
                                 try {
-                                    Cipher.getInstance("AES/CBC/PKCS5Padding").run {
-                                        init(Cipher.DECRYPT_MODE,SecretKeySpec(key,"AES"),IvParameterSpec(segment.key.iv));doFinal(encrypted)
+                                    FileOutputStream(segmentFile).use { spool ->
+                                        resource(segment.url,MAX_SEGMENT.toLong(),trace,"segment"){r->
+                                            copy(r.body!!.byteStream(),spool,MAX_SEGMENT.toLong()){n->AudioStorage.requireSpace(directory,total+n,2)}
+                                        }
                                     }
-                                }catch(_: Exception){throw MusicFailure(MusicError.INCOMPLETE)}
+                                    val cipher=Cipher.getInstance("AES/CBC/PKCS5Padding")
+                                    cipher.init(Cipher.DECRYPT_MODE,SecretKeySpec(key,"AES"),IvParameterSpec(segment.key.iv))
+                                    val buffer=ByteArray(32768);var plain=0L
+                                    fun write(data: ByteArray?) {if(data!=null){plain+=data.size;musicCheck(plain<=MAX_SEGMENT,MusicError.TOO_LARGE);output.write(data)}}
+                                    segmentFile.inputStream().use { input ->
+                                        while(true) {
+                                            currentCoroutineContext().ensureActive()
+                                            val n=input.read(buffer);if(n<0)break
+                                            write(cipher.update(buffer,0,n))
+                                        }
+                                    }
+                                    try{write(cipher.doFinal())}catch(_: javax.crypto.BadPaddingException){throw MusicFailure(MusicError.INCOMPLETE)}
+                                        catch(_: javax.crypto.IllegalBlockSizeException){throw MusicFailure(MusicError.INCOMPLETE)}
+                                    total+=plain
+                                }finally{segmentFile.delete()}
                             }
-                            total+=data.size
                             AudioStorage.requireSpace(directory,total,2)
-                            output.write(data);progress(AudioProgress("segments",total,i+1,media.segments.size))
+                            progress(AudioProgress("segments",total,i+1,media.segments.size))
                         }
                         output.fd.sync()
                     }}
@@ -169,6 +187,6 @@ internal class AudioTransfer(private val client: OkHttpClient = NetworkClients.m
          catch(e: MusicFailure){converted.delete();trace.event("native_audio_failure",mapOf("code" to e.code.name,"kind" to e.kind?.name));throw e}
          catch(_: IOException){converted.delete();trace.event("native_audio_failure",mapOf("code" to "STORAGE","kind" to "IO"));throw MusicFailure(MusicError.STORAGE,kind=MusicFailureKind.IO)}
          catch(_: Exception){converted.delete();trace.event("native_audio_failure",mapOf("code" to "FORMAT","kind" to "OTHER"));throw MusicFailure(MusicError.FORMAT,kind=MusicFailureKind.OTHER)}
-         finally {raw.delete()}
+         finally {raw.delete();segmentFile.delete()}
     }
 }

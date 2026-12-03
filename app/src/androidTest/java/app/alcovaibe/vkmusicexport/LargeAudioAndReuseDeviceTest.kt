@@ -17,6 +17,7 @@ import okio.Buffer
 import okio.Source
 import okio.Timeout
 import okio.buffer
+import okio.source
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -61,7 +62,7 @@ class LargeAudioAndReuseDeviceTest {
         val input=File(dir,"fixture.mp3").apply{writeBytes(tone);appendBytes("TAG".toByteArray()+marker.toByteArray().copyOf(125))}
         return shared.publish(task,TransferResult(input,ProcessedAudio("mp3","audio/mpeg",1200)),store.directory(task)){}.also{store.done(task,it)}
     }
-    private fun transfer(request:(String)->Unit)=AudioTransfer(NetworkClients.media().newBuilder().addInterceptor{chain->
+    private fun transfer(request:(String)->Unit)=AudioTransfer(NetworkClients.media(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
         request(chain.request().url.encodedPath.removePrefix("/"))
         Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic")
             .body(tone.toResponseBody()).build()
@@ -83,7 +84,7 @@ class LargeAudioAndReuseDeviceTest {
             directories.add(store.directory(task));store.replace(listOf(task))
             var requests=0
             val chunk=ByteArray(frame.size*32){frame[it%frame.size]}
-            val client=NetworkClients.media().newBuilder().addInterceptor{chain->
+            val client=NetworkClients.media(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
                 requests++
                 val body=object: ResponseBody() {
                     private val data=object: Source {
@@ -344,4 +345,147 @@ class LargeAudioAndReuseDeviceTest {
             assertEquals(listOf(row.id),requests);assertTrue(shared.valid(first))
         }
     }
+    @Test fun completeSourceRefreshRemovesReplacesAndReordersDuplicatesWithoutDeletingAudio()=runBlocking<Unit>(Dispatchers.IO) {
+        scenario{context,dir,store,shared,directories->
+            val list=NativePlaylist(12,665,"CI сверка ${UUID.randomUUID()}",3,null,null,null,0,PlaylistKind.PLAYLIST)
+            fun plan(vararg ids: Int)=ExportLayout.playlist(NativePage(ids.map(::track),ids.size),list,account=12)
+            val initial=plan(1,2,1);val source=initial.first().source!!
+            store.replace(initial,account=12);directories.add(store.directory(initial.first()))
+            val original=initial.map{publish(dir,store,shared,it,"refresh")}
+            SharedPlaylistStore(context,store).publishAll()
+            val before=store.checkpoint("m3u:"+source.key)!!
+            // Same count, new order and a legitimate repeated track.
+            val reordered=plan(1,1,2)
+            store.retrySource(source,reordered,listOf(source))
+            assertEquals(reordered.map{it.key},store.taskRows().map{it.first.key})
+            SharedPlaylistStore(context,store).publishRefreshes()
+            fun playlist(): String {
+                val checkpoint=kotlinx.serialization.json.Json.parseToJsonElement(store.checkpoint("m3u:"+source.key)!!).jsonObject
+                return context.contentResolver.openInputStream(Uri.parse(checkpoint.getValue("uri").jsonPrimitive.content))!!.bufferedReader().use{it.readText()}
+            }
+            val ordered=playlist().lines().filter{it.startsWith("./")}
+            assertEquals(3,ordered.size)
+            assertEquals(listOf(original[0],original[2],original[1]).map{M3uPlaylist.reference(store.directory(initial.first()),it.relativePath+it.displayName)},ordered)
+            assertNotEquals(before,store.checkpoint("m3u:"+source.key))
+            // A replacement is complete metadata but still needs audio: retain the last complete M3U8.
+            val replacement=plan(1,3,1)
+            store.retrySource(source,replacement,listOf(source));SharedPlaylistStore(context,store).publishRefreshes()
+            assertEquals(ordered,playlist().lines().filter{it.startsWith("./")})
+            assertNotNull(store.checkpoint("m3u-refresh:"+source.key))
+            publish(dir,store,shared,replacement[1],"new")
+            SharedPlaylistStore(context,store).publishRefreshes()
+            assertTrue(playlist().contains(track(3).title))
+            val reduced=plan(1)
+            store.retrySource(source,reduced,listOf(source));SharedPlaylistStore(context,store).publishRefreshes()
+            assertEquals(1,playlist().lines().count{it.startsWith("./")})
+            assertTrue(original.all{shared.valid(it)})
+            // An uncompleted source read cannot clear its prior queue or playlist.
+            val previous=store.taskRows();val m3u=store.checkpoint("m3u:"+source.key)
+            store.retrySource(ExportSource(12,"catalog_page",PlaylistKind.PLAYLIST.name),emptyList(),emptyList(),
+                catalogSources=listOf(source),failures=listOf(ExportSourceFailure(source,"fixture",MusicError.INCOMPLETE)))
+            assertEquals(previous,store.taskRows());assertEquals(m3u,store.checkpoint("m3u:"+source.key))
+            // Injected failure rolls back the queue and the durable playlist intent together.
+            store.writableDatabase.execSQL("CREATE TRIGGER reject_refresh BEFORE INSERT ON tasks BEGIN SELECT RAISE(ABORT,'fixture'); END")
+            try{store.retrySource(source,plan(2),listOf(source));fail("Expected rollback")}catch(_: android.database.sqlite.SQLiteConstraintException){}
+            assertEquals(previous,store.taskRows());assertNull(store.checkpoint("m3u-refresh:"+source.key))
+            store.writableDatabase.execSQL("DROP TRIGGER reject_refresh")
+            store.retrySource(source,emptyList(),listOf(source));store.close()
+            AudioExportStore(context).use{reopened->
+                SharedPlaylistStore(context,reopened).publishRefreshes()
+                assertTrue(reopened.taskRows().isEmpty());assertNull(reopened.checkpoint("m3u-refresh:"+source.key))
+                assertTrue(original.all{shared.valid(it)})
+            }
+        }
+    }
+
+    @Test fun nearLimitEncryptedAndPlainHlsSegmentsUseBoundedReadsAndCleanSpoolOnApi29Plus()=runBlocking<Unit>(Dispatchers.IO) {
+        val dir=File(app.cacheDir,"hls-bound-${UUID.randomUUID()}").apply{mkdirs()}
+        try {
+            val plain=File(dir,"plain");val cipherFile=File(dir,"cipher")
+            val block=ByteArray(32768){(it%251).toByte()};val size=AudioTransfer.MAX_SEGMENT-16
+            plain.outputStream().use{out->var left=size;while(left>0){val n=minOf(left,block.size);out.write(block,0,n);left-=n}}
+            val key=ByteArray(16){it.toByte()}
+            val cipher=javax.crypto.Cipher.getInstance("AES/CBC/PKCS5Padding").apply {
+                init(javax.crypto.Cipher.ENCRYPT_MODE,javax.crypto.spec.SecretKeySpec(key,"AES"),javax.crypto.spec.IvParameterSpec(HlsPlaylist.sequenceIv(0)))
+            }
+            javax.crypto.CipherOutputStream(cipherFile.outputStream(),cipher).use{out->plain.inputStream().use{it.copyTo(out,32768)}}
+            assertEquals(AudioTransfer.MAX_SEGMENT.toLong(),cipherFile.length())
+            for(encrypted in listOf(false,true)) {
+                val source=if(encrypted)cipherFile else plain;var largest=0L
+                val manifest="#EXTM3U\n"+(if(encrypted)"#EXT-X-KEY:METHOD=AES-128,URI=\"key\"\n"else "")+"#EXTINF:1,\nsegment\n#EXT-X-ENDLIST\n"
+                val client=NetworkClients.media(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
+                    val body=when(chain.request().url.encodedPath) {
+                        "/list"->manifest.toByteArray().toResponseBody("application/vnd.apple.mpegurl".toMediaType())
+                        "/key"->key.toResponseBody()
+                        else->object: ResponseBody() {
+                            override fun contentType()="application/octet-stream".toMediaType()
+                            override fun contentLength()=source.length()
+                            private val data=object: okio.ForwardingSource(source.source()) {
+                                override fun read(sink: Buffer,byteCount: Long): Long {largest=maxOf(largest,byteCount);return super.read(sink,byteCount)}
+                            }.buffer()
+                            override fun source()=data
+                        }
+                    }
+                    Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Fixture").body(body).build()
+                }.build()
+                val transfer=AudioTransfer(client,AudioProcessor{input,output,_,_->
+                    assertEquals(plain.length(),input.length());assertEquals(fileSha256(plain),fileSha256(input))
+                    input.inputStream().use{from->output.outputStream().use{from.copyTo(it,32768)}}
+                    ProcessedAudio("mp3","audio/mpeg",1200)
+                },observe={_,_->})
+                val result=transfer.download("https://audio.userapi.com/list",track(1),dir){}
+                assertTrue(largest<=32768);result.file.delete()
+                assertTrue(dir.listFiles()!!.none{it.extension in setOf("segment","media","output")})
+            }
+        }finally{dir.deleteRecursively()}
+    }
+
+    @Test fun fullRecoveryAndM3uPublicationMeasureLargeQueuesWithRealIntegrityChecks()=runBlocking<Unit>(Dispatchers.IO) {
+        scenario{context,dir,store,shared,directories->
+            val measurements=mutableListOf<JsonObject>()
+            for(size in listOf(100,4500)) {
+                val track=track(70)
+                val list=NativePlaylist(12,size.toLong(),"CI полный цикл ${UUID.randomUUID()}",size,null,null,null,0,PlaylistKind.PLAYLIST)
+                val queue=ExportLayout.playlist(NativePage(List(size){track},size),list,account=12)
+                store.replace(queue,account=12);directories.add(store.directory(queue.first()))
+                val file=publish(dir,store,shared,queue.first(),"benchmark")
+                val db=store.writableDatabase;db.beginTransaction()
+                try {
+                    for(task in queue.drop(1)) {
+                        val member=file.copy(taskKey=task.key,source=task.source,occurrence=task.occurrence)
+                        db.execSQL("INSERT INTO files(task_key,track_id,payload,uri,source_account,source_kind,source_id,occurrence) VALUES(?,?,?,?,?,?,?,?)",
+                            arrayOf<Any?>(task.key,track.id,kotlinx.serialization.json.Json.encodeToString(PublishedAudio.serializer(),member),file.uri,12,"catalog",task.source!!.id,task.occurrence))
+                    }
+                    db.execSQL("UPDATE tasks SET state='DONE'")
+                    SavedFileIndex(db).sync(file.uri)
+                    db.setTransactionSuccessful()
+                }finally{db.endTransaction()}
+                store.close()
+                AudioExportStore(context).use{reopened->
+                    val start=android.os.SystemClock.elapsedRealtimeNanos()
+                    AudioExportEngine(reopened,SharedAudioStore(context),File(dir,"recover"),noApi,
+                        credential={error("No VK access")},observe={_,_->}).recover()
+                    val recovered=android.os.SystemClock.elapsedRealtimeNanos()
+                    // Production publishAll hashes every selected audio before generating the public M3U8.
+                    SharedPlaylistStore(context,reopened).publishAll()
+                    val finished=android.os.SystemClock.elapsedRealtimeNanos()
+                    assertEquals(size,reopened.snapshot().done)
+                    val checkpoint=Json.parseToJsonElement(reopened.checkpoint("m3u:"+queue.first().source!!.key)!!).jsonObject
+                    val text=context.contentResolver.openInputStream(Uri.parse(checkpoint.getValue("uri").jsonPrimitive.content))!!.bufferedReader().use{it.readText()}
+                    assertEquals(size,text.lines().count{it.startsWith("./")})
+                    measurements.add(buildJsonObject {
+                        put("positions",size);put("physical_files",1);put("recovery_ms",(recovered-start)/1_000_000.0)
+                        put("m3u_with_integrity_ms",(finished-recovered)/1_000_000.0);put("full_ms",(finished-start)/1_000_000.0)
+                    })
+                    reopened.clearQueue()
+                }
+                // Reopen the fixture connection for the next queue.
+                store.writableDatabase
+            }
+            android.util.Log.i("VKQueueBench","VK_QUEUE_FULL_BENCHMARK="+buildJsonObject{
+                put("api",android.os.Build.VERSION.SDK_INT);put("results",JsonArray(measurements))
+            })
+        }
+    }
+
 }

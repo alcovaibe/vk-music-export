@@ -220,17 +220,49 @@ internal class AudioExportStore(context: Context,private val queueQuery: ((Strin
         if(changed==0)writableDatabase.execSQL("INSERT INTO source_failures(source_key,payload) VALUES(?,?)",arrayOf(key,payload))
     }
     @Synchronized fun clearSourceFailure(source: ExportSource){writableDatabase.delete("source_failures","source_key=?",arrayOf(source.key))}
-    @Synchronized fun retrySource(source: ExportSource,tasks: List<AudioExportTask>)=transaction {
-        musicCheck(source.account==account()&&tasks.all{it.source?.account==source.account},MusicError.ACCOUNT_CHANGED)
+    /** Reconcile only fully read sources. The public audio archive is never deleted here.
+     * Desired playlist updates share this transaction and are replayed after a process stop. */
+    @Synchronized fun retrySource(source: ExportSource,tasks: List<AudioExportTask>,
+        completedSources: List<ExportSource> = tasks.mapNotNull{it.source}.distinct(),
+        catalogSources: List<ExportSource>?=null,failures: List<ExportSourceFailure> = emptyList())=transaction {
+        musicCheck(source.account==account()&&completedSources.all{it.account==source.account}&&
+            tasks.all{it.source in completedSources},MusicError.ACCOUNT_CHANGED)
         musicCheck(!running()&&get("status")!="QUEUED",MusicError.BUSY)
-        for(task in tasks) {
-            writableDatabase.insertWithOnConflict("tasks",null,ContentValues().apply{
-                put("task_key",task.key);put("payload",json.encodeToString(task));put("state","PENDING")
-            },SQLiteDatabase.CONFLICT_IGNORE)
-            writableDatabase.execSQL("UPDATE tasks SET payload=?,state=CASE WHEN state='DONE' THEN state ELSE 'PENDING' END,error=NULL WHERE task_key=?",
-                arrayOf(json.encodeToString(task),task.key))
+        val old=taskRows()
+        val removed=if(source.kind=="catalog_page"&&catalogSources!=null)old.map{it.first}.filter{
+            it.source?.kind=="catalog"&&it.folders.firstOrNull()==PlaylistKind.entries.firstOrNull{k->k.name==source.id}?.folder&&
+                it.source !in catalogSources
+        }.mapNotNull{it.source}.distinct()else emptyList()
+        val affected=(completedSources+removed).toSet()
+        val fresh=tasks.groupBy{it.source}
+        val previous=old.associateBy{it.first.key}
+        // Preserve other sources' positions relative to this source. Within it use fresh order and occurrence keys.
+        val merged=mutableListOf<AudioExportTask>();val inserted=mutableSetOf<ExportSource?>()
+        for((task,_)in old)if(task.source !in affected)merged.add(task)else if(inserted.add(task.source))merged.addAll(fresh[task.source].orEmpty())
+        for((identity,items)in fresh)if(inserted.add(identity))merged.addAll(items)
+        val preserved=readableDatabase.rawQuery("SELECT task_key,error,prepared FROM tasks",null).use{c->buildMap{
+            while(c.moveToNext())put(c.getString(0),c.getString(1) to c.getString(2))
+        }}
+        for(identity in affected) {
+            val sample=fresh[identity]?.firstOrNull()?:old.firstOrNull{it.first.source==identity}?.first
+            if(sample!=null)put("m3u-refresh:"+identity.key,directory(sample))
         }
+        writableDatabase.delete("tasks",null,null)
+        for(task in merged) {
+            val changed=task.source in affected
+            val before=previous[task.key]
+            val state=if(changed){if(before?.second=="DONE")"DONE"else "PENDING"}else before?.second?:"PENDING"
+            writableDatabase.insertOrThrow("tasks",null,ContentValues().apply{
+                put("task_key",task.key);put("payload",json.encodeToString(task));put("state",state)
+                if(!changed){put("error",preserved[task.key]?.first);put("prepared",preserved[task.key]?.second)}
+            })
+        }
+        val retained=merged.map{it.key}.toSet()
+        for((task,_)in old)if(task.key !in retained||task.source in affected)writableDatabase.delete("meta","name=?",arrayOf("failure_detail:"+task.key))
+        affected.forEach{clearSourceFailure(it)}
         writableDatabase.delete("source_failures","source_key=?",arrayOf(source.key))
+        failures.forEach{sourceFailure(it)}
+        put("queue_saved_titles","[]")
         status("PAUSED")
     }
     @Synchronized fun taskRows(): List<Pair<AudioExportTask,String>> = readableDatabase.rawQuery(
