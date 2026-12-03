@@ -7,7 +7,16 @@ pluginManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
-        mavenCentral()
+        mavenCentral {
+            content {
+                // Resolve this marker at the Gradle Plugin Portal, not through a
+                // Maven Central probe that can fail with 429 before fallback.
+                excludeModule(
+                    "org.gradle.toolchains.foojay-resolver-convention",
+                    "org.gradle.toolchains.foojay-resolver-convention.gradle.plugin",
+                )
+            }
+        }
         gradlePluginPortal {
             content {
                 // The verified Compose marker POM is the Maven Central publication.

@@ -1,9 +1,10 @@
-"""Retry configuration once for the observed Compose plugin resolution failure.
+"""Retry only narrowly identified Gradle plugin configuration failures.
 
 This does not run or retry compilation/tests. A persistent resolution failure
 still fails CI. Dependency verification remains strict on both attempts.
 """
 from pathlib import Path
+import random
 import re
 import subprocess
 import time
@@ -14,6 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PLUGIN = "org.jetbrains.kotlin.plugin.compose"
 # Verified on the official plugin portal; unknown future versions fail normally.
 PUBLISHED_VERSION = "2.4.21"
+FOOJAY = "org.gradle.toolchains.foojay-resolver-convention"
+FOOJAY_VERSION = "1.0.0"
 BLOCKERS = re.compile(
     r"dependency verification failed|checksum (?:verification |validation )?failed|"
     r"expected (?:a )?(?:sha\d+|checksum)|signature verification failed|"
@@ -24,34 +27,69 @@ BLOCKERS = re.compile(
 )
 
 
-def retryable(output, version):
-    if version != PUBLISHED_VERSION or BLOCKERS.search(output):
-        return False
-    marker = f"{PLUGIN}:{PLUGIN}.gradle.plugin:{version}"
+def marker_failure(output, plugin, version, apply_false=False):
+    marker = f"{plugin}:{plugin}.gradle.plugin:{version}"
+    declaration = f"Plugin [id: '{plugin}', version: '{version}'"
+    if apply_false:
+        declaration += ", apply: false"
     return (
-        f"Plugin [id: '{PLUGIN}', version: '{version}', apply: false]" in output
+        declaration + "]" in output
         and "was not found in any of the following sources" in output
         and f"could not resolve plugin artifact '{marker}'" in output
     )
 
 
-def preflight(version, run=subprocess.run, sleep=time.sleep):
+def retryable(output, version):
+    if version != PUBLISHED_VERSION or BLOCKERS.search(output):
+        return False
+    return marker_failure(output, PLUGIN, version, apply_false=True)
+
+
+def central_marker_rate_limited(output, kotlin_version):
+    if BLOCKERS.search(output):
+        return False
+    known = [(FOOJAY, FOOJAY_VERSION, False)]
+    if kotlin_version == PUBLISHED_VERSION:
+        known.append((PLUGIN, kotlin_version, True))
+    for plugin, version, apply_false in known:
+        marker = f"{plugin}.gradle.plugin"
+        path = f"{plugin.replace('.', '/')}/{marker}/{version}/{marker}-{version}.pom"
+        request = (
+            r"Failed to get resource: (?:GET|HEAD)\. \[HTTP 429: "
+            r"https://repo\.maven\.apache\.org/maven2/" + re.escape(path) + r"\)\]"
+        )
+        if re.search(request, output) and marker_failure(output, plugin, version, apply_false):
+            return True
+    return False
+
+
+def preflight(version, run=subprocess.run, sleep=time.sleep, jitter=random.uniform):
     command = ["./gradlew", "--dependency-verification", "strict",
                "--console=plain", "help", "--stacktrace", "--info"]
+    current = command
     for attempt in range(2):
-        current = command + (["--refresh-dependencies"] if attempt else [])
         print(f"Gradle configuration preflight {attempt + 1}/2", flush=True)
         result = run(current, cwd=ROOT, stdout=subprocess.PIPE,
                      stderr=subprocess.STDOUT, text=True)
         print(result.stdout, end="", flush=True)
         if result.returncode == 0:
             return 0
-        if result.returncode < 0 or attempt or not retryable(result.stdout, version):
+        if result.returncode < 0 or attempt:
             return result.returncode if result.returncode > 0 else 1
-        print("Known published Compose plugin could not be resolved before tasks. "
-              "Retrying configuration once in 10s with refreshed dependency metadata.",
-              flush=True)
-        sleep(10)
+        if central_marker_rate_limited(result.stdout, version):
+            delay = jitter(35, 55)
+            print(f"Maven Central rate-limited a known plugin marker. "
+                  f"Retrying configuration once in {delay:.0f}s without refreshing the cache.",
+                  flush=True)
+        elif retryable(result.stdout, version) and not re.search(r"\bHTTP 429\b", result.stdout):
+            current = command + ["--refresh-dependencies"]
+            delay = 10
+            print("Known published Compose plugin could not be resolved before tasks. "
+                  "Retrying configuration once in 10s with refreshed dependency metadata.",
+                  flush=True)
+        else:
+            return result.returncode
+        sleep(delay)
     raise AssertionError("unreachable")
 
 
