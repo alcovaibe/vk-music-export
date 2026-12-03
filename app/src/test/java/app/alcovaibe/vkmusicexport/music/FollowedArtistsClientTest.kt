@@ -15,7 +15,7 @@ class FollowedArtistsClientTest {
     private val events = mutableListOf<Pair<String, Map<String, Any?>>>()
 
     private fun client(status: (Request) -> Int = { 200 }, response: (Request) -> String): VkAudioClient {
-        val http = NetworkClients.api().newBuilder().addInterceptor { chain ->
+        val http = NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor { chain ->
             val original = chain.request()
             val form = original.body as FormBody
             val request = Request(original.url.pathSegments.last(),

@@ -39,7 +39,7 @@ class BackgroundCheckDeviceTest {
         override fun getNoBackupFilesDir()=File(dir,"private").apply{mkdirs()}
     }
     private fun transfer(downloads: AtomicInteger): AudioTransfer {
-        val client=NetworkClients.media().newBuilder().addInterceptor{chain->
+        val client=NetworkClients.media(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             downloads.incrementAndGet()
             val bytes=instrumentation.context.assets.open("native-audio/tone.mp3").use{it.readBytes()}
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic")
@@ -155,7 +155,7 @@ class BackgroundCheckDeviceTest {
     @Test fun staleRegionFlagCanDownloadOnlyAfterFreshUnrestrictedExactIdAndExplicitRestrictionStillSkips()=runBlocking<Unit>(Dispatchers.IO) {
         val dir=File(app.cacheDir,"fresh-availability-download").apply{deleteRecursively();mkdirs()};val context=context(dir)
         val downloads=AtomicInteger();val tasks=(1..2).map{ExportLayout.task(track(it).copy(restricted=true,duration=0),listOf("Моя музыка","CI Region checks"),it)}
-        val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             val form=chain.request().body as FormBody;val id=(0 until form.size).first{form.name(it)=="audios"}.let{form.value(it)}
             val restricted=if(id=="12_2")",\"is_restricted\":true" else ""
             val body="""{"response":[{"owner_id":12,"id":${id.substringAfter('_')},"title":"Synthetic background song","artist":"Synthetic artist","duration":1,"url":"https://audio.userapi.com/synthetic.mp3"$restricted}]}"""

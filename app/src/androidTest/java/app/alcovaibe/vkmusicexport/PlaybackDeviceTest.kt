@@ -184,6 +184,21 @@ class PlaybackDeviceTest {
         ui.onNodeWithTag("music_nav_SAVED").assertIsSelected()
         assertTrue(PlaybackRuntime.state.value.playing)
     }
+    @Test fun localPlayerRemainsAvailableWhileTheIndependentApiPolicyIsPaused()=fixture {rows->
+        val policy=SafetyPolicy(System::currentTimeMillis)
+        policy.stop(MusicError.CAPTCHA)
+        val http=NetworkClients.media(policy,ResourceCooldown())
+        val online=PlaybackDataSources.online(http).createDataSource()
+        try {
+            assertThrows(java.io.IOException::class.java){
+                online.open(androidx.media3.datasource.DataSpec(Uri.parse("https://audio.userapi.com/fixture.mp3")))
+            }
+        }finally{online.close()}
+        start(rows)
+        assertEquals(MusicError.CAPTCHA,policy.state.value.reason)
+        assertTrue(PlaybackRuntime.state.value.current!!.offline)
+        assertTrue(PlaybackRuntime.state.value.playing)
+    }
     @Test fun localPlaybackSurvivesStoppedActivityAndPublishesMediaNotification()=fixture {rows->
         start(rows)
         val manager=app.getSystemService(NotificationManager::class.java)

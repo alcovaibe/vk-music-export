@@ -89,6 +89,7 @@ internal data class MusicReadIdentity(val readSessionId: String,val accountId: L
 /** Reissues through the very same fixed web_token exchange used during pairing. No guessed OAuth grant. */
 internal class VkMusicRenewer(private val base: OkHttpClient=NetworkClients.api(),
     private val wall: ()->Long=System::currentTimeMillis): MusicRenewer {
+    private val safety=base.safetyPolicy()
     override suspend fun renew(access: MusicAccess): MusicAccess {
         val grant=access.renewal?:throw MusicFailure(MusicError.ACCESS)
         val jar=PairingCookieJar()
@@ -110,7 +111,7 @@ internal class VkMusicRenewer(private val base: OkHttpClient=NetworkClients.api(
             musicCheck(fresh.renewalOwner==grant.owner,MusicError.ACCESS)
             return fresh.withSession(renewal=WebRenewal(grant.parent,grant.owner,jar.snapshot()))
         }catch(e: CancellationException){throw e}
-         catch(e: MusicFailure){AccountSafetyManager.stop(e.code);throw e}
+         catch(e: MusicFailure){safety?.stop(e.code);if(e.code in setOf(MusicError.HTTP,MusicError.RESPONSE))safety?.stop(MusicError.AUTH_UNCERTAIN);throw e}
          catch(e: java.io.IOException){throw networkFailure(e)}
         finally{jar.clear()}
     }

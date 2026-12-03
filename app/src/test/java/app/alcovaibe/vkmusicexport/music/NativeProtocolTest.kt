@@ -17,7 +17,7 @@ class NativeProtocolTest {
         val body="""{"response":[{"owner_id":12,"id":34,"title":"Название","artist":"Исполнитель","duration":2,
             "url":"https://audio.userapi.com/song.mp3","thumb":{"photo_1200":"https://sun9.userapi.com/large","photo_600":"https://sun9.userapi.com/small"},
             "album":{"id":4,"title":"Album","thumb":{"photo_300":"https://sun9.userapi.com/album"}}}]}"""
-        val client=NetworkClients.api().newBuilder().addInterceptor{chain->calls++
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->calls++
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic").body(body.toResponseBody("application/json".toMediaType())).build()
         }.build()
         val api=VkAudioClient(client){_,_->};val access=MusicAccess("a".repeat(64),"Synthetic agent")
@@ -28,7 +28,7 @@ class NativeProtocolTest {
     }
     @Test fun cachedArtworkParseFailureRemainsAnErrorAndNextAttemptRequestsFreshMetadata()=runBlocking {
         var calls=0
-        val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             calls++
             val thumb=if(calls==1)""", "thumb":{"photo_600":"https://evil.test/cover"}""" else ""
             val body="""{"response":[{"owner_id":12,"id":34,"title":"Название","artist":"Исполнитель","duration":2,"url":"https://audio.userapi.com/song.mp3"$thumb}]}"""
@@ -83,7 +83,7 @@ class NativeProtocolTest {
     }
     @Test fun realRequestBuilderUsesOnlyFixedReadOnlyApiAndBodyCredentialsAndSafeDiagnostics()=runBlocking {
         val token="vk1.a."+"SECRET".repeat(15);val events=mutableListOf<String>();val requests=mutableListOf<Request>()
-        val client=NetworkClients.api().newBuilder().addInterceptor {chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor {chain->
             val r=chain.request();requests.add(r)
             val body=when(r.url.encodedPath.substringAfterLast('/')) {
                 "users.get"->"""{"response":[{"id":12}]}"""

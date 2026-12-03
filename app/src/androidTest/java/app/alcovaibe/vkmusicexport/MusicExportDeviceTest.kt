@@ -239,7 +239,7 @@ class MusicExportDeviceTest {
             (21L..22L).map{ExportLayout.task(t,listOf("Друзья","CI friend $it","Моя музыка"),1,
                 ExportSource(12,"friend_library",it.toString()))}
         var requests=0;var resolutions=0;val rows=mutableListOf<PublishedAudio>();val events=mutableListOf<String>()
-        val client=NetworkClients.media().newBuilder().addInterceptor{chain->requests++
+        val client=NetworkClients.media(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->requests++
             assertNull(chain.request().header("Authorization"));assertNull(chain.request().header("Cookie"))
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic").body(bytes.toResponseBody()).build()
         }.build()

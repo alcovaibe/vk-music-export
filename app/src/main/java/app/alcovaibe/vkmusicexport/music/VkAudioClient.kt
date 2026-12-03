@@ -97,6 +97,7 @@ private object MusicApiPacer {
 
 internal class VkAudioClient(private val client: OkHttpClient = NetworkClients.api(),private val sessions: MusicSessionManager?=null,
     private val observe:(String,Map<String,Any?>)->Unit={t,f->Diagnostics.event(t,f)}) : MusicApi {
+    private val safety=client.safetyPolicy()
     // Internal VK methods remain experimental even after a successful login.
     override val capabilities=ApiCapabilities(CapabilityStatus.EXPERIMENTAL,CapabilityStatus.EXPERIMENTAL,
         CapabilityStatus.EXPERIMENTAL,CapabilityStatus.EXPERIMENTAL,CapabilityStatus.EXPERIMENTAL,
@@ -330,9 +331,9 @@ internal class VkAudioClient(private val client: OkHttpClient = NetworkClients.a
         if (method == NativeProtocol.FOLLOWED_ARTISTS) startFields["limit"] = fields["limit"]?.toIntOrNull()
         observe("native_music_request", startFields)
         return try {
-            AccountSafetyManager.check()
+            safety?.check()
             MusicApiPacer.awaitSlot()
-            AccountSafetyManager.check()
+            safety?.check()
             val response = (if(method in NativeProtocol.collectionWrites || method in setOf("audio.add", "audio.delete", "audio.followArtist", "audio.unfollowArtist"))mutationClient else client).newCall(req).readBounded(1_048_576)
             observe("native_music_request",mapOf("stage" to step,"method" to method,"phase" to "response","http_status" to response.status,"bytes" to response.bytes.size))
             if(response.status==429)throw MusicFailure(MusicError.RATE_LIMIT,httpStatus=response.status)
@@ -352,7 +353,7 @@ internal class VkAudioClient(private val client: OkHttpClient = NetworkClients.a
             if(response.status!=200)throw MusicFailure(MusicError.HTTP,httpStatus=response.status)
             withContext(Dispatchers.Default){NativeProtocol.envelope(strictUtf8(response.bytes)).also(::rememberPreviews)}
         } catch(e: CancellationException){throw e}
-          catch(e: MusicFailure){AccountSafetyManager.stop(e.code);observe("native_music_failure",mapOf("stage" to step,"method" to method,"code" to e.code.name,"vk_code" to e.remoteCode,"kind" to e.kind?.name));throw e}
+          catch(e: MusicFailure){safety?.stop(e.code);observe("native_music_failure",mapOf("stage" to step,"method" to method,"code" to e.code.name,"vk_code" to e.remoteCode,"kind" to e.kind?.name));throw e}
           catch(e: Exception){
               currentCoroutineContext().ensureActive()
               val failure=if(e is IOException)networkFailure(e) else MusicFailure(MusicError.RESPONSE,kind=MusicFailureKind.OTHER)
@@ -607,11 +608,12 @@ internal class VkAudioClient(private val client: OkHttpClient = NetworkClients.a
 }
 
 internal object NetworkClients {
-    fun api() = OkHttpClient.Builder().cookieJar(CookieJar.NO_COOKIES).followRedirects(false).followSslRedirects(false)
+    internal val resources=ResourceCooldown()
+    fun api(policy: SafetyPolicy?=AccountSafetyManager.policy,resources: ResourceCooldown=NetworkClients.resources) = OkHttpClient.Builder().cookieJar(CookieJar.NO_COOKIES).followRedirects(false).followSslRedirects(false)
         .authenticator(Authenticator.NONE).proxyAuthenticator(Authenticator.NONE).cache(null)
-        .retryOnConnectionFailure(false).addInterceptor(AccountSafetyManager.interceptor())
+        .retryOnConnectionFailure(false).addInterceptor(SafetyInterceptor(policy,resources))
         .connectTimeout(10,TimeUnit.SECONDS).readTimeout(25,TimeUnit.SECONDS).callTimeout(35,TimeUnit.SECONDS).build()
-    fun media() = api().newBuilder().callTimeout(0,TimeUnit.MILLISECONDS).build()
+    fun media(policy: SafetyPolicy?=AccountSafetyManager.policy,resources: ResourceCooldown=NetworkClients.resources) = api(policy,resources).newBuilder().callTimeout(0,TimeUnit.MILLISECONDS).build()
 }
 internal data class BoundedResponse(val status: Int,val bytes: ByteArray,val location: String?,val mediaType: String? = null,
     val charset: String? = null)

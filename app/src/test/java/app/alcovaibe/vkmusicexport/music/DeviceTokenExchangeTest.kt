@@ -40,7 +40,7 @@ class DeviceTokenExchangeTest {
 
     @Test fun actualClientCompletesSuperAppExchangeAndNeverUsesIntermediateTokenAsApiAccess()=runBlocking {
         val calls=mutableListOf<Request>();val events=mutableListOf<String>();val phases=mutableListOf<DeviceAuthPhase>()
-        val client=NetworkClients.api().newBuilder().addInterceptor {chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor {chain->
             val r=chain.request();calls.add(r)
             when {
                 r.url.encodedPath=="/method/auth.checkAuthCode" -> response(r,buildJsonObject {
@@ -102,7 +102,7 @@ class DeviceTokenExchangeTest {
             "http://login.vk.com/","https://secret@login.vk.com/","https://login.vk.com:8443/",
             "https://login.vk.com/#CALLBACK_SECRET","https://api.vk.com/")) {
             var calls=0;val events=mutableListOf<String>()
-            val client=NetworkClients.api().newBuilder().addInterceptor{chain->calls++;response(chain.request(),loginData(intermediate,bad))}.build()
+            val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->calls++;response(chain.request(),loginData(intermediate,bad))}.build()
             val error=runCatching{VkWebTokenExchange(client,{0L}){t,d->events.add(t+d)}.exchange(session(),DeviceCheck.ExchangeRequired(superToken))}.exceptionOrNull()
             assertEquals(DeviceAuthIssue.RESPONSE,(error as DeviceAuthFailure).issue);assertEquals(1,calls)
             assertTrue(events.last().contains("native_cookies_cleared=true"));noSecrets(events.joinToString())
@@ -112,7 +112,7 @@ class DeviceTokenExchangeTest {
     @Test fun redirectsCannotReplayPostCredentialsOrEscapeTheCallbackAllowlist()=runBlocking {
         for(fromPost in listOf(true,false)) {
             val calls=mutableListOf<Request>();val events=mutableListOf<String>()
-            val client=NetworkClients.api().newBuilder().addInterceptor {chain->
+            val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor {chain->
                 val r=chain.request();calls.add(r)
                 if(!fromPost&&calls.size==1)response(r,loginData(intermediate,callback))
                 else response(r,"",307,"https://evil.test/collect")
@@ -128,7 +128,7 @@ class DeviceTokenExchangeTest {
     @Test fun deadlineAndTransportFailureAlwaysCleanUpNativeCookies()=runBlocking {
         for(expired in listOf(true,false)) {
             var clock=0L;var calls=0;val events=mutableListOf<String>()
-            val client=NetworkClients.api().newBuilder().addInterceptor {chain->
+            val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor {chain->
                 calls++
                 if(expired){clock=10001;response(chain.request(),loginData(intermediate))}
                 else throw IOException("SERVER_SECRET +79991234567")

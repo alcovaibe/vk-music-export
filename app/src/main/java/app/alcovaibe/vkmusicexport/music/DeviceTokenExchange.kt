@@ -130,10 +130,11 @@ internal object WebExchangeProtocol {
 /** Web pairing only. Credentials use POST; callback URLs and the native cookie jar stay in memory. */
 internal class VkWebTokenExchange(private val baseClient: OkHttpClient,
     private val now: ()->Long,private val observe:(String,Map<String,Any?>)->Unit) {
+    private val safety=baseClient.safetyPolicy()
     private fun deadline(session: DeviceSession){if(now()>=session.expiresAt)throw DeviceAuthFailure(DeviceAuthIssue.EXPIRED)}
     private suspend fun <T> transport(stage: String,block: suspend ()->T): T = try {block()}
         catch(e: CancellationException){throw e}
-        catch(e: DeviceAuthFailure){e.musicError?.let{AccountSafetyManager.stop(it)};throw e}
+        catch(e: DeviceAuthFailure){e.musicError?.let{safety?.stop(it)};if(e.musicError?.requiresSafetyStop()!=true)safety?.uncertainAuth(e.issue);throw e}
         catch(_: SSLException){throw DeviceAuthFailure(DeviceAuthIssue.TLS)}
         catch(e: MusicFailure){
             observe("native_auth_transport_failure",mapOf("stage" to stage,"code" to e.code.name))

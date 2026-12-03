@@ -54,7 +54,7 @@ class ArtworkDeviceTest {
         val store=AudioExportStore(context);val shared=SharedAudioStore(context)
         try {
             val tasks=(1..2).map{ExportLayout.task(track(it),listOf("Моя музыка","Artwork download CI"),it)}
-            val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+            val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
                 val ext=if(chain.request().url.encodedPath.endsWith("mp3"))"mp3"else "m4a"
                 val bytes=fixture(dir,ext).readBytes()
                 Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic")
@@ -143,7 +143,7 @@ class ArtworkDeviceTest {
             catch(e: MusicFailure){assertEquals(MusicError.INCOMPLETE,e.code)}
             assertEquals(ArtworkStep.VERIFY_FILE,steps.last())
             shared.overwrite(saved,input);steps.clear()
-            val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+            val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
                 Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic")
                     .body(byteArrayOf(1,2,3).toResponseBody()).build()
             }.build()
@@ -162,7 +162,7 @@ class ArtworkDeviceTest {
         ArtworkCandidate("https://sun9.userapi.com/album1200",ArtworkOrigin.ALBUM,1200))
     @Test fun smallerAndAlbumVariantsAreTriedAfter404And410AndFirstDecodedImageStopsSearch()=runBlocking<Unit>(Dispatchers.IO) {
         val calls=mutableListOf<String>();val attempts=mutableListOf<ArtworkAttempt>();val cover=image().bytes
-        val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             val request=chain.request();calls.add(request.url.encodedPath)
             assertNull(request.header("Authorization"));assertNull(request.header("Cookie"));assertFalse(request.url.toString().contains(access.token))
             val status=when(request.url.encodedPath){"/track1200"->404;"/track600"->410;else->200}
@@ -178,7 +178,7 @@ class ArtworkDeviceTest {
         assertEquals(ArtworkAttemptOutcome.CACHE_HIT,attempts.last().outcome)
         // A working smaller track image stops before the album, not just after exhausting every URL.
         calls.clear()
-        val smaller=NetworkClients.api().newBuilder().addInterceptor{chain->
+        val smaller=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             calls.add(chain.request().url.encodedPath);val status=if(calls.size==1)404 else 200
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(status).message("Synthetic")
                 .body((if(status==200)cover else byteArrayOf()).toResponseBody()).build()
@@ -190,7 +190,7 @@ class ArtworkDeviceTest {
         for(mode in listOf("missing","forbidden","rate","server","unsafe","invalid","budget")) {
             var calls=0
             val offered=if(mode=="budget")(1..5).map{ArtworkCandidate("https://sun9.userapi.com/$it",ArtworkOrigin.TRACK)}else variants
-            val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+            val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
                 calls++;val status=when(mode){"forbidden"->403;"rate"->429;"server"->503;"unsafe"->302;"invalid"->200;else->404}
                 Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(status).message("Synthetic")
                     .apply{if(mode=="unsafe")header("Location","https://evil.test/private?token=secret")}
@@ -202,6 +202,7 @@ class ArtworkDeviceTest {
                 "budget"->{assertEquals(MusicError.TOO_LARGE,e.code);assertEquals(4,calls)}
                 "unsafe"->{assertEquals(MusicError.MEDIA_URL,e.code);assertEquals(1,calls)}
                 "invalid"->{assertEquals(MusicError.FORMAT,e.code);assertEquals(1,calls)}
+                "rate"->{assertEquals(MusicError.RATE_LIMIT,e.code);assertEquals(1,calls)}
                 else->{assertEquals(MusicError.HTTP,e.code);assertEquals(1,calls)}
             }}
         }
@@ -215,7 +216,7 @@ class ArtworkDeviceTest {
                 val input=fixture(dir,"mp3")
                 val saved=shared.publish(task,TransferResult(input,ProcessedAudio("mp3","audio/mpeg",1200))){ };rows.add(saved);store.done(task,saved)
                 val payload=EmbeddedArtwork.payloadDigest(input,"mp3");val hash=saved.sha256
-                val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+                val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
                     val status=if(failAll||chain.request().url.encodedPath!="/track600")404 else 200
                     Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(status).message("Synthetic")
                         .body((if(status==200)cover else byteArrayOf()).toResponseBody()).build()
@@ -234,7 +235,7 @@ class ArtworkDeviceTest {
             Triple(503,null,ArtworkFetchReason.HTTP_STATUS),Triple(302,null,ArtworkFetchReason.REDIRECT_LOCATION_MISSING),
             Triple(302,"https://evil.test/private?token=secret",ArtworkFetchReason.REDIRECT_UNSAFE),
             Triple(302,"https://sun9.userapi.com/loop",ArtworkFetchReason.REDIRECT_LIMIT))) {
-            val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+            val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
                 Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(status).message("Synthetic")
                     .apply{location?.let{header("Location",it)}}.body(byteArrayOf().toResponseBody()).build()
             }.build()
@@ -252,14 +253,14 @@ class ArtworkDeviceTest {
     @Test fun imageTransportHasNoApiCredentialsAndRejectsRedirectsAndInvalidPictures()=runBlocking<Unit>(Dispatchers.IO) {
         var requests=0
         val bytes=image().bytes
-        val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             val req=chain.request();requests++
             assertNull(req.header("Authorization"));assertNull(req.header("Cookie"));assertFalse(req.url.toString().contains(access.token));assertNotEquals(access.agent,req.header("User-Agent"))
             Response.Builder().request(req).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic").body(bytes.toResponseBody("image/jpeg".toMediaType())).build()
         }.build()
         val loader=ArtworkLoader(api(),client)
         assertNotNull(loader.load(access,track()));assertNotNull(loader.load(access,track()));assertEquals(1,requests)
-        val redirect=NetworkClients.api().newBuilder().addInterceptor{chain->
+        val redirect=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(302).message("Synthetic").header("Location","https://evil.test/cover").body(byteArrayOf().toResponseBody()).build()
         }.build()
         try{ArtworkLoader(api(),redirect).load(access,track());fail("unsafe redirect")}catch(e: MusicFailure){assertEquals(MusicError.MEDIA_URL,e.code)}

@@ -21,7 +21,7 @@ class ArtistFailureDeviceTest {
         )
         for((index,sample)in cases.withIndex()) {
             val fields=mutableListOf<Set<String>>()
-            val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+            val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
                 val request=chain.request()
                 val body=request.body as FormBody
                 fields.add((0 until body.size).map{body.name(it)}.toSet())

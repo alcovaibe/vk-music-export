@@ -27,7 +27,7 @@ class DuplicateRemovalViewModelDeviceTest {
             override suspend fun removeLibraryTrack(access: MusicAccess,owner: Long,track: NativeTrack){assertEquals(12L,owner);assertEquals(tracks[1],track);deleted++;tracks.remove(track)}
         }
         val bytes=inst.context.assets.open("native-audio/tone.mp3").use{it.readBytes()}
-        val transfer=AudioTransfer(NetworkClients.media().newBuilder().addInterceptor{chain->
+        val transfer=AudioTransfer(NetworkClients.media(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             downloads++
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic")
                 .header("Content-Type","audio/mpeg").body(bytes.toResponseBody()).build()

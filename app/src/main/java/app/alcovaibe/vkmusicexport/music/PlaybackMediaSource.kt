@@ -16,16 +16,19 @@ import androidx.media3.exoplayer.source.*
 import androidx.media3.exoplayer.upstream.Allocator
 import kotlinx.coroutines.*
 import java.io.IOException
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
 
 /** Validate every redirect and every HLS resource. Media requests never inherit VK API credentials. */
 internal object PlaybackNetwork {
-    fun client()=NetworkClients.media().newBuilder().addInterceptor {chain->
+    fun client(base: OkHttpClient=NetworkClients.media()): OkHttpClient {
+        val redirects=Interceptor {chain->
         var request=chain.request()
         for(hop in 0..5) {
             MediaAddress.require(request.url.toString())
-            AccountSafetyManager.check()
+            base.safetyPolicy()?.check()
             val response=chain.proceed(request)
-            if(response.code !in setOf(301,302,303,307,308))return@addInterceptor response
+            if(response.code !in setOf(301,302,303,307,308))return@Interceptor response
             val target=try {
                 if(hop==5)throw IOException("PLAYBACK_REDIRECT_LIMIT")
                 MediaAddress.resolve(request.url.toString(),response.header("Location")?:throw IOException("PLAYBACK_REDIRECT"))
@@ -33,7 +36,9 @@ internal object PlaybackNetwork {
             request=request.newBuilder().url(target).build()
         }
         throw IOException("PLAYBACK_REDIRECT_LIMIT")
-    }.build()
+        }
+        return base.newBuilder().apply{interceptors().add(0,redirects)}.build()
+    }
 }
 
 /** HTTP validation also applies to manifests' file/content/data URIs, before any delegate can open them. */

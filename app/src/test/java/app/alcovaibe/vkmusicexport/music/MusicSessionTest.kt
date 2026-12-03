@@ -176,7 +176,7 @@ class MusicSessionTest {
     }
     @Test fun actualReissueClientPostsOnlyToLoginAndPreservesExpiryWithoutLeakingSecrets()=runTest {
         val requests=mutableListOf<Request>()
-        val client=NetworkClients.api().newBuilder().addInterceptor {chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor {chain->
             val r=chain.request();requests.add(r)
             Response.Builder().request(r).protocol(Protocol.HTTP_1_1).code(200).message("fixture")
                 .body("""{"type":"okay","data":{"access_token":"${fresh().token}","user_id":12,"expires":3600}}""".toResponseBody("application/json".toMediaType())).build()

@@ -52,7 +52,7 @@ class TrackMetadataDeviceTest {
         val(context,dir)=isolated("metadata-download");val store=AudioExportStore(context);val shared=SharedAudioStore(context);val rows=mutableListOf<PublishedAudio>()
         try {
             val tasks=listOf(task(1),task(2));store.replace(tasks,account=12)
-            val client=NetworkClients.media().newBuilder().addInterceptor{chain->
+            val client=NetworkClients.media(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
                 val ext=if(chain.request().url.encodedPath.endsWith("mp3"))"mp3"else "m4a"
                 Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic")
                     .body(fixture(dir,ext).readBytes().toResponseBody((if(ext=="mp3")"audio/mpeg"else "audio/mp4").toMediaType())).build()

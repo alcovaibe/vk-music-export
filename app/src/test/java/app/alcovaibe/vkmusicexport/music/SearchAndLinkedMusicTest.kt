@@ -15,7 +15,7 @@ class SearchAndLinkedMusicTest {
     private data class Call(val method: String, val fields: Map<String, String>)
 
     private fun api(respond: (Call) -> String): VkAudioClient {
-        val client = NetworkClients.api().newBuilder().addInterceptor { chain ->
+        val client = NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor { chain ->
             val request = chain.request()
             val form = request.body as FormBody
             val fields = (0 until form.size).associate { form.name(it) to form.value(it) }

@@ -231,7 +231,7 @@ class FriendsMusicDeviceTest {
         val access=MusicAccess("a".repeat(64),"CI/1",accountId=12)
         for(index in 0..3) {
             val body=if(index==3)"""{"error":{"error_code":5,"error_msg":"PRIVATE"}}"""else "PRIVATE HTTP PAGE"
-            val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+            val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
                 Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(403).message("Synthetic").body(body.toResponseBody()).build()
             }.build()
             val api=VkAudioClient(client,observe={_,_->})
@@ -244,7 +244,7 @@ class FriendsMusicDeviceTest {
                 assertFalse(e.message.orEmpty().contains("PRIVATE"))
             }
         }
-        val identity=NetworkClients.api().newBuilder().addInterceptor{chain->
+        val identity=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             val body=chain.request().body as FormBody
             assertFalse((0 until body.size).any{body.name(it)=="user_ids"})
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic")

@@ -50,7 +50,7 @@ class FriendAvailabilityTest {
 
     @Test fun actualVkFriendPreviewRequestsJustOneTrackAndAcceptsAnEmptyLibrary()=runBlocking {
         val requests=mutableListOf<Map<String,String>>()
-        val client=NetworkClients.api().newBuilder().addInterceptor{chain->
+        val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
             val form=chain.request().body as FormBody
             requests.add((0 until form.size).associate{form.name(it) to form.value(it)})
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1)
