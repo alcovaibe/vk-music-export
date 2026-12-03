@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -77,8 +78,9 @@ internal fun MusicAccessManagementScreen(
     val resumeFocus=remember{FocusRequester()}
     var restoreFocus by remember{mutableStateOf(false)}
     fun closeSafety(){safetyConfirm=false;restoreFocus=true}
-    LaunchedEffect(safetyConfirm,restoreFocus) {
-        if(!safetyConfirm&&restoreFocus&&safety.reason!=null){resumeFocus.requestFocus();restoreFocus=false}
+    val accessWindowFocused=LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(safetyConfirm,restoreFocus,accessWindowFocused) {
+        if(accessWindowFocused&&!safetyConfirm&&restoreFocus&&safety.reason!=null){resumeFocus.requestFocus();restoreFocus=false}
     }
     val enabled=state.initialized&&!state.busy&&!backgroundCheck&&safety.reason==null
     if(safetyConfirm)SafetyResumeDialog(safetySaving,onConfirm={
@@ -227,9 +229,15 @@ internal fun MusicAccessManagementScreen(
 @Composable
 internal fun SafetyResumeDialog(saving: Boolean,onConfirm:()->Unit,onDismiss:()->Unit) {
     val cancelFocus=remember{FocusRequester()}
-    LaunchedEffect(Unit){cancelFocus.requestFocus()}
     AlertDialog(onDismissRequest={if(!saving)onDismiss()},title={Text("Возобновить доступ?")},
         text={Text("Убедись в официальном клиенте ВК, что проверка завершена и аккаунт не ограничен. Это не гарантирует безопасность внутреннего протокола.")},
         confirmButton={TextButton(enabled=!saving,onClick=onConfirm){Text("Подтверждаю")}},
-        dismissButton={TextButton(enabled=!saving,modifier=Modifier.focusRequester(cancelFocus),onClick=onDismiss){Text("Отмена")}})
+        dismissButton={
+            // Focus belongs to the dialog's window; an activity effect can run before it is attached.
+            val windowFocused=LocalWindowInfo.current.isWindowFocused
+            LaunchedEffect(windowFocused,saving) {
+                if(windowFocused&&!saving){withFrameNanos{};cancelFocus.requestFocus()}
+            }
+            TextButton(enabled=!saving,modifier=Modifier.focusRequester(cancelFocus),onClick=onDismiss){Text("Отмена")}
+        })
 }

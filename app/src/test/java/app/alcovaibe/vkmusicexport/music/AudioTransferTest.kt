@@ -217,4 +217,12 @@ class AudioTransferTest {
             }
         }finally{directory.deleteRecursively()}
     }
+    @Test fun mediaStatusesKeepTheHttpContractAndOnlyAllowlistedServerErrorsAreTransient() {
+        for(status in listOf(400,403,404,429,500,501,502,503,504)) {
+            val failure=MediaHttpFailure(status)
+            assertEquals(status,failure.httpStatus)
+            assertEquals(status in setOf(500,502,503,504),MusicPagination.isTransientHttpFailure(failure))
+        }
+    }
+
 }

@@ -84,6 +84,7 @@ class AccountSafetyUiDeviceTest {
         ui.onNodeWithText("Запросы к ВК приостановлены")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion,LiveRegionMode.Polite))
         ui.onNodeWithTag("downloads_safety_manage").performScrollTo().assertIsDisplayed().performClick()
+        ui.waitUntil(5_000){ui.onNodeWithText("Отмена").fetchSemanticsNode().config.getOrElse(SemanticsProperties.Focused){false}}
         ui.onNodeWithText("Отмена").assertIsFocused().performClick()
         assertEquals(0,acknowledged)
         ui.onNodeWithTag("downloads_safety_manage").performClick()

@@ -33,4 +33,4 @@ internal class MediaHttpFailure(val status: Int): MusicFailure(when(status) {
     401,403,404,410 -> MusicError.UNAVAILABLE
     429 -> MusicError.RATE_LIMIT
     else -> MusicError.HTTP
-})
+},httpStatus=status)
