@@ -68,6 +68,29 @@ class MusicCatalogTest {
         assertEquals(listOf(unknown),MusicCatalog.lists(catalog,CatalogSection.UNKNOWN))
     }
 
+    @Test fun laterMalformedOptionalAlbumPageKeepsCompleteBaseCatalogButBlocksAlbumBulkDownload()=runBlocking {
+        val playlist=list(1,PlaylistKind.PLAYLIST);val album=list(2,PlaylistKind.ALBUM)
+        val api=object: MusicApi {
+            override suspend fun library(access: MusicAccess)=error("unused")
+            override suspend fun catalog(access: MusicAccess,owner: Long)=NativeCatalog(listOf(playlist,album),2)
+            override suspend fun albumCatalogPage(access: MusicAccess,owner: Long,offset: Int): NativeCatalog =
+                NativeCatalog(listOf(album),3,nextFrom="synthetic-cursor",cursorBased=true)
+            override suspend fun albumCatalogPage(access: MusicAccess,owner: Long,offset: Int,startFrom: String?): NativeCatalog? =
+                throw MusicFailure(MusicError.RESPONSE)
+            override suspend fun playlistDetails(access: MusicAccess,list: NativePlaylist)=list
+            override suspend fun playlist(access: MusicAccess,list: NativePlaylist)=error("unused")
+            override suspend fun media(access: MusicAccess,track: NativeTrack)=error("unused")
+        }
+
+        val catalog=MusicCatalog.load(api,MusicAccess("synthetic","CI/1"),12)
+
+        assertTrue(catalog.baseComplete)
+        assertTrue(catalog.completeFor(PlaylistKind.PLAYLIST))
+        assertFalse(catalog.completeFor(PlaylistKind.ALBUM))
+        assertTrue(catalog.optionalAlbumsIncomplete)
+        assertEquals(listOf(playlist,album),catalog.lists)
+    }
+
     @org.junit.Test fun downloadedCollectionsRemainInMainCatalogUnlessPendingFilterIsExplicit() {
         val album=NativePlaylist(12,7,"Album",1,null,null,null,1)
         val state=NativeMusicState(catalog=NativeCatalog(listOf(album),1),catalogSection=CatalogSection.ALBUMS,
