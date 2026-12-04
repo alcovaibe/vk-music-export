@@ -34,9 +34,6 @@ def retryable(output):
         return False
     if "Could not resolve all files for configuration" not in output:
         return False
-    # A single Gradle task may fail because its dependencies were throttled.
-    # Multiple failed tasks can include an unrelated build/test failure, so
-    # fail closed instead of retrying the whole verification suite.
     failed_tasks = set(FAILED_TASK.findall(output))
     return len(failed_tasks) == 1
 
