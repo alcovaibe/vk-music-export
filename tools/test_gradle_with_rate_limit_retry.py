@@ -1,0 +1,66 @@
+import io
+import subprocess
+import unittest
+from unittest.mock import Mock, patch
+
+from gradle_with_rate_limit_retry import retryable, run_gradle
+
+
+RATE_LIMIT = """Could not resolve all files for configuration ':app:releaseRuntimeClasspath'.
+> Could not resolve com.google.guava:guava:33.8.0-android.
+  > Could not GET 'https://repo.maven.apache.org/maven2/com/google/guava/guava/33.8.0-android/guava-33.8.0-android.pom'.
+    > Received status code 429 from server: Too Many Requests
+> Task :app:mergeReleaseNativeLibs FAILED
+"""
+
+
+class GradleRateLimitRetryTest(unittest.TestCase):
+    def setUp(self):
+        self.output = patch("sys.stdout", new_callable=io.StringIO)
+        self.output.start()
+        self.addCleanup(self.output.stop)
+
+    def test_retries_only_confirmed_central_dependency_rate_limit(self):
+        self.assertTrue(retryable(RATE_LIMIT))
+        for output in [
+            RATE_LIMIT.replace("repo.maven.apache.org", "example.com"),
+            RATE_LIMIT.replace("429", "503"),
+            RATE_LIMIT.replace("Could not resolve all files for configuration", "Build failed"),
+            RATE_LIMIT + "\n> Task :app:testDebugUnitTest FAILED",
+            RATE_LIMIT + "\nChecksum verification failed",
+            RATE_LIMIT + "\nPKIX path building failed",
+        ]:
+            with self.subTest(output=output):
+                self.assertFalse(retryable(output))
+
+    def test_retries_same_strict_command_once_after_staggered_delay(self):
+        run = Mock(side_effect=[
+            subprocess.CompletedProcess([], 1, RATE_LIMIT),
+            subprocess.CompletedProcess([], 0, "BUILD SUCCESSFUL\n"),
+        ])
+        sleep, jitter = Mock(), Mock(return_value=43)
+        args = ["--dependency-verification", "strict", "assembleRelease", "--stacktrace"]
+        self.assertEqual(run_gradle(args, run, sleep, jitter), 0)
+        self.assertEqual(run.call_count, 2)
+        self.assertEqual(run.call_args_list[0].args[0], ["./gradlew", *args])
+        self.assertEqual(run.call_args_list[1].args[0], ["./gradlew", *args])
+        sleep.assert_called_once_with(43)
+        jitter.assert_called_once_with(35, 55)
+
+    def test_persistent_rate_limit_fails_after_one_retry(self):
+        run = Mock(return_value=subprocess.CompletedProcess([], 7, RATE_LIMIT))
+        sleep = Mock()
+        self.assertEqual(run_gradle(["assembleRelease"], run, sleep, Mock(return_value=43)), 7)
+        self.assertEqual(run.call_count, 2)
+        sleep.assert_called_once_with(43)
+
+    def test_non_rate_limit_failure_is_not_retried(self):
+        run = Mock(return_value=subprocess.CompletedProcess([], 9, "Compilation error"))
+        sleep = Mock()
+        self.assertEqual(run_gradle(["testDebugUnitTest"], run, sleep), 9)
+        run.assert_called_once()
+        sleep.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()
