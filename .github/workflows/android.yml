@@ -83,7 +83,7 @@ jobs:
       - name: Test, lint and R8 with committed dependency verification
         run: |
           test -s gradle/verification-metadata.xml && test -s app/gradle.lockfile
-          ./gradlew --dependency-verification strict testDebugUnitTest lintDebug lintRelease assembleDebug assembleRelease writeDependencyInventory writeBuildToolInventory --stacktrace || {
+          python3 tools/gradle_with_rate_limit_retry.py --dependency-verification strict testDebugUnitTest lintDebug lintRelease assembleDebug assembleRelease writeDependencyInventory writeBuildToolInventory --stacktrace || {
             for report in app/build/reports/lint-results-{debug,release}.txt app/build/intermediates/lint_intermediate_text_report/{debug,release}/lintReport{Debug,Release}/lint-results-{debug,release}.txt; do
               if [[ -f "$report" ]]; then echo "=== $report ==="; sed -n '1,300p' "$report"; fi
             done
@@ -95,7 +95,7 @@ jobs:
           ./gradlew --stop
           cache_home="${GRADLE_USER_HOME:-$HOME/.gradle}"
           test -d "$cache_home/caches/modules-2/files-2.1"
-          tar --exclude='*.lock' --exclude='gc.properties' -C "$cache_home/caches" -cf "$RUNNER_TEMP/gradle-dependency-cache.tar" modules-2
+          tar -C "$cache_home/caches" -cf "$RUNNER_TEMP/gradle-dependency-cache.tar" modules-2/files-2.1
       - name: Share verified Gradle dependency cache with matrix jobs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -225,13 +225,13 @@ jobs:
         timeout-minutes: 5
         run: python3 tools/gradle_preflight.py
       - name: Compile interface APKs before booting the emulator
-        run: ./gradlew --dependency-verification strict assembleDebug assembleDebugAndroidTest -Pkotlin.compiler.execution.strategy=in-process --stacktrace
+        run: python3 tools/gradle_with_rate_limit_retry.py --dependency-verification strict assembleDebug assembleDebugAndroidTest -Pkotlin.compiler.execution.strategy=in-process --stacktrace
       - name: Build API 29–33 compatible debug upgrade pair
         if: ${{ matrix.api-level <= 33 }}
         run: |
           mkdir -p compatibility-apks
           cp app/build/outputs/apk/debug/app-debug.apk compatibility-apks/baseline.apk
-          APP_VERSION_CODE=2000000000 ./gradlew --dependency-verification strict assembleDebug -Pkotlin.compiler.execution.strategy=in-process --stacktrace
+          APP_VERSION_CODE=2000000000 python3 tools/gradle_with_rate_limit_retry.py --dependency-verification strict assembleDebug -Pkotlin.compiler.execution.strategy=in-process --stacktrace
           cp app/build/outputs/apk/debug/app-debug.apk compatibility-apks/upgrade.apk
 
       - name: Release compiler memory before booting the emulator
@@ -298,7 +298,7 @@ jobs:
           queries: security-extended
       - name: Trace actual Java and Kotlin compilation
         if: matrix.language == 'java-kotlin'
-        run: ./gradlew --dependency-verification strict --no-daemon --no-configuration-cache -Pkotlin.compiler.execution.strategy=in-process assembleDebug --stacktrace
+        run: python3 tools/gradle_with_rate_limit_retry.py --dependency-verification strict --no-daemon --no-configuration-cache -Pkotlin.compiler.execution.strategy=in-process assembleDebug --stacktrace
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
         with:
           output: sast-results
@@ -352,7 +352,7 @@ jobs:
           echo "GRADLE_RO_DEP_CACHE=$RUNNER_TEMP/gradle-shared" >> "$GITHUB_ENV"
       - run: sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0'
       - name: Compile dedicated non-debuggable minified playback test
-        run: ./gradlew --dependency-verification strict -Pr8PlaybackCheck=true assembleRelease assembleReleaseAndroidTest -Pkotlin.compiler.execution.strategy=in-process --stacktrace
+        run: python3 tools/gradle_with_rate_limit_retry.py --dependency-verification strict -Pr8PlaybackCheck=true assembleRelease assembleReleaseAndroidTest -Pkotlin.compiler.execution.strategy=in-process --stacktrace
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -430,7 +430,7 @@ jobs:
         if: needs.changes.outputs.run_android == 'true'
         run: |
           python3 tools/prepare-update-fixtures.py
-          ./gradlew --dependency-verification strict assembleDebug assembleDebugAndroidTest -PupdaterTestHost=true -Pkotlin.compiler.execution.strategy=in-process --stacktrace
+          python3 tools/gradle_with_rate_limit_retry.py --dependency-verification strict assembleDebug assembleDebugAndroidTest -PupdaterTestHost=true -Pkotlin.compiler.execution.strategy=in-process --stacktrace
           cp app/build/outputs/apk/debug/app-debug.apk channel-evidence/host.apk
           cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk channel-evidence/tests.apk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -660,7 +660,7 @@ jobs:
         run: python3 tools/record-ci-origin.py
       - name: Generate public dependency evidence
         run: |
-          ./gradlew --dependency-verification strict writeDependencyInventory writeBuildToolInventory
+          python3 tools/gradle_with_rate_limit_retry.py --dependency-verification strict writeDependencyInventory writeBuildToolInventory
           python3 tools/toolchain-inventory.py
           python3 tools/dependency-audit.py --build-inventory build/reports/dependencies/build-tools.txt --toolchain dependency-reports/toolchain.json
           cp dependency-reports/*.json release-output/
