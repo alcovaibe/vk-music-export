@@ -1,4 +1,14 @@
 pluginManagement {
+    resolutionStrategy {
+        eachPlugin {
+            // The SHA-256-verified Compose 2.4.21 marker POM contains only this
+            // implementation dependency. Resolve it directly so intermittent
+            // marker requests cannot break a build before compilation.
+            if (requested.id.id == "org.jetbrains.kotlin.plugin.compose" && requested.version == "2.4.21") {
+                useModule("org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.4.21")
+            }
+        }
+    }
     repositories {
         google {
             content {
@@ -7,7 +17,16 @@ pluginManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
-        mavenCentral()
+        mavenCentral {
+            content {
+                // Resolve this marker at the Gradle Plugin Portal, not through a
+                // Maven Central probe that can fail with 429 before fallback.
+                excludeModule(
+                    "org.gradle.toolchains.foojay-resolver-convention",
+                    "org.gradle.toolchains.foojay-resolver-convention.gradle.plugin",
+                )
+            }
+        }
         gradlePluginPortal {
             content {
                 // The verified Compose marker POM is the Maven Central publication.
