@@ -118,6 +118,8 @@ class MusicLibraryRedesignDeviceTest {
         ui.onNodeWithTag("native_music_screen_list").performScrollToNode(hasTestTag("check_unavailable"))
         ui.onNodeWithTag("check_unavailable").assertIsDisplayed()
         ui.onNodeWithTag("music_nav_SAVED").performClick()
+        ui.onNodeWithTag("saved_artwork").assertDoesNotExist()
+        ui.onNodeWithTag("saved_tools_toggle").performScrollTo().performClick()
         for(tag in listOf("saved_artwork","saved_track_metadata","saved_file_recovery"))ui.onNodeWithTag(tag).assertIsDisplayed()
         screenshot("redesign-saved")
         ui.onNodeWithTag("open_music_downloads").performClick()

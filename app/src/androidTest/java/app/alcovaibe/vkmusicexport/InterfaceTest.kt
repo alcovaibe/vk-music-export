@@ -114,6 +114,8 @@ class InterfaceTest {
         ui.onNodeWithContentDescription("Назад").performClick()
         ui.onNodeWithTag("app_version").assertDoesNotExist()
         ui.onNodeWithTag("music_nav_SAVED").performClick()
+        ui.onNodeWithTag("saved_artwork").assertDoesNotExist()
+        ui.onNodeWithTag("saved_tools_toggle").performScrollTo().performClick()
         ui.onNodeWithTag("saved_artwork").assertIsDisplayed()
         ui.onNodeWithTag("saved_track_metadata").assertIsDisplayed()
         ui.onNodeWithTag("saved_file_recovery").assertIsDisplayed()

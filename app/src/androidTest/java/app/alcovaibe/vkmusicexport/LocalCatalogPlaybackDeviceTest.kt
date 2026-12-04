@@ -75,17 +75,18 @@ class LocalCatalogPlaybackDeviceTest {
             }
             ui.waitUntil(15000){model.state.value.initialized&&!model.state.value.busy&&model.state.value.error==MusicError.NETWORK}
             assertTrue(libraryCalls.get()>0);assertNull(model.state.value.readSessionId);assertNull(model.state.value.probe)
-            assertEquals(12L,model.state.value.localCatalogAccount)
-            assertEquals(setOf(album.key),model.state.value.localCatalogKeys)
-            assertEquals(listOf(album.key),model.state.value.catalog!!.lists.map{it.key})
+            assertNull(model.state.value.catalog)
+            assertTrue(model.state.value.localCatalogKeys.isEmpty())
             ui.onNodeWithTag("library_category_ALBUMS").performScrollTo().performClick()
-            ui.onNodeWithTag("native_music_screen_list").performScrollToNode(hasTestTag("catalog_list_12_990888"))
-            ui.onNodeWithTag("catalog_list_12_990888").performClick()
-            ui.waitUntil(10000){!model.state.value.busy&&model.state.value.localPlayback?.rows?.size==2}
+            ui.onNodeWithTag("catalog_list_12_990888").assertDoesNotExist()
+            ui.onNodeWithTag("music_nav_SAVED").performClick()
+            ui.onNodeWithTag("saved_category_ALBUMS").performClick()
+            val groupTag="saved_collection_"+ExportSource(12,"catalog",album.key).key
+            ui.waitUntil(10000){ui.onAllNodesWithTag(groupTag).fetchSemanticsNodes().isNotEmpty()}
+            ui.onNodeWithTag(groupTag).performScrollTo().performClick()
+            ui.onNodeWithText("Сохранено позиций: 2").assertIsDisplayed()
             assertEquals(0,playlistCalls.get())
-            ui.onNodeWithTag("local_collection_notice").performScrollTo().assertIsDisplayed()
-            ui.onNodeWithTag("collection_download").assertIsNotEnabled()
-            ui.onNodeWithTag("library_play").performScrollTo().performClick()
+            ui.onNodeWithTag("play_saved_music").performClick()
             ui.waitUntil(15000){PlaybackRuntime.state.value.playing&&PlaybackRuntime.state.value.entries.size==2}
             val entries=PlaybackRuntime.state.value.entries
             assertTrue(entries.all{it.offline&&it.account==null&&it.readSessionId==null&&it.download==null})
