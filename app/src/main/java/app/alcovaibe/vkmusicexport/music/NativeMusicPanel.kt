@@ -860,7 +860,7 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
         model::confirmMetadataReplacement,model::backMetadataReplacement,model::cancel,model::dismissMetadataLookup)
     if(lookup.visible)ArtworkLookupSheet(lookup,model::artworkLookupQuery,model::findArtworkReplacement,model::previewArtworkReplacement,
         model::confirmArtworkReplacement,model::backArtworkReplacement,model::cancel,model::dismissArtworkLookup)
-    if(savedSortOpen)ModalBottomSheet(onDismissRequest={savedSortOpen=false},modifier=Modifier.testTag("saved_sort_sheet")) {
+    if(savedSortOpen)ModalBottomSheet(dragHandle=null,onDismissRequest={savedSortOpen=false},modifier=Modifier.testTag("saved_sort_sheet")) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             Text("Сортировка сохранённого",style=MaterialTheme.typography.titleLarge)
             SavedMusicSort.entries.forEach{choice->
@@ -871,8 +871,8 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
             }
         }
     }
-    if(sortOpen)ModalBottomSheet(onDismissRequest={sortOpen=false},modifier=Modifier.testTag("library_sort_sheet")) {
-        Column(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp)) {
+    if(sortOpen)ModalBottomSheet(dragHandle=null,onDismissRequest={sortOpen=false},modifier=Modifier.testTag("library_sort_sheet")) {
+        Column(Modifier.fillMaxWidth().padding(top=16.dp).padding(horizontal=16.dp,vertical=12.dp)) {
             Text("Сортировка",style=MaterialTheme.typography.titleLarge)
             sortChoices.forEach{choice->
                 TextButton(onClick={selectedSort=choice;sortPreferences.edit().putString(sortContext,choice.name).apply();sortOpen=false},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("sort_${choice.name}")) {

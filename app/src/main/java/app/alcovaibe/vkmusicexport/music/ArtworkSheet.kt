@@ -21,8 +21,8 @@ import androidx.compose.ui.unit.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ArtworkSheet(state: ArtworkState,onStart: ()->Unit,onStop: ()->Unit,onDismiss: ()->Unit,onFind: (String)->Unit={}) {
-    ModalBottomSheet(onDismissRequest=onDismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal=24.dp).padding(bottom=24.dp).testTag("artwork_sheet")) {
+    ModalBottomSheet(dragHandle=null,onDismissRequest=onDismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+        Column(Modifier.fillMaxWidth().padding(top=16.dp).padding(horizontal=24.dp).padding(bottom=24.dp).testTag("artwork_sheet")) {
             Text("Обложки сохранённых треков",style=MaterialTheme.typography.titleLarge)
             LazyColumn(Modifier.fillMaxWidth().heightIn(max=420.dp).padding(top=12.dp).testTag("artwork_results"),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 item {Text("Добавим картинку внутрь сохранённых файлов. Имена, папки и качество звука сохранятся. Музыка повторно не скачивается.")}

@@ -18,8 +18,8 @@ import kotlinx.serialization.Serializable
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TrackMetadataSheet(state: TrackMetadataState,onStart:()->Unit,onStop:()->Unit,onDismiss:()->Unit,onChoose:(TrackMetadataTarget)->Unit={}) {
-    ModalBottomSheet(onDismissRequest=onDismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal=24.dp).padding(bottom=24.dp).testTag("track_metadata_sheet")) {
+    ModalBottomSheet(dragHandle=null,onDismissRequest=onDismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+        Column(Modifier.fillMaxWidth().padding(top=16.dp).padding(horizontal=24.dp).padding(bottom=24.dp).testTag("track_metadata_sheet")) {
             Text("Названия и пометки",style=MaterialTheme.typography.titleLarge)
             LazyColumn(Modifier.fillMaxWidth().heightIn(max=420.dp).padding(top=12.dp).testTag("track_metadata_results"),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 item {Text("Получим названия и версии песен по сохранённым ID ВК, даже если ты убрал их из своей музыки. Обновим имена файлов, музыкальные теги и M3U8. Звук повторно не скачивается.")}

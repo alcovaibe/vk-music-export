@@ -18,9 +18,9 @@ internal fun CollectionDeleteSheet(list: NativePlaylist,busy: Boolean,onDismiss:
         PlaylistKind.ALBUM->"альбом"
         PlaylistKind.UNKNOWN->"подборку"
     }
-    ModalBottomSheet(onDismissRequest=onDismiss,
+    ModalBottomSheet(dragHandle=null,onDismissRequest=onDismiss,
         sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal=24.dp).padding(bottom=24.dp)
+        Column(Modifier.fillMaxWidth().padding(top=16.dp).padding(horizontal=24.dp).padding(bottom=24.dp)
             .testTag("collection_delete_sheet"),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Column(Modifier.heightIn(max=300.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement=Arrangement.spacedBy(8.dp)) {

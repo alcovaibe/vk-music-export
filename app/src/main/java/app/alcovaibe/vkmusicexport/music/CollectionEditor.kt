@@ -32,8 +32,8 @@ internal fun CollectionEditor(list: NativePlaylist, page: NativePage, library: L
             it.id !in ids && (it.artist.contains(query,true) || it.displayTitle.contains(query,true))
         }
     }
-    ModalBottomSheet(onDismissRequest=onDismiss) {
-        Column(Modifier.fillMaxWidth().padding(horizontal=16.dp).navigationBarsPadding()) {
+    ModalBottomSheet(dragHandle=null,onDismissRequest=onDismiss) {
+        Column(Modifier.fillMaxWidth().padding(top=16.dp).padding(horizontal=16.dp).navigationBarsPadding()) {
             Text(list.title, style=MaterialTheme.typography.titleLarge)
             TextButton(onClick={adding=!adding;query=""},enabled=!busy) {
                 Text(if (adding) "К трекам подборки" else "Добавить из «Моей музыки»")

@@ -14,8 +14,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun DuplicatesSheet(state: DuplicatesState,onScan: ()->Unit,onRequest: (MusicDuplicate)->Unit,onConfirm: ()->Unit,
     onCancelConfirm: ()->Unit,onSkip: (MusicDuplicate)->Unit,onStop: ()->Unit,onDismiss: ()->Unit) {
-    ModalBottomSheet(onDismissRequest=onDismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal=24.dp).padding(bottom=24.dp).testTag("duplicates_sheet")) {
+    ModalBottomSheet(dragHandle=null,onDismissRequest=onDismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+        Column(Modifier.fillMaxWidth().padding(top=16.dp).padding(horizontal=24.dp).padding(bottom=24.dp).testTag("duplicates_sheet")) {
             Text(if(state.consent==null)"Дубликаты в «Моей музыке» ВК" else "Удалить этот дубликат из ВК?",style=MaterialTheme.typography.titleLarge)
             LazyColumn(Modifier.fillMaxWidth().weight(1f,fill=false).heightIn(max=420.dp).padding(top=12.dp).testTag("duplicates_list"),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 if(state.busy)item {

@@ -24,7 +24,7 @@ internal fun RecentFilesHeading(enabled: Boolean=true,onClear: ()->Unit) {
             Icon(Icons.Default.Delete,"Очистить список последних файлов")
         }
     }
-    if(confirm)ModalBottomSheet(onDismissRequest={confirm=false},
+    if(confirm)ModalBottomSheet(dragHandle=null,onDismissRequest={confirm=false},
         sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=24.dp)
             .padding(bottom=24.dp).testTag("clear_recent_files_sheet"),verticalArrangement=Arrangement.spacedBy(16.dp)) {
