@@ -156,6 +156,19 @@ class MusicCatalogTest {
         assertFalse(audit.fields.values.contains("synthetic-next"))
     }
 
+    @Test fun gapAuditStopsAfterTwoKnownOnlyPages()=runBlocking {
+        val known=list(1,PlaylistKind.PLAYLIST)
+        val base=NativeCatalog(listOf(known),18,false,
+            pagination=CatalogPaginationStats(1,1,1,1,18,CatalogStopReason.EARLY_END,0))
+        var calls=0
+        val audit=CatalogGapAudit.inspect(base,null,12,true,true,{}){_,_->
+            calls++;NativeCatalog(listOf(known),18,nextFrom="synthetic-$calls")
+        }!!
+        assertEquals(2,calls)
+        assertEquals("KNOWN_ONLY",audit.fields["tail_stop_reason"])
+        assertEquals(0,audit.fields["tail_new"])
+    }
+
     @org.junit.Test fun downloadedCollectionsRemainInMainCatalogUnlessPendingFilterIsExplicit() {
         val album=NativePlaylist(12,7,"Album",1,null,null,null,1)
         val state=NativeMusicState(catalog=NativeCatalog(listOf(album),1),catalogSection=CatalogSection.ALBUMS,

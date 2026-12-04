@@ -102,6 +102,24 @@ class LocalCatalogDeviceTest {
         }
     }
 
+    @Test fun savedIndexKeepsLocalGroupsAndRepeatedMembershipsSeparateFromFlatFiles()=fixture{context,_->
+        val album=list(8)
+        val rows=tasks(album).map(::file)
+        val flat=file(ExportLayout.library(NativePage(listOf(song),1),false,12).single())
+            .copy(uri="content://media/external/audio/media/90")
+        AudioExportStore(context).use{store->
+            rows.reversed().forEach(store::imported)
+            store.imported(flat)
+            LocalCatalogSnapshots(store).remember(12,album,NativePage(listOf(song,song),2))
+            val index=SavedCollectionIndex.read(store)
+            assertEquals(setOf(flat.uri),index.myUris)
+            val group=index.groups.single()
+            assertEquals(SavedCategory.ALBUMS,group.kind)
+            assertEquals(rows.map{it.taskKey},group.rows.map{it.taskKey})
+            assertEquals(listOf(1,2),savedCollectionPlayback(group.entries(emptyMap()),group.title).map{it.saved!!.occurrence})
+        }
+    }
+
     @Test fun malformedDescriptorNeverDeletesMembershipOrExposesAnotherAccountSnapshot()=fixture{context,root->
         val album=list(8);val row=file(tasks(album).first())
         val original=File(root,"user-original.mp3").apply{writeBytes(byteArrayOf(7,8,9))}

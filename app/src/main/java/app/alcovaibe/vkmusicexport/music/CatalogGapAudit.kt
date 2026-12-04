@@ -40,6 +40,7 @@ internal class CatalogGapAudit(val fields: Map<String,Any?>,val contradictsAlbum
                 var expected=scan.expected
                 var countChanged=false
                 var endReason="PAGE_LIMIT"
+                var knownOnlyPages=0
                 while(requests<3) {
                     guard()
                     requests++
@@ -63,6 +64,8 @@ internal class CatalogGapAudit(val fields: Map<String,Any?>,val contradictsAlbum
                         !it.deleted&&(!personal||it.owner==owner||it.following!=false)&&
                             (it.kind!=PlaylistKind.PLAYLIST||it.typeConflict)&&it.key !in albumKeys
                     }
+                    val newKeys=tail.lists.count{it.key !in keys&&it.key !in observed}
+                    knownOnlyPages=if(newKeys==0)knownOnlyPages+1 else 0
                     tail.lists.forEach{item->observed[item.key]=observed[item.key]?.reconciled(item)?:item}
                     evidence["tail_status"]="RECEIVED"
                     if(countChanged){endReason="COUNT_CHANGED";break}
@@ -70,6 +73,7 @@ internal class CatalogGapAudit(val fields: Map<String,Any?>,val contradictsAlbum
                     if(next==null){cursor=null;endReason="CURSOR_END";break}
                     cursor=next
                     if(!seenCursors.add(next)){endReason="REPEATED_CURSOR";break}
+                    if(knownOnlyPages>=2){endReason="KNOWN_ONLY";break}
                     // start_from is authoritative; offset is only a bounded diagnostic position.
                     offset=(offset+tail.lists.size).coerceAtMost(1_000_000)
                 }

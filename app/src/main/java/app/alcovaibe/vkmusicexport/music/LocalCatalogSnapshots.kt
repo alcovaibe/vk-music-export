@@ -37,6 +37,10 @@ internal class LocalCatalogSnapshots(private val store: AudioExportStore) {
             name==marker(account,row.key),MusicError.STORAGE)
         return row
     }
+    fun savedDescriptor(account: Long,key: String): LocalCatalogSnapshot? {
+        val name=marker(account,key)
+        return store.checkpoint(name)?.let{decode(account,name,it)}
+    }
     fun remember(account: Long,list: NativePlaylist,page: NativePage?=null) {
         val name=marker(account,list.key)
         store.updateCheckpoint(name){previousPayload->

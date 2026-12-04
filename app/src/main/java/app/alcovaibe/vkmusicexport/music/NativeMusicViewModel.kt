@@ -86,9 +86,8 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
         access={access()},
         checked={initial->sessions?.continueRead(initial)?:access().also{MusicReadIdentity(initial).require(it)}},
         operation={stage,block->run(stage,block)},active={active(it)},isCurrent={it==generation},
-        localPlayback={owner,list->withContext(Dispatchers.IO){AudioExportStore(getApplication()).use{
-            LocalCatalogSnapshots(it).availablePlayback(owner,list.key,presence={files->SharedAudioStore(getApplication()).presence(files)})
-        }}},
+        // Local-only collections are opened from Saved, never as a replacement for a VK response.
+        localPlayback={_,_->null},
         remember={owner,read->withContext(Dispatchers.IO){AudioExportStore(getApplication()).use{
             LocalCatalogSnapshots(it).remember(owner,read.list,read.page)
         }}},
@@ -339,6 +338,9 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
     val savedLibraryRefreshing=savedRepository.refreshing.asStateFlow()
     fun previewArtwork(track: NativeTrack)=api.previewArtwork(track)
     fun refreshSavedLibrary()=savedRepository.refresh()
+    suspend fun savedCollectionIndex(): SavedCollectionIndex = withContext(Dispatchers.IO){
+        AudioExportStore(getApplication()).use{SavedCollectionIndex.read(it)}
+    }
     fun showArtists(refresh: Boolean=false)=artistController.show(refresh)
     fun selectSearchArtist(snapshot: MusicSearchState, artist: MusicArtist) {
         if (searchController.isCurrent(snapshot) && snapshot.creditedArtist == artist)
@@ -947,25 +949,14 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
         }
         viewModelScope.launch {
             try {
-                var initialLocal: LocalCatalogRead?=null
-                var localReadFailed=false
                 val loaded=withContext(Dispatchers.IO){
                     MaintenanceRuntime.initialize(application)
                     DuplicateCheckRuntime.initialize(application)
                     val interrupted=operationCoordinator.recover()
                     val access=runCatching{vault.read()}
-                    access.getOrNull()?.accountId?.takeIf{it>0}?.let{owner->
-                        try{AudioExportStore(application).use{store->
-                            initialLocal=LocalCatalogSnapshots(store).read(owner).takeIf{it.catalog.lists.isNotEmpty()}
-                        }}catch(e: CancellationException){throw e}catch(_: Exception){localReadFailed=true}
-                    }
                     Triple(access.getOrNull()!=null,interrupted,access.isFailure)
                 }
                 _state.value=NativeMusicState(initialized=true,configured=loaded.first,
-                    localCatalogAccount=initialLocal?.account,
-                    catalog=initialLocal?.catalog,catalogStale=initialLocal!=null,
-                    localCatalogKeys=initialLocal?.retained.orEmpty(),localCounts=initialLocal?.counts.orEmpty(),
-                    error=if(localReadFailed)MusicError.STORAGE else null,
                     accessDamaged=loaded.third,
                     message=if(loaded.third)"Сохранённый доступ не удалось прочитать. Подключи ВК заново или удали только данные доступа. Музыка и очередь сохранены."
                         else if(loaded.second)"Предыдущая операция прервана. Готовые файлы сохранены; проверку можно повторить." else null)
@@ -1204,9 +1195,6 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
         active(g)
         exportReads.begin(probe.owner,access.readSessionId)
         val sameOwner=_state.value.probe?.owner==probe.owner&&_state.value.readSessionId==access.readSessionId
-        val cached=if(!sameOwner)withContext(Dispatchers.IO){AudioExportStore(getApplication()).use{
-            LocalCatalogSnapshots(it).read(probe.owner).takeIf{local->local.catalog.lists.isNotEmpty()}
-        }}else null
         active(g)
         if(!sameOwner) {
             friends.reset()
@@ -1214,10 +1202,10 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
         }
         _state.update{old->
             if(sameOwner)old.copy(libraryRefreshing=true,catalogRefreshing=true)
-            else old.copy(probe=probe,page=probe.library,selected=null,catalog=cached?.catalog,catalogError=null,readSessionId=access.readSessionId,
+            else old.copy(probe=probe,page=probe.library,selected=null,catalog=null,catalogError=null,readSessionId=access.readSessionId,
                 hiddenCatalog=emptySet(),catalogSection=CatalogSection.LIBRARY,
-                localCatalogKeys=cached?.retained.orEmpty(),localCounts=cached?.counts.orEmpty(),
-                localCatalogAccount=cached?.account,localPlayback=null,
+                localCatalogKeys=emptySet(),localCounts=emptyMap(),
+                localCatalogAccount=null,localPlayback=null,
                 libraryRefreshing=true,libraryStale=revision != libraryRevision,catalogRefreshing=true,catalogStale=false,
                 catalogVerifying=false)
         }
@@ -1307,9 +1295,7 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
         access,owner,force=force,guard={read.guard()},inspectGap=inspectGap,
         partial={part->
             if(publishPartial&&read.current())_state.update{old->
-                val keys=part.lists.mapTo(hashSetOf()){it.key}
-                val retained=old.catalog?.lists.orEmpty().filter{it.key in old.localCatalogKeys&&it.key !in keys}
-                old.copy(catalog=part.copy(lists=part.lists+retained,count=part.count+retained.size),
+                old.copy(catalog=part,localCatalogKeys=emptySet(),localPlayback=null,
                     hiddenCatalog=emptySet(),catalogStale=false)
             }
         },
@@ -1365,23 +1351,23 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
                 musicCheck(remote.complete, MusicError.INCOMPLETE)
             read.guard()
             var localFailed=false
-            val local=try {
-                withContext(Dispatchers.IO){AudioExportStore(getApplication()).use{LocalCatalogSnapshots(it).available(owner,remote,presence={files->SharedAudioStore(getApplication()).presence(files)})}}
+            val counts=try {
+                withContext(Dispatchers.IO){AudioExportStore(getApplication()).use{it.sourceCounts(owner,"catalog")}}
             }catch(e: CancellationException){throw e}
              catch(e: Exception){
                 read.guard()
                 if(e is MusicFailure&&e.code!=MusicError.STORAGE)throw e
                 localFailed=true
                 Diagnostics.event("native_catalog_local_failure",mapOf("stage" to "snapshot_read","code" to "STORAGE","failure_kind" to catalogStorageFailureKind(e)))
-                LocalCatalogRead(owner,remote,emptySet(),emptyMap())
+                emptyMap()
             }
             read.guard()
-            val catalog=local.catalog
+            val catalog=remote
             _state.update{old->
                 val selected=old.selected?.let{prior->catalog.lists.firstOrNull{it.key==prior.key}}
                 old.copy(catalog=catalog,hiddenCatalog=emptySet(),catalogError=if(localFailed)MusicError.STORAGE else null,catalogStale=false,
-                    localCatalogKeys=local.retained,localCounts=local.counts,localCatalogAccount=owner,
-                    localPlayback=old.localPlayback?.takeIf{it.account==owner&&it.key==selected?.key},
+                    localCatalogKeys=emptySet(),localCounts=counts,localCatalogAccount=null,
+                    localPlayback=null,
                     selected=selected,page=if(old.selected!=null&&selected==null)null else old.page,
                     catalogRefreshing=false,catalogVerifying=true)
             }
