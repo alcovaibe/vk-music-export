@@ -1,7 +1,7 @@
 package app.alcovaibe.vkmusicexport.music
 
 /** Diagnostic-only evidence. Never persist or report identities, cursors, titles, keys or raw payloads. */
-internal class CatalogGapAudit(val fields: Map<String,Any?>) {
+internal class CatalogGapAudit(val fields: Map<String,Any?>,val contradictsAlbums: Boolean=false) {
     companion object {
         suspend fun inspect(base: NativeCatalog,albums: NativeCatalog?,owner: Long,personal: Boolean,probe: Boolean,
             guard: suspend()->Unit,fetch: suspend(Int)->NativeCatalog): CatalogGapAudit? {
@@ -10,6 +10,8 @@ internal class CatalogGapAudit(val fields: Map<String,Any?>) {
             if(missing<=0)return null
             val keys=base.lists.mapTo(hashSetOf()){it.key}
             val filtered=albums?.lists.orEmpty()
+            val albumKeys=filtered.mapTo(hashSetOf()){it.key}
+            var contradictsAlbums=false
             val evidence=linkedMapOf<String,Any?>(
                 "expected" to scan.expected,"positions" to scan.positions,"received" to scan.received,
                 "unique" to scan.unique,"gap" to missing,"stop_reason" to scan.reason.name,
@@ -29,7 +31,8 @@ internal class CatalogGapAudit(val fields: Map<String,Any?>) {
                 guard()
                 val tail=try {fetch(scan.positions).also{guard()}}
                 catch(e: MusicFailure){
-                    if(e.code !in setOf(MusicError.METHOD,MusicError.DENIED,MusicError.RESPONSE,MusicError.INCOMPLETE))throw e
+                    if(e.code !in setOf(MusicError.METHOD,MusicError.DENIED,MusicError.RESPONSE,MusicError.INCOMPLETE,
+                        MusicError.NETWORK,MusicError.TIMEOUT,MusicError.HTTP,MusicError.TLS,MusicError.TOO_LARGE))throw e
                     evidence["tail_status"]=e.code.name
                     null
                 }
@@ -47,10 +50,14 @@ internal class CatalogGapAudit(val fields: Map<String,Any?>) {
                     evidence["tail_new_albums"]=fresh.count{it.kind==PlaylistKind.ALBUM}
                     evidence["tail_new_unknown"]=fresh.count{it.kind==PlaylistKind.UNKNOWN}
                     evidence["tail_has_cursor"]=tail.nextFrom!=null
+                    contradictsAlbums=tail.count!=scan.expected||tail.lists.any{
+                        !it.deleted&&it.following!=false&&it.kind!=PlaylistKind.PLAYLIST&&it.key !in albumKeys
+                    }
+                    evidence["tail_contradicts_albums"]=contradictsAlbums
                 }
             }
             guard()
-            return CatalogGapAudit(evidence.toMap())
+            return CatalogGapAudit(evidence.toMap(),contradictsAlbums)
         }
     }
 }

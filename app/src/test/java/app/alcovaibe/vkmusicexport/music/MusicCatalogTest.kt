@@ -121,6 +121,23 @@ class MusicCatalogTest {
         assertFalse(catalog.lists.any{it.id==999L})
     }
 
+    @Test fun gapAuditFlagsUnknownAlbumAndDoesNotRetrySafetyFailure()=runBlocking {
+        val base=NativeCatalog(listOf(list(1,PlaylistKind.PLAYLIST)),18,false,
+            pagination=CatalogPaginationStats(1,1,1,1,18,CatalogStopReason.EARLY_END,0))
+        val albums=NativeCatalog(emptyList(),0)
+        val audit=CatalogGapAudit.inspect(base,albums,12,true,true,{}){
+            NativeCatalog(listOf(list(2,PlaylistKind.ALBUM)),18)
+        }
+        assertTrue(audit!!.contradictsAlbums)
+        assertEquals(1,audit.fields["tail_new_albums"])
+        var calls=0
+        try {
+            CatalogGapAudit.inspect(base,albums,12,true,true,{}){calls++;throw MusicFailure(MusicError.RATE_LIMIT)}
+            fail("Expected safety stop")
+        }catch(e: MusicFailure){assertEquals(MusicError.RATE_LIMIT,e.code)}
+        assertEquals(1,calls)
+    }
+
     @org.junit.Test fun downloadedCollectionsRemainInMainCatalogUnlessPendingFilterIsExplicit() {
         val album=NativePlaylist(12,7,"Album",1,null,null,null,1)
         val state=NativeMusicState(catalog=NativeCatalog(listOf(album),1),catalogSection=CatalogSection.ALBUMS,

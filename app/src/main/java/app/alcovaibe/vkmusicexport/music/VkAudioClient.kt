@@ -392,7 +392,10 @@ internal class VkAudioClient(private val client: OkHttpClient = NetworkClients.a
                 "deleted" to page.lists.count{it.deleted},"not_followed" to page.lists.count{it.following==false},
                 "following_unknown" to page.lists.count{it.following==null},"empty" to page.lists.count{it.count==0},
                 "original_reference" to page.lists.count{it.originalOwner!=null&&it.originalId!=null},
-                "type_conflict" to page.lists.count{it.typeConflict}))
+                "type_conflict" to page.lists.count{it.typeConflict},
+                "response_field_count" to ((response as? JsonObject)?.size),
+                "other_array_fields" to ((response as? JsonObject)?.count{(key,value)->key!="items"&&value is JsonArray}),
+                "other_array_entries" to ((response as? JsonObject)?.filter{(key,value)->key!="items"&&value is JsonArray}?.values?.sumOf{(it as JsonArray).size})))
         }
     }
     override suspend fun playlistDetails(access: MusicAccess,list: NativePlaylist): NativePlaylist {

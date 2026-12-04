@@ -73,11 +73,16 @@ internal object MusicCatalog {
         guard()
         val explicitAlbumKeys=all.lists.filter{it.kind==PlaylistKind.ALBUM}.mapTo(hashSetOf()){it.key}
         val albumFilterKeys=albums?.lists.orEmpty().mapTo(hashSetOf()){it.key}
-        val confirmedAlbumCoverage=albums?.complete==true&&albums.lists.all{it.kind==PlaylistKind.ALBUM&&!it.typeConflict}&&
+        val baseScan=all.pagination
+        val cleanCursorEnd=baseScan?.reason==CatalogStopReason.EARLY_END&&
+            baseScan.positions==baseScan.received&&baseScan.received==baseScan.unique
+        val gapAudit=CatalogGapAudit.inspect(all,albums,owner,personal,inspectGap,guard){offset->api.catalogPage(access,owner,offset,null)}
+        val confirmedAlbumCoverage=personal&&cleanCursorEnd&&albums?.complete==true&&albums.lists.size==albums.count&&
+            albums.lists.all{it.kind==PlaylistKind.ALBUM&&!it.typeConflict}&&
+            gapAudit?.contradictsAlbums!=true&&
             all.lists.none{it.kind==PlaylistKind.UNKNOWN||it.typeConflict}&&albumFilterKeys.containsAll(explicitAlbumKeys)&&
             current.none{it.kind==PlaylistKind.UNKNOWN||it.typeConflict}&&
-            (all.lists.any{it.kind==PlaylistKind.PLAYLIST}||all.complete)
-        val gapAudit=CatalogGapAudit.inspect(all,albums,owner,personal,inspectGap,guard){offset->api.catalogPage(access,owner,offset,null)}
+            all.lists.any{it.kind==PlaylistKind.PLAYLIST}
         // An incomplete optional album filter does not invalidate a complete unfiltered
         // response when EVERY album already received from that filter occurs in the base list.
         // If it exposes extra entries, retain the warning for albums and category downloads.
