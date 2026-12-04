@@ -3,7 +3,8 @@ import subprocess
 import unittest
 from unittest.mock import Mock, patch
 
-from gradle_preflight import PLUGIN, PUBLISHED_VERSION, preflight, retryable
+from gradle_preflight import (FOOJAY, FOOJAY_VERSION, PLUGIN, PUBLISHED_VERSION,
+                              central_marker_rate_limited, preflight, retryable)
 
 
 def failure(version=PUBLISHED_VERSION, plugin=PLUGIN):
@@ -68,6 +69,52 @@ class GradlePreflightTest(unittest.TestCase):
         self.assertEqual(run.call_count, 2)
         first, second = [call.args[0] for call in run.call_args_list]
         self.assertEqual(second, first + ["--refresh-dependencies"])
+
+
+    def test_maven_rate_limit_retries_without_refreshing_cached_dependencies(self):
+        for plugin, version, method in [
+            (PLUGIN, PUBLISHED_VERSION, "GET"), (FOOJAY, FOOJAY_VERSION, "HEAD"),
+        ]:
+            with self.subTest(plugin=plugin):
+                output = self.rate_limited_marker(plugin, version, method)
+                run = Mock(side_effect=[subprocess.CompletedProcess([], 1, output),
+                                        subprocess.CompletedProcess([], 0, "recovered")])
+                sleep, jitter = Mock(), Mock(return_value=43)
+                self.assertEqual(preflight(PUBLISHED_VERSION, run, sleep, jitter), 0)
+                sleep.assert_called_once_with(43)
+                jitter.assert_called_once_with(35, 55)
+                first, second = [call.args[0] for call in run.call_args_list]
+                self.assertEqual(first, second)
+                self.assertNotIn("--refresh-dependencies", second)
+                self.assertIn("strict", second)
+
+    @staticmethod
+    def rate_limited_marker(plugin, version, method="GET"):
+        marker = f"{plugin}.gradle.plugin"
+        path = f"{plugin.replace('.', '/')}/{marker}/{version}/{marker}-{version}.pom"
+        output = failure(version, plugin)
+        if plugin == FOOJAY:
+            output = output.replace(", apply: false", "")
+        return (f"Failed to get resource: {method}. [HTTP 429: "
+                f"https://repo.maven.apache.org/maven2/{path})]\n" + output)
+
+    def test_rate_limit_retry_requires_matching_request_and_fails_closed(self):
+        output = self.rate_limited_marker(PLUGIN, PUBLISHED_VERSION)
+        self.assertTrue(central_marker_rate_limited(output, PUBLISHED_VERSION))
+        for bad in [output.replace("repo.maven.apache.org", "example.com"),
+                    output.replace("HTTP 429", "HTTP 403"),
+                    output + "Checksum verification failed",
+                    output + "\n> Task :help FAILED",
+                    self.rate_limited_marker(PLUGIN, "99.0")]:
+            with self.subTest(output=bad):
+                self.assertFalse(central_marker_rate_limited(bad, PUBLISHED_VERSION))
+
+    def test_persistent_rate_limit_stays_failed_and_does_not_refresh(self):
+        run = Mock(return_value=subprocess.CompletedProcess(
+            [], 7, self.rate_limited_marker(FOOJAY, FOOJAY_VERSION, "HEAD")))
+        self.assertEqual(preflight(PUBLISHED_VERSION, run, Mock(), Mock(return_value=43)), 7)
+        self.assertEqual(run.call_count, 2)
+        self.assertNotIn("--refresh-dependencies", run.call_args.args[0])
 
     def test_persistent_failure_propagates_exit_status_after_two_attempts(self):
         run = Mock(return_value=subprocess.CompletedProcess([], 7, failure()))

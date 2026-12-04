@@ -1,6 +1,7 @@
 import io
 import subprocess
 import unittest
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 from gradle_with_rate_limit_retry import retryable, run_gradle
@@ -60,6 +61,16 @@ class GradleRateLimitRetryTest(unittest.TestCase):
         self.assertEqual(run_gradle(["testDebugUnitTest"], run, sleep), 9)
         run.assert_called_once()
         sleep.assert_not_called()
+
+    def test_interface_instrumentation_commands_use_the_bounded_retry_wrapper(self):
+        script = Path(__file__).with_name("interface-check.sh").read_text()
+        gradle_lines = [line for line in script.splitlines() if "./gradlew" in line]
+        retry_lines = [line for line in script.splitlines()
+                       if "python3 tools/gradle_with_rate_limit_retry.py" in line
+                       and "connectedDebugAndroidTest" in line]
+        self.assertEqual([], gradle_lines)
+        self.assertEqual(2, len(retry_lines))
+        self.assertTrue(all("--dependency-verification strict" in line for line in retry_lines))
 
 
 if __name__ == "__main__":
