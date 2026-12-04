@@ -76,7 +76,7 @@ internal object MusicCatalog {
         val baseScan=all.pagination
         val cleanCursorEnd=baseScan?.reason==CatalogStopReason.EARLY_END&&
             baseScan.positions==baseScan.received&&baseScan.received==baseScan.unique
-        val gapAudit=CatalogGapAudit.inspect(all,albums,owner,personal,inspectGap,guard){offset->api.catalogPage(access,owner,offset,null)}
+        val gapAudit=CatalogGapAudit.inspect(all,albums,owner,personal,inspectGap,guard){offset,cursor->api.catalogPage(access,owner,offset,cursor)}
         val confirmedAlbumCoverage=personal&&cleanCursorEnd&&albums?.complete==true&&albums.lists.size==albums.count&&
             albums.lists.all{it.kind==PlaylistKind.ALBUM&&!it.typeConflict}&&
             gapAudit?.contradictsAlbums!=true&&

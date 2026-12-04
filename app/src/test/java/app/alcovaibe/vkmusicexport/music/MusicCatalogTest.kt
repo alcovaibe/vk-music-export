@@ -125,17 +125,35 @@ class MusicCatalogTest {
         val base=NativeCatalog(listOf(list(1,PlaylistKind.PLAYLIST)),18,false,
             pagination=CatalogPaginationStats(1,1,1,1,18,CatalogStopReason.EARLY_END,0))
         val albums=NativeCatalog(emptyList(),0)
-        val audit=CatalogGapAudit.inspect(base,albums,12,true,true,{}){
+        val audit=CatalogGapAudit.inspect(base,albums,12,true,true,{}){_,_->
             NativeCatalog(listOf(list(2,PlaylistKind.ALBUM)),18)
         }
         assertTrue(audit!!.contradictsAlbums)
         assertEquals(1,audit.fields["tail_new_albums"])
         var calls=0
         try {
-            CatalogGapAudit.inspect(base,albums,12,true,true,{}){calls++;throw MusicFailure(MusicError.RATE_LIMIT)}
+            CatalogGapAudit.inspect(base,albums,12,true,true,{}){_,_->calls++;throw MusicFailure(MusicError.RATE_LIMIT)}
             fail("Expected safety stop")
         }catch(e: MusicFailure){assertEquals(MusicError.RATE_LIMIT,e.code)}
         assertEquals(1,calls)
+    }
+
+    @Test fun gapAuditFollowsReturnedCursorWithoutAddingDuplicateObjectsOrLooping()=runBlocking {
+        val known=list(1,PlaylistKind.PLAYLIST)
+        val base=NativeCatalog(listOf(known),18,false,
+            pagination=CatalogPaginationStats(1,1,1,1,18,CatalogStopReason.EARLY_END,0))
+        val calls=mutableListOf<Pair<Int,String?>>()
+        val audit=CatalogGapAudit.inspect(base,null,12,true,true,{}){offset,cursor->
+            calls.add(offset to cursor)
+            if(cursor==null)NativeCatalog(listOf(known),18,nextFrom="synthetic-next")
+            else NativeCatalog(listOf(known,list(2,PlaylistKind.PLAYLIST)),18,nextFrom="synthetic-next")
+        }!!
+        assertEquals(listOf(1 to null,2 to "synthetic-next"),calls)
+        assertEquals(2,audit.fields["tail_pages"])
+        assertEquals(1,audit.fields["tail_new"])
+        assertEquals(1,audit.fields["tail_known"])
+        assertEquals("REPEATED_CURSOR",audit.fields["tail_stop_reason"])
+        assertFalse(audit.fields.values.contains("synthetic-next"))
     }
 
     @org.junit.Test fun downloadedCollectionsRemainInMainCatalogUnlessPendingFilterIsExplicit() {

@@ -768,10 +768,10 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
                 if (change is CollectionChange.Move) selectedSort = MusicLibrarySort.DEFAULT
                 model.changeCollection(collection,collectionPage,change)
             })
-        if (deletingCollection) AlertDialog(onDismissRequest={deletingCollection=false},
-            title={Text("Удалить «${collection.title}»?")}, text={Text("Подборка будет удалена из ВК.")},
-            confirmButton={TextButton(onClick={deletingCollection=false;model.changeCollection(collection,collectionPage,CollectionChange.Delete)}) { Text("Удалить") }},
-            dismissButton={TextButton(onClick={deletingCollection=false}) { Text("Отмена") }})
+        if (deletingCollection) CollectionDeleteSheet(collection,busy=state.busy,
+            onDismiss={deletingCollection=false},onConfirm={
+                deletingCollection=false;model.changeCollection(collection,collectionPage,CollectionChange.Delete)
+            })
     }
     if(duplicates.visible)DuplicatesSheet(duplicates,model::findDuplicates,model::requestDuplicateRemoval,model::confirmDuplicateRemoval,
         model::cancelDuplicateRemoval,model::skipDuplicate,model::pauseDuplicateCheck,model::dismissDuplicates)

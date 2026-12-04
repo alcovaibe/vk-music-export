@@ -1334,7 +1334,7 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
          catch(e: Exception){
             read.guard()
             if(!allowLocalFailure||(e is MusicFailure&&e.code!=MusicError.STORAGE))throw e
-            Diagnostics.event("native_catalog_local_failure",mapOf("stage" to "snapshot_write","code" to "STORAGE"))
+            Diagnostics.event("native_catalog_local_failure",mapOf("stage" to "snapshot_write","code" to "STORAGE","failure_kind" to catalogStorageFailureKind(e)))
         }
         read.guard()
         return result
@@ -1372,7 +1372,7 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
                 read.guard()
                 if(e is MusicFailure&&e.code!=MusicError.STORAGE)throw e
                 localFailed=true
-                Diagnostics.event("native_catalog_local_failure",mapOf("stage" to "snapshot_read","code" to "STORAGE"))
+                Diagnostics.event("native_catalog_local_failure",mapOf("stage" to "snapshot_read","code" to "STORAGE","failure_kind" to catalogStorageFailureKind(e)))
                 LocalCatalogRead(owner,remote,emptySet(),emptyMap())
             }
             read.guard()
