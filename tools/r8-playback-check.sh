@@ -68,6 +68,9 @@ for sample in 1 2 3 4 5; do
   adb shell am start -W -n app.alcovaibe.vkmusicexport/.MainActivity > "r8-evidence/warm-$sample.txt"
   cat "r8-evidence/cold-$sample.txt" "r8-evidence/warm-$sample.txt"
   tap_nav 'Сохранённое' "$sample-saved"
+  # Saved tools are intentionally collapsed by default since 0.14.6.
+  # Navigate through the real disclosure and still require the original artwork target.
+  tap_nav 'Инструменты' "$sample-saved-tools-expand"
   tap_nav 'Добавить обложки к сохранённым' "$sample-saved-open" verify
   sleep 1
   tap_nav 'Библиотека' "$sample-library"

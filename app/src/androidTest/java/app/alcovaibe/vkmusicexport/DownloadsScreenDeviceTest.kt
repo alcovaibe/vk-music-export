@@ -27,12 +27,15 @@ class DownloadsScreenDeviceTest {
         ui.waitUntil(20_000){model.state.value.initialized}
         withContext(Dispatchers.IO){AudioExportRuntime.initialize(context);AudioExportRuntime.clear(context)}
         try{block(model,context)}finally {
-            ui.runOnUiThread{model.dismissDownloads();PlaybackRuntime.stop()}
+            ui.runOnUiThread{model.dismissSavedFiles();model.dismissDownloads();PlaybackRuntime.stop()}
             withContext(Dispatchers.IO){AudioExportRuntime.pause(context);withTimeout(20_000){while(AudioExportRuntime.active.get())delay(20)};AudioExportRuntime.clear(context)}
         }
     }
     private fun open() {
-        ui.onNodeWithTag("open_music_downloads").performClick()
+        // Compose route changes and setContent can complete asynchronously. Require the
+        // real header action to appear; never substitute a direct ViewModel navigation.
+        ui.waitUntil(10_000){ui.onAllNodesWithTag("open_music_downloads").fetchSemanticsNodes().isNotEmpty()}
+        ui.onNodeWithTag("open_music_downloads").assertIsDisplayed().performClick()
         ui.waitUntil(10_000){ui.onAllNodesWithTag("downloads_screen").fetchSemanticsNodes().isNotEmpty()}
     }
     @Test fun finishedNotificationUsesNewestTitleAndStacksOtherTracks() {
@@ -45,9 +48,20 @@ class DownloadsScreenDeviceTest {
 
     @Test fun downloadsReturnToSavedAndFriendsAndNotificationOpensTheSameQueue()=fixture{model,context->
         ui.runOnUiThread{model.openMaintenanceNotification("saved_files_background")}
-        ui.waitUntil(10_000){ui.onAllNodesWithTag("saved_file_recovery").fetchSemanticsNodes().isNotEmpty()}
+        // The notification opens the recovery sheet directly, not the collapsed tools button.
+        ui.waitUntil(10_000){ui.onAllNodesWithTag("saved_files_sheet").fetchSemanticsNodes().isNotEmpty()}
+        ui.onNodeWithTag("saved_files_sheet").assertIsDisplayed()
+        ui.onNodeWithTag("check_saved_files").assertExists()
         ui.runOnUiThread{model.dismissSavedFiles()}
-        ui.onNodeWithTag("music_nav_SAVED").performClick();open()
+        ui.waitUntil(10_000){ui.onAllNodesWithTag("saved_files_sheet").fetchSemanticsNodes().isEmpty()}
+        ui.onNodeWithTag("music_nav_SAVED").assertIsSelected()
+        ui.onNodeWithTag("saved_file_recovery").assertDoesNotExist()
+        ui.onNodeWithTag("native_music_screen_list").performScrollToNode(hasTestTag("saved_tools_toggle"))
+        ui.onNodeWithTag("saved_tools_toggle").performClick()
+        ui.onNodeWithTag("saved_file_recovery").assertExists()
+        ui.onNodeWithTag("saved_tools_toggle").performClick()
+        ui.onNodeWithTag("saved_file_recovery").assertDoesNotExist()
+        open()
         ui.onNodeWithTag("downloads_sheet").assertDoesNotExist();ui.onNodeWithTag("music_nav_DOWNLOADS").assertDoesNotExist()
         androidx.test.espresso.Espresso.pressBack();ui.onNodeWithTag("music_nav_SAVED").assertIsSelected()
         ui.onNodeWithTag("music_nav_FRIENDS").performClick();open()
@@ -84,6 +98,12 @@ class DownloadsScreenDeviceTest {
         ui.waitUntil(10_000){model.downloadsPage.value.page!=null&&!model.downloadsPage.value.loading}
         ui.waitForIdle();captureDownloads("downloads-fullscreen-running")
         androidx.test.espresso.Espresso.pressBack()
+        // Finish the old route before replacing the content for the large-font case.
+        ui.waitUntil(10_000){!model.downloadsOpen.value&&
+            ui.onAllNodesWithTag("downloads_screen").fetchSemanticsNodes().isEmpty()&&
+            ui.onAllNodesWithTag("open_music_downloads").fetchSemanticsNodes().isNotEmpty()}
+        ui.onNodeWithTag("native_music_screen").assertIsDisplayed()
+        ui.waitForIdle()
         ui.runOnUiThread{ui.activity.setContent {
             val density=LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density,2f)){MusicTheme{NativeMusicPanel(model,true,{})}}
