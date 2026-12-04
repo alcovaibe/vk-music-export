@@ -1302,9 +1302,9 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
         }
     }
     private suspend fun currentCatalog(read: CatalogRead,access: MusicAccess,owner: Long,
-        publishPartial: Boolean=false,force: Boolean=true): NativeCatalog {
+        publishPartial: Boolean=false,force: Boolean=true,inspectGap: Boolean=false,allowLocalFailure: Boolean=false): NativeCatalog {
         val result=MusicSourceReader(api,exportReads).catalog(
-        access,owner,force=force,guard={read.guard()},
+        access,owner,force=force,guard={read.guard()},inspectGap=inspectGap,
         partial={part->
             if(publishPartial&&read.current())_state.update{old->
                 val keys=part.lists.mapTo(hashSetOf()){it.key}
@@ -1324,10 +1324,18 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
         progress={n,total->if (!read.background) _state.update{it.copy(preparing="Получено подборок: $n/$total")}}
         )
         read.guard()
-        withContext(Dispatchers.IO){AudioExportStore(getApplication()).use{store->
-            val snapshots=LocalCatalogSnapshots(store)
-            result.lists.forEach{list->read.guard();snapshots.remember(owner,list)}
-        }}
+        result.gapAudit?.let{Diagnostics.event("native_catalog_gap_audit",it.fields)}
+        try {
+            withContext(Dispatchers.IO){AudioExportStore(getApplication()).use{store->
+                val snapshots=LocalCatalogSnapshots(store)
+                result.lists.forEach{list->read.guard();snapshots.remember(owner,list)}
+            }}
+        }catch(e: CancellationException){throw e}
+         catch(e: Exception){
+            read.guard()
+            if(!allowLocalFailure||(e is MusicFailure&&e.code!=MusicError.STORAGE))throw e
+            Diagnostics.event("native_catalog_local_failure",mapOf("stage" to "snapshot_write","code" to "STORAGE"))
+        }
         read.guard()
         return result
     }
@@ -1351,16 +1359,27 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
         val previousHidden=_state.value.hiddenCatalog
         _state.update{it.copy(catalogRefreshing=true,catalogStale=it.catalog!=null,catalogError=null)}
         try {
-            val remote=currentCatalog(read,access,owner,publishPartial=!read.background,force=force)
+            val remote=currentCatalog(read,access,owner,publishPartial=!read.background,force=force,
+                inspectGap=!read.background,allowLocalFailure=true)
             if (read.background && previousCatalog?.complete == true)
                 musicCheck(remote.complete, MusicError.INCOMPLETE)
             read.guard()
-            val local=withContext(Dispatchers.IO){AudioExportStore(getApplication()).use{LocalCatalogSnapshots(it).available(owner,remote,presence={files->SharedAudioStore(getApplication()).presence(files)})}}
+            var localFailed=false
+            val local=try {
+                withContext(Dispatchers.IO){AudioExportStore(getApplication()).use{LocalCatalogSnapshots(it).available(owner,remote,presence={files->SharedAudioStore(getApplication()).presence(files)})}}
+            }catch(e: CancellationException){throw e}
+             catch(e: Exception){
+                read.guard()
+                if(e is MusicFailure&&e.code!=MusicError.STORAGE)throw e
+                localFailed=true
+                Diagnostics.event("native_catalog_local_failure",mapOf("stage" to "snapshot_read","code" to "STORAGE"))
+                LocalCatalogRead(owner,remote,emptySet(),emptyMap())
+            }
             read.guard()
             val catalog=local.catalog
             _state.update{old->
                 val selected=old.selected?.let{prior->catalog.lists.firstOrNull{it.key==prior.key}}
-                old.copy(catalog=catalog,hiddenCatalog=emptySet(),catalogError=null,catalogStale=false,
+                old.copy(catalog=catalog,hiddenCatalog=emptySet(),catalogError=if(localFailed)MusicError.STORAGE else null,catalogStale=false,
                     localCatalogKeys=local.retained,localCounts=local.counts,localCatalogAccount=owner,
                     localPlayback=old.localPlayback?.takeIf{it.account==owner&&it.key==selected?.key},
                     selected=selected,page=if(old.selected!=null&&selected==null)null else old.page,
@@ -1369,7 +1388,8 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
             Diagnostics.event("native_music_sample",mapOf("stage" to "catalog","entries" to catalog.lists.size,
                 "expected_count" to catalog.count,"complete" to catalog.complete,
                 "base_complete" to catalog.baseComplete,
-                "optional_albums_incomplete" to catalog.optionalAlbumsIncomplete))
+                "optional_albums_incomplete" to catalog.optionalAlbumsIncomplete,
+                "album_coverage_confirmed" to catalog.albumCoverageConfirmed))
             // The catalogue is now usable. Verification of locally downloaded collections
             // can require extra VK pages and disk reads; it must not block music browsing.
             catalogVerificationWork?.cancel()
@@ -1390,6 +1410,7 @@ internal class NativeMusicViewModel @JvmOverloads constructor(application: Appli
             }
         }catch(e: CancellationException){throw e}
          catch(e: Exception){
+            Diagnostics.event("native_catalog_load_failure",mapOf("stage" to "catalog_load","code" to ((e as? MusicFailure)?.code?.name?:"UNCLASSIFIED")))
             if(read.current())_state.update{it.copy(catalog=previousCatalog?:it.catalog,
                 hiddenCatalog=if(previousCatalog!=null)previousHidden else emptySet(),
                 catalogStale=true,catalogError=(e as? MusicFailure)?.code?:MusicError.RESPONSE)}

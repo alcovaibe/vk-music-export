@@ -91,6 +91,36 @@ class MusicCatalogTest {
         assertEquals(listOf(playlist,album),catalog.lists)
     }
 
+    @Test fun cursorGapAuditSeparatesAlbumCoverageAndNeverTrustsDiagnosticTail()=runBlocking {
+        val playlists=(1L..303L).map{list(it,PlaylistKind.PLAYLIST)}
+        val albums=(304L..324L).map{list(it,PlaylistKind.ALBUM)}
+        val entries=playlists+albums
+        val calls=mutableListOf<Pair<Int,String?>>()
+        val api=object: MusicApi {
+            override suspend fun library(access: MusicAccess)=error("unused")
+            override suspend fun catalog(access: MusicAccess,owner: Long)=error("unused")
+            override suspend fun catalogPage(access: MusicAccess,owner: Long,offset: Int,startFrom: String?): NativeCatalog {
+                calls.add(offset to startFrom)
+                if(offset==324)return NativeCatalog(listOf(list(999,PlaylistKind.PLAYLIST)),341)
+                val page=entries.drop(offset).take(100)
+                return NativeCatalog(page,341,nextFrom=if(offset+page.size<324)"cursor-$offset" else null,cursorBased=true)
+            }
+            override suspend fun albumCatalogPage(access: MusicAccess,owner: Long,offset: Int)=NativeCatalog(albums,21)
+            override suspend fun playlist(access: MusicAccess,list: NativePlaylist)=error("unused")
+            override suspend fun media(access: MusicAccess,track: NativeTrack)=error("unused")
+        }
+        val catalog=MusicCatalog.load(api,MusicAccess("synthetic","CI/1"),12,inspectGap=true)
+        assertEquals(324,catalog.lists.size)
+        assertFalse(catalog.complete)
+        assertFalse(catalog.completeFor(PlaylistKind.PLAYLIST))
+        assertTrue(catalog.completeFor(PlaylistKind.ALBUM))
+        assertEquals(17,catalog.gapAudit!!.fields["gap"])
+        assertEquals(1,catalog.gapAudit!!.fields["tail_new"])
+        assertEquals(324 to null,calls.last())
+        assertEquals(5,calls.size)
+        assertFalse(catalog.lists.any{it.id==999L})
+    }
+
     @org.junit.Test fun downloadedCollectionsRemainInMainCatalogUnlessPendingFilterIsExplicit() {
         val album=NativePlaylist(12,7,"Album",1,null,null,null,1)
         val state=NativeMusicState(catalog=NativeCatalog(listOf(album),1),catalogSection=CatalogSection.ALBUMS,
