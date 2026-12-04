@@ -17,19 +17,33 @@ internal object MusicCatalog {
         guard()
         onPagination("all",all)
         var firstAlbumRetries=0
+        var albumScanIncomplete=false
         val first=try{MusicPagination.retryTransientPage(onRetry={firstAlbumRetries++}) {
             guard();api.albumCatalogPage(access,owner,0).also{guard()}
         }}catch(e: MusicFailure){
-            if(e.code in setOf(MusicError.METHOD,MusicError.DENIED))null else throw e
+            when(e.code) {
+                MusicError.METHOD,MusicError.DENIED -> null
+                // The unfiltered response is authoritative for playlists. A malformed
+                // optional album-filter response must not replace a complete catalog
+                // with a stale snapshot; keep album completeness explicitly unverified.
+                MusicError.RESPONSE,MusicError.INCOMPLETE -> {albumScanIncomplete=true;null}
+                else -> throw e
+            }
         }
-        val albums=first?.let{page->
-            MusicPagination.catalogCursor({offset,cursor->
-                guard()
-                (if(offset==0&&cursor==null)page else api.albumCatalogPage(access,owner,offset,cursor)
-                    ?:throw MusicFailure(MusicError.INCOMPLETE)).also{guard()}
-            }).let{result->result.copy(pagination=result.pagination?.let{stats->
-                stats.copy(retries=stats.retries+firstAlbumRetries)
-            })}
+        val albums=try{first?.let{page->
+                MusicPagination.catalogCursor({offset,cursor->
+                    guard()
+                    (if(offset==0&&cursor==null)page else api.albumCatalogPage(access,owner,offset,cursor)
+                        ?:throw MusicFailure(MusicError.INCOMPLETE)).also{guard()}
+                }).let{result->result.copy(pagination=result.pagination?.let{stats->
+                    stats.copy(retries=stats.retries+firstAlbumRetries)
+                })}
+            }
+        }catch(e: MusicFailure){
+            if(e.code in setOf(MusicError.RESPONSE,MusicError.INCOMPLETE)) {
+                albumScanIncomplete=true
+                null
+            } else throw e
         }
         albums?.let{onPagination("albums",it)}
         val merged=linkedMapOf<String,NativePlaylist>()
@@ -63,7 +77,7 @@ internal object MusicCatalog {
         val baseKeys=all.lists.mapTo(hashSetOf()){it.key}
         val missingFromBase=albums?.lists?.any{it.key !in baseKeys}==true ||
             (albums!=null&&albums.count>all.count)
-        val optionalAlbumsIncomplete=albums?.complete==false&&missingFromBase
+        val optionalAlbumsIncomplete=albumScanIncomplete||(albums?.complete==false&&missingFromBase)
         return NativeCatalog(current,maxOf(all.count,merged.size),
             all.complete&&!optionalAlbumsIncomplete,baseComplete=all.complete,
             optionalAlbumsIncomplete=optionalAlbumsIncomplete,
