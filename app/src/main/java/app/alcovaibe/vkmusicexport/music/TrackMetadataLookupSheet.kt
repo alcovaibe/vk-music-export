@@ -17,8 +17,8 @@ private fun metadataTime(seconds: Int)="${seconds/60}:${(seconds%60).toString().
 internal fun TrackMetadataLookupSheet(state: MetadataLookupState,onQuery:(String)->Unit,onSearch:(Int)->Unit,onPreview:(NativeTrack)->Unit,
     onConfirm:()->Unit,onBack:()->Unit,onStop:()->Unit,onDismiss:()->Unit) {
     val choice=state.choice
-    ModalBottomSheet(onDismissRequest=onDismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal=24.dp).padding(bottom=24.dp).testTag("metadata_lookup_sheet")) {
+    ModalBottomSheet(dragHandle=null,onDismissRequest=onDismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+        Column(Modifier.fillMaxWidth().padding(top=16.dp).padding(horizontal=24.dp).padding(bottom=24.dp).testTag("metadata_lookup_sheet")) {
             Text(if(state.phase==LookupPhase.CONFIRM)"Обновить название и версию?" else "Найти запись в ВК",style=MaterialTheme.typography.titleLarge)
             LazyColumn(Modifier.fillMaxWidth().weight(1f,fill=false).heightIn(max=460.dp).padding(top=12.dp).testTag("metadata_lookup_list"),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 state.target?.let{item {

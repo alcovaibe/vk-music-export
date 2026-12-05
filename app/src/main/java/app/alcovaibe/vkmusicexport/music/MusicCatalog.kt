@@ -11,7 +11,7 @@ internal enum class CatalogSection(val title: String,val kind: PlaylistKind?) {
 internal object MusicCatalog {
     /** The same server classification is used for the viewer and friends. */
     suspend fun load(api: MusicApi,access: MusicAccess,owner: Long,guard: suspend()->Unit={},personal: Boolean=true,partial:(NativeCatalog)->Unit={},
-        onPagination:(String,NativeCatalog)->Unit={_,_->},progress:(Int,Int)->Unit={_,_->}): NativeCatalog {
+        onPagination:(String,NativeCatalog)->Unit={_,_->},inspectGap: Boolean=false,progress:(Int,Int)->Unit={_,_->}): NativeCatalog {
         fun eligible(list: NativePlaylist)=!list.deleted&&(!personal||list.owner==owner||list.following!=false)
         val all=MusicPagination.catalogCursor({offset,cursor->guard();api.catalogPage(access,owner,offset,cursor).also{guard()}},progress,{part->partial(part.copy(lists=part.lists.filter(::eligible)))})
         guard()
@@ -71,6 +71,18 @@ internal object MusicCatalog {
             }
         }
         guard()
+        val explicitAlbumKeys=all.lists.filter{it.kind==PlaylistKind.ALBUM}.mapTo(hashSetOf()){it.key}
+        val albumFilterKeys=albums?.lists.orEmpty().mapTo(hashSetOf()){it.key}
+        val baseScan=all.pagination
+        val cleanCursorEnd=baseScan?.reason==CatalogStopReason.EARLY_END&&
+            baseScan.positions==baseScan.received&&baseScan.received==baseScan.unique
+        val gapAudit=CatalogGapAudit.inspect(all,albums,owner,personal,inspectGap,guard){offset,cursor->api.catalogPage(access,owner,offset,cursor)}
+        val confirmedAlbumCoverage=personal&&cleanCursorEnd&&albums?.complete==true&&albums.lists.size==albums.count&&
+            albums.lists.all{it.kind==PlaylistKind.ALBUM&&!it.typeConflict}&&
+            gapAudit?.contradictsAlbums!=true&&
+            all.lists.none{it.kind==PlaylistKind.UNKNOWN||it.typeConflict}&&albumFilterKeys.containsAll(explicitAlbumKeys)&&
+            current.none{it.kind==PlaylistKind.UNKNOWN||it.typeConflict}&&
+            all.lists.any{it.kind==PlaylistKind.PLAYLIST}
         // An incomplete optional album filter does not invalidate a complete unfiltered
         // response when EVERY album already received from that filter occurs in the base list.
         // If it exposes extra entries, retain the warning for albums and category downloads.
@@ -81,7 +93,8 @@ internal object MusicCatalog {
         return NativeCatalog(current,maxOf(all.count,merged.size),
             all.complete&&!optionalAlbumsIncomplete,baseComplete=all.complete,
             optionalAlbumsIncomplete=optionalAlbumsIncomplete,
-            pagination=all.pagination,albumsPagination=albums?.pagination)
+            pagination=all.pagination,albumsPagination=albums?.pagination,
+            albumCoverageConfirmed=confirmedAlbumCoverage,gapAudit=gapAudit)
     }
 
     fun visible(state: NativeMusicState,section: CatalogSection=state.catalogSection,onlyPending: Boolean=false)=

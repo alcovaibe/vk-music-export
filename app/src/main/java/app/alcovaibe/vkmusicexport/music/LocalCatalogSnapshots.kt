@@ -1,5 +1,6 @@
 package app.alcovaibe.vkmusicexport.music
 
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -36,6 +37,10 @@ internal class LocalCatalogSnapshots(private val store: AudioExportStore) {
             name==marker(account,row.key),MusicError.STORAGE)
         return row
     }
+    fun savedDescriptor(account: Long,key: String): LocalCatalogSnapshot? {
+        val name=marker(account,key)
+        return store.checkpoint(name)?.let{decode(account,name,it)}
+    }
     fun remember(account: Long,list: NativePlaylist,page: NativePage?=null) {
         val name=marker(account,list.key)
         store.updateCheckpoint(name){previousPayload->
@@ -58,12 +63,22 @@ internal class LocalCatalogSnapshots(private val store: AudioExportStore) {
             else NativeCatalog(lists,lists.size,complete=false,baseComplete=false)
         return LocalCatalogRead(account,catalog,retained.mapTo(linkedSetOf()){it.key},counts)
     }
+    /** Provider presence has a strict 100-record limit. Retain all memberships, batch only physical URIs. */
+    private suspend fun presenceBatched(rows: List<PublishedAudio>,
+        presence: suspend(List<PublishedAudio>)->Map<String,SavedAvailability>): Map<String,SavedAvailability> {
+        val hints=linkedMapOf<String,SavedAvailability>()
+        for(batch in rows.distinctBy{it.uri}.chunked(100)) {
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            hints.putAll(presence(batch))
+        }
+        return hints
+    }
     suspend fun available(account: Long,remote: NativeCatalog?=null,
         presence: suspend(List<PublishedAudio>)->Map<String,SavedAvailability>): LocalCatalogRead {
         val candidate=read(account,remote)
         if(candidate.retained.isEmpty())return candidate
         val rows=candidate.retained.associateWith{store.sourceFiles(ExportSource(account,"catalog",it))}
-        val hints=presence(rows.values.flatten().distinctBy{it.uri})
+        val hints=presenceBatched(rows.values.flatten(),presence)
         fun playable(row: PublishedAudio)=hints[row.uri] !in setOf(SavedAvailability.MISSING,SavedAvailability.CHANGED)
         val counts=candidate.counts.toMutableMap()
         val usable=rows.filter{(key,files)->
@@ -78,7 +93,7 @@ internal class LocalCatalogSnapshots(private val store: AudioExportStore) {
     suspend fun availablePlayback(account: Long,key: String,
         presence: suspend(List<PublishedAudio>)->Map<String,SavedAvailability>): LocalCollectionPlayback? {
         val local=playback(account,key)?:return null
-        val hints=presence(local.rows.distinctBy{it.uri})
+        val hints=presenceBatched(local.rows,presence)
         return local.copy(rows=local.rows.filter{hints[it.uri] !in setOf(SavedAvailability.MISSING,SavedAvailability.CHANGED)})
     }
     fun playback(account: Long,key: String): LocalCollectionPlayback? {

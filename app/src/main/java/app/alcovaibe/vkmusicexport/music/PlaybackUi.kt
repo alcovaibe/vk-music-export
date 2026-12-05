@@ -286,8 +286,8 @@ internal fun PlaybackScreen(state: PlaybackState,onDismiss:()->Unit,onDownload: 
             }
         }
     }
-    if(queue)ModalBottomSheet(onDismissRequest={queue=false}) {
-        Column(Modifier.fillMaxWidth().padding(horizontal=16.dp)) {
+    if(queue)ModalBottomSheet(dragHandle=null,onDismissRequest={queue=false}) {
+        Column(Modifier.fillMaxWidth().padding(top=16.dp).padding(horizontal=16.dp)) {
             Text("Очередь воспроизведения",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
             Text(QueueMode.from(state.shuffle, state.repeat).label,color=MaterialTheme.colorScheme.onSurfaceVariant)
             LazyColumn(Modifier.fillMaxWidth().heightIn(max=440.dp).testTag("playback_queue_list"),contentPadding=PaddingValues(vertical=12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {

@@ -74,6 +74,52 @@ class LocalCatalogDeviceTest {
             assertTrue(cache.read(12).catalog.lists.isEmpty());assertNull(cache.playback(12,album.key))
         }
     }
+    @Test fun largeLocalCatalogAndPlaybackBatchPhysicalPresenceWithoutLosingMembership()=fixture{context,_->
+        val album=list(8)
+        val tracks=(1..205).map{song.copy(id="12_$it")}
+        val page=NativePage(tracks,tracks.size)
+        val descriptor=album.withCount(tracks.size)
+        val rows=ExportLayout.playlist(page,descriptor,account=12).mapIndexed{index,task->
+            file(task).copy(uri="content://media/external/audio/media/${index+100}")
+        }
+        AudioExportStore(context).use{store->
+            rows.forEach(store::imported)
+            val cache=LocalCatalogSnapshots(store)
+            cache.remember(12,descriptor,page)
+            val batches=mutableListOf<Int>()
+            val provider:suspend(List<PublishedAudio>)->Map<String,SavedAvailability> = {files->
+                assertTrue(files.size<=100);batches.add(files.size)
+                files.associate{it.uri to SavedAvailability.UNKNOWN}
+            }
+            val local=cache.available(12,NativeCatalog(emptyList(),0),provider)
+            assertEquals(listOf(100,100,5),batches)
+            assertEquals(205,local.counts[descriptor.key])
+            assertEquals(setOf(descriptor.key),local.retained)
+            batches.clear()
+            assertEquals(205,cache.availablePlayback(12,descriptor.key,provider)!!.rows.size)
+            assertEquals(listOf(100,100,5),batches)
+            assertEquals(205,store.sourceFiles(ExportSource(12,"catalog",descriptor.key)).size)
+        }
+    }
+
+    @Test fun savedIndexKeepsLocalGroupsAndRepeatedMembershipsSeparateFromFlatFiles()=fixture{context,_->
+        val album=list(8)
+        val rows=tasks(album).map(::file)
+        val flat=file(ExportLayout.library(NativePage(listOf(song),1),false,12).single())
+            .copy(uri="content://media/external/audio/media/90")
+        AudioExportStore(context).use{store->
+            rows.reversed().forEach(store::imported)
+            store.imported(flat)
+            LocalCatalogSnapshots(store).remember(12,album,NativePage(listOf(song,song),2))
+            val index=SavedCollectionIndex.read(store)
+            assertEquals(setOf(flat.uri),index.myUris)
+            val group=index.groups.single()
+            assertEquals(SavedCategory.ALBUMS,group.kind)
+            assertEquals(rows.map{it.taskKey},group.rows.map{it.taskKey})
+            assertEquals(listOf(1,2),savedCollectionPlayback(group.entries(emptyMap()),group.title).map{it.saved!!.occurrence})
+        }
+    }
+
     @Test fun malformedDescriptorNeverDeletesMembershipOrExposesAnotherAccountSnapshot()=fixture{context,root->
         val album=list(8);val row=file(tasks(album).first())
         val original=File(root,"user-original.mp3").apply{writeBytes(byteArrayOf(7,8,9))}

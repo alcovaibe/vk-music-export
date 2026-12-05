@@ -18,6 +18,8 @@ internal fun AboutAppPage(onBack: ()->Unit) {
     var legalPage by rememberSaveable {mutableStateOf<String?>(null)}
     var selectedComponent by rememberSaveable {mutableStateOf<String?>(null)}
     when(legalPage) {
+        "privacy" -> LegalInformationPage("Данные и доступ к ВК","privacy","privacy_screen",
+            onBack={legalPage=null})
         "licenses" -> LicenseMenuPage(onBack={legalPage=null},
             onApplication={legalPage="app_license"},onComponents={legalPage="components"})
         "app_license" -> LegalInformationPage("Лицензия приложения","app_license","license_app_screen",
@@ -48,8 +50,6 @@ internal fun AboutAppPage(onBack: ()->Unit) {
                     }
                 }
             }
-            // Keep the existing privacy sheet and its dismissal behavior unchanged.
-            if(legalPage=="privacy")LegalInformationSheet("privacy"){legalPage=null}
         }
     }
 }

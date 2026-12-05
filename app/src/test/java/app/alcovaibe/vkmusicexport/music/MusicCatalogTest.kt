@@ -91,6 +91,84 @@ class MusicCatalogTest {
         assertEquals(listOf(playlist,album),catalog.lists)
     }
 
+    @Test fun cursorGapAuditSeparatesAlbumCoverageAndNeverTrustsDiagnosticTail()=runBlocking {
+        val playlists=(1L..303L).map{list(it,PlaylistKind.PLAYLIST)}
+        val albums=(304L..324L).map{list(it,PlaylistKind.ALBUM)}
+        val entries=playlists+albums
+        val calls=mutableListOf<Pair<Int,String?>>()
+        val api=object: MusicApi {
+            override suspend fun library(access: MusicAccess)=error("unused")
+            override suspend fun catalog(access: MusicAccess,owner: Long)=error("unused")
+            override suspend fun catalogPage(access: MusicAccess,owner: Long,offset: Int,startFrom: String?): NativeCatalog {
+                calls.add(offset to startFrom)
+                if(offset==324)return NativeCatalog(listOf(list(999,PlaylistKind.PLAYLIST)),341)
+                val page=entries.drop(offset).take(100)
+                return NativeCatalog(page,341,nextFrom=if(offset+page.size<324)"cursor-$offset" else null,cursorBased=true)
+            }
+            override suspend fun albumCatalogPage(access: MusicAccess,owner: Long,offset: Int)=NativeCatalog(albums,21)
+            override suspend fun playlist(access: MusicAccess,list: NativePlaylist)=error("unused")
+            override suspend fun media(access: MusicAccess,track: NativeTrack)=error("unused")
+        }
+        val catalog=MusicCatalog.load(api,MusicAccess("synthetic","CI/1"),12,inspectGap=true)
+        assertEquals(324,catalog.lists.size)
+        assertFalse(catalog.complete)
+        assertFalse(catalog.completeFor(PlaylistKind.PLAYLIST))
+        assertTrue(catalog.completeFor(PlaylistKind.ALBUM))
+        assertEquals(17,catalog.gapAudit!!.fields["gap"])
+        assertEquals(1,catalog.gapAudit!!.fields["tail_new"])
+        assertEquals(324 to null,calls.last())
+        assertEquals(5,calls.size)
+        assertFalse(catalog.lists.any{it.id==999L})
+    }
+
+    @Test fun gapAuditFlagsUnknownAlbumAndDoesNotRetrySafetyFailure()=runBlocking {
+        val base=NativeCatalog(listOf(list(1,PlaylistKind.PLAYLIST)),18,false,
+            pagination=CatalogPaginationStats(1,1,1,1,18,CatalogStopReason.EARLY_END,0))
+        val albums=NativeCatalog(emptyList(),0)
+        val audit=CatalogGapAudit.inspect(base,albums,12,true,true,{}){_,_->
+            NativeCatalog(listOf(list(2,PlaylistKind.ALBUM)),18)
+        }
+        assertTrue(audit!!.contradictsAlbums)
+        assertEquals(1,audit.fields["tail_new_albums"])
+        var calls=0
+        try {
+            CatalogGapAudit.inspect(base,albums,12,true,true,{}){_,_->calls++;throw MusicFailure(MusicError.RATE_LIMIT)}
+            fail("Expected safety stop")
+        }catch(e: MusicFailure){assertEquals(MusicError.RATE_LIMIT,e.code)}
+        assertEquals(1,calls)
+    }
+
+    @Test fun gapAuditFollowsReturnedCursorWithoutAddingDuplicateObjectsOrLooping()=runBlocking {
+        val known=list(1,PlaylistKind.PLAYLIST)
+        val base=NativeCatalog(listOf(known),18,false,
+            pagination=CatalogPaginationStats(1,1,1,1,18,CatalogStopReason.EARLY_END,0))
+        val calls=mutableListOf<Pair<Int,String?>>()
+        val audit=CatalogGapAudit.inspect(base,null,12,true,true,{}){offset,cursor->
+            calls.add(offset to cursor)
+            if(cursor==null)NativeCatalog(listOf(known),18,nextFrom="synthetic-next")
+            else NativeCatalog(listOf(known,list(2,PlaylistKind.PLAYLIST)),18,nextFrom="synthetic-next")
+        }!!
+        assertEquals(listOf(1 to null,2 to "synthetic-next"),calls)
+        assertEquals(2,audit.fields["tail_pages"])
+        assertEquals(1,audit.fields["tail_new"])
+        assertEquals(1,audit.fields["tail_known"])
+        assertEquals("REPEATED_CURSOR",audit.fields["tail_stop_reason"])
+        assertFalse(audit.fields.values.contains("synthetic-next"))
+    }
+
+    @Test fun gapAuditStopsAfterTwoKnownOnlyPages()=runBlocking {
+        val known=list(1,PlaylistKind.PLAYLIST)
+        val base=NativeCatalog(listOf(known),18,false,
+            pagination=CatalogPaginationStats(1,1,1,1,18,CatalogStopReason.EARLY_END,0))
+        var calls=0
+        val audit=CatalogGapAudit.inspect(base,null,12,true,true,{}){_,_->
+            calls++;NativeCatalog(listOf(known),18,nextFrom="synthetic-$calls")
+        }!!
+        assertEquals(2,calls)
+        assertEquals("KNOWN_ONLY",audit.fields["tail_stop_reason"])
+        assertEquals(0,audit.fields["tail_new"])
+    }
+
     @org.junit.Test fun downloadedCollectionsRemainInMainCatalogUnlessPendingFilterIsExplicit() {
         val album=NativePlaylist(12,7,"Album",1,null,null,null,1)
         val state=NativeMusicState(catalog=NativeCatalog(listOf(album),1),catalogSection=CatalogSection.ALBUMS,

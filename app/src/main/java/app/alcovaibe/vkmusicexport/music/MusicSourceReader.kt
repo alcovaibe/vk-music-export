@@ -29,10 +29,10 @@ internal class MusicSourceReader(private val api: MusicApi,private val cache: Ex
     }
     suspend fun catalog(access: MusicAccess,viewer: Long,owner: Long=viewer,force: Boolean=false,personal: Boolean=true,
         guard:suspend()->Unit={},partial:(NativeCatalog)->Unit={},onPagination:(String,NativeCatalog)->Unit={_,_->},
-        progress:(Int,Int)->Unit={_,_->}): NativeCatalog {
+        inspectGap: Boolean=false,progress:(Int,Int)->Unit={_,_->}): NativeCatalog {
         active(guard);val lease=lease(viewer,access)
         if(!force)cache.catalog(lease,null,owner)?.let{partial(it);return it}
-        val result=MusicCatalog.load(api,access,owner,guard={active(guard)},personal=personal,partial=partial,onPagination=onPagination,progress=progress)
+        val result=MusicCatalog.load(api,access,owner,guard={active(guard)},personal=personal,partial=partial,onPagination=onPagination,inspectGap=inspectGap,progress=progress)
         active(guard);cache.rememberCatalog(lease,result,owner);return result
     }
 }

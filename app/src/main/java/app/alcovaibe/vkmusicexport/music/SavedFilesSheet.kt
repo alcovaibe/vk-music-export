@@ -14,8 +14,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun SavedFilesSheet(state: SavedFilesState,onCheck: ()->Unit,onSearch: ()->Unit,onSelect: (PublishedAudio)->Unit,
     onConfirm: ()->Unit,onForget: (PublishedAudio)->Unit,onConfirmForget: ()->Unit,onBack: ()->Unit,onStop: ()->Unit,onDismiss: ()->Unit) {
-    ModalBottomSheet(onDismissRequest=onDismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal=24.dp).padding(bottom=24.dp).testTag("saved_files_sheet")) {
+    ModalBottomSheet(dragHandle=null,onDismissRequest=onDismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+        Column(Modifier.fillMaxWidth().padding(top=16.dp).padding(horizontal=24.dp).padding(bottom=24.dp).testTag("saved_files_sheet")) {
             Text("Проверка сохранённых файлов",style=MaterialTheme.typography.titleLarge)
             if(state.running) {
                 LinearProgressIndicator(Modifier.fillMaxWidth().padding(top=12.dp))

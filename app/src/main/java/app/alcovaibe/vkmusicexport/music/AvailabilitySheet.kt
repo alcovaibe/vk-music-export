@@ -12,8 +12,8 @@ import androidx.compose.ui.unit.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AvailabilitySheet(state: AvailabilityState,onCheck:()->Unit,onStop:()->Unit,onDismiss:()->Unit) {
-    ModalBottomSheet(onDismissRequest=onDismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal=24.dp).padding(bottom=24.dp).testTag("availability_sheet")) {
+    ModalBottomSheet(dragHandle=null,onDismissRequest=onDismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+        Column(Modifier.fillMaxWidth().padding(top=16.dp).padding(horizontal=24.dp).padding(bottom=24.dp).testTag("availability_sheet")) {
             Text("Доступность треков ВК",style=MaterialTheme.typography.titleLarge)
             LazyColumn(Modifier.fillMaxWidth().weight(1f,fill=false).heightIn(max=460.dp).padding(top=12.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 item{Text("Проверим точные ID пропущенных записей и ограничения в библиотеке. Аудио не скачивается. Используется текущий аккаунт и соединение, в том числе за пределами России и Беларуси. Страна регистрации профиля неизвестна приложению и сама по себе не подтверждает доступ.",style=MaterialTheme.typography.bodySmall)}

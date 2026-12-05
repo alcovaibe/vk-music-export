@@ -91,10 +91,12 @@ internal data class NativeCatalog(
     /** Unfiltered pages did not account for items seen in an incomplete album-only response. */
     val optionalAlbumsIncomplete: Boolean=false,
     val pagination: CatalogPaginationStats?=null,
-    val albumsPagination: CatalogPaginationStats?=null
+    val albumsPagination: CatalogPaginationStats?=null,
+    val albumCoverageConfirmed: Boolean=false,
+    val gapAudit: CatalogGapAudit?=null
 ) {
     fun completeFor(kind: PlaylistKind?): Boolean =
-        baseComplete && (kind!=PlaylistKind.ALBUM || !optionalAlbumsIncomplete)
+        if(kind==PlaylistKind.ALBUM) !optionalAlbumsIncomplete&&(baseComplete||albumCoverageConfirmed) else baseComplete
     override fun toString()="NativeCatalog([metadata omitted])"
 }
 internal data class NativeProbe(val owner: Long, val library: NativePage)

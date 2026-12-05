@@ -14,8 +14,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun LibraryRemovalSheet(state: LibraryRemovalState,onConfirm: ()->Unit,onDismiss: ()->Unit) {
     if(!state.visible)return
-    ModalBottomSheet(onDismissRequest=onDismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal=24.dp).padding(bottom=24.dp).testTag("library_removal_sheet")) {
+    ModalBottomSheet(dragHandle=null,onDismissRequest=onDismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+        Column(Modifier.fillMaxWidth().padding(top=16.dp).padding(horizontal=24.dp).padding(bottom=24.dp).testTag("library_removal_sheet")) {
             Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 Text(if(state.phase==LibraryRemovalPhase.CONFIRM)"Удалить из «Моей музыки» ВК?" else "Удаление из ВК",style=MaterialTheme.typography.titleLarge)
                 state.track?.let{Text("${it.artist} — ${it.displayTitle}")}

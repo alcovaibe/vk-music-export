@@ -12,7 +12,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.KeyboardActions
@@ -258,7 +260,42 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
     }
     val localError by model.savedLibraryError.collectAsState()
     val savedRefreshing by model.savedLibraryRefreshing.collectAsState()
+    val membershipRevision by SavedLibraryChanges.revision.collectAsState()
+    var savedCategory by rememberSaveable{mutableStateOf(SavedCategory.MUSIC)}
+    var savedSelected by rememberSaveable{mutableStateOf<String?>(null)}
+    var savedToolsExpanded by rememberSaveable{mutableStateOf(false)}
+    val savedIndexResult by produceState<Result<SavedCollectionIndex>?>(null,destination,membershipRevision,savedRefreshing) {
+        if(destination==MusicDestination.SAVED){
+            value=try{Result.success(model.savedCollectionIndex())}
+            catch(e: kotlinx.coroutines.CancellationException){throw e}
+            catch(e: Exception){Result.failure(e)}
+        }else value=null
+    }
+    val savedIndex=savedIndexResult?.getOrNull()
+    val physicalByUri=remember(localFiles){localFiles.associateBy{it.file.uri}}
+    val savedGroups=remember(savedIndex,savedCategory,savedSort,physicalByUri){
+        val groups=savedIndex?.groups.orEmpty().filter{it.kind==savedCategory}
+        when(savedSort){
+            SavedMusicSort.TITLE->groups.sortedWith{left,right->SavedMusicSorting.titles.compare(left.title,right.title)}
+            SavedMusicSort.NEWEST->groups.sortedByDescending{group->group.rows.maxOfOrNull{physicalByUri[it.uri]?.downloadedOrder?:0L}?:0L}
+        }
+    }
+    val selectedSavedGroup=savedGroups.firstOrNull{it.id==savedSelected}
+    val displayedSavedRows=remember(savedIndex,localFiles,selectedSavedGroup,physicalByUri,savedCategory) {
+        if(selectedSavedGroup!=null)selectedSavedGroup.entries(physicalByUri)
+        else if(savedCategory==SavedCategory.MUSIC)localFiles.filter{savedIndex==null||it.file.uri in savedIndex.myUris}
+        else emptyList()
+    }
+    val displayedSavedPlayback=remember(displayedSavedRows,savedGroups,selectedSavedGroup,physicalByUri,savedCategory) {
+        when {
+            selectedSavedGroup!=null->savedCollectionPlayback(displayedSavedRows,selectedSavedGroup.title)
+            savedCategory==SavedCategory.MUSIC->PlaybackLists.saved(displayedSavedRows)
+            else->savedGroups.flatMap{savedCollectionPlayback(it.entries(physicalByUri),it.title)}
+        }
+    }
+    val savedScroll=key(savedCategory,savedSelected){rememberLazyListState()}
     LaunchedEffect(destination) {if(destination==MusicDestination.SAVED)model.refreshSavedLibrary()}
+    LaunchedEffect(savedIndex,savedSelected){if(savedIndex!=null&&savedSelected!=null&&selectedSavedGroup==null)savedSelected=null}
 
     LaunchedEffect(state.initialized,state.busy) {if(state.initialized&&state.configured&&(state.probe==null||state.readSessionId==null)&&!state.busy&&state.error==null)model.openInitialMusic()}
     LaunchedEffect(state.stage) {if(state.stage=="browser_auth")accessOpen=true}
@@ -319,6 +356,7 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
             destination==MusicDestination.DOWNLOADS->{destination=downloadsOrigin;model.dismissDownloads()}
             showingLink->model.dismissMusicLink()
             destination==MusicDestination.FRIENDS&&friendState.user!=null->model.friends.back()
+            destination==MusicDestination.SAVED&&savedSelected!=null->savedSelected=null
             destination!=MusicDestination.LIBRARY->destination=MusicDestination.LIBRARY
             category==LibraryCategory.ARTISTS&&artists.album!=null->model.backFromArtist()
             category==LibraryCategory.ARTISTS&&artists.selected!=null->{
@@ -398,7 +436,7 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
     else MusicLibraryScaffold(
         title=if (collection != null) (if (collapsed) collection.title else "") else when(destination) {
             MusicDestination.SEARCH->if (showingLink) musicLink.music?.list?.title ?: "Музыка по ссылке" else "Поиск музыки"
-            MusicDestination.SAVED->"Сохранённое"
+            MusicDestination.SAVED->selectedSavedGroup?.title?:"Сохранённое"
             MusicDestination.DOWNLOADS->"Загрузки"
             MusicDestination.FRIENDS->if(friendState.playlist!=null)when(friendState.playlist?.kind){PlaylistKind.ALBUM->"Альбом";PlaylistKind.UNKNOWN->"Подборка";else->"Плейлист"} else if(friendState.user!=null)"Профиль друга" else "Друзья"
             else -> if (category == LibraryCategory.ARTISTS) {
@@ -418,6 +456,7 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
         tag=when(destination){MusicDestination.DOWNLOADS->"downloads_screen";MusicDestination.SEARCH->"music_search_screen";else->"native_music_screen"},
         listIdentity=when {
             showingLink -> "vk-link:${musicLink.request}"
+            destination==MusicDestination.SAVED -> "saved:$savedCategory:$savedSelected"
             destination==MusicDestination.DOWNLOADS -> "downloads:${queue.queueId}:$downloadsTab:$downloadsOffset"
             destination==MusicDestination.FRIENDS -> "friends:${friendState.user?.id}:${friendState.playlist?.key}"
             artistRoute -> "artist:${artists.selected?.id}:${artists.queue}:${artists.album?.key}"
@@ -427,12 +466,13 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
             collection != null -> collectionScroll
             destination == MusicDestination.SEARCH && !showingLink -> searchScroll
             destination == MusicDestination.LIBRARY && !artistRoute -> catalogScroll
+            destination==MusicDestination.SAVED -> savedScroll
             destination==MusicDestination.DOWNLOADS -> downloadsScroll
             destination==MusicDestination.FRIENDS&&friendState.user==null -> friendsRootScroll
             artistProfile -> artistScroll
             else -> null
         },
-        onBack=::back,showBack=destination==MusicDestination.SEARCH||destination==MusicDestination.DOWNLOADS||destination==MusicDestination.FRIENDS&&friendState.user!=null||destination==MusicDestination.LIBRARY&&(state.selected!=null||category==LibraryCategory.ARTISTS&&artists.selected!=null),
+        onBack=::back,showBack=destination==MusicDestination.SAVED&&savedSelected!=null||destination==MusicDestination.SEARCH||destination==MusicDestination.DOWNLOADS||destination==MusicDestination.FRIENDS&&friendState.user!=null||destination==MusicDestination.LIBRARY&&(state.selected!=null||category==LibraryCategory.ARTISTS&&artists.selected!=null),
         menuItems={closeMenu->
             collection?.let { list ->
                 VkMusicLinks.collectionUrl(list)?.let { url ->
@@ -444,7 +484,8 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
                 if (!artistRoute && destination == MusicDestination.LIBRARY)
                     DropdownMenuItem(text={Text("Порядок треков")},onClick={closeMenu();sortOpen=true})
             }
-            DropdownMenuItem(text={Text(if(destination==MusicDestination.FRIENDS)"Обновить" else "Обновить библиотеку")},enabled=state.configured&&!state.busy&&!backgroundCheck&&!friendState.busy,onClick={closeMenu();if(destination==MusicDestination.FRIENDS)model.friends.refresh()else model.checkAccess()})
+            if(destination==MusicDestination.SAVED)DropdownMenuItem(text={Text("Обновить сохранённое")},onClick={closeMenu();model.refreshSavedLibrary()})
+            else DropdownMenuItem(text={Text(if(destination==MusicDestination.FRIENDS)"Обновить" else "Обновить библиотеку")},enabled=state.configured&&!state.busy&&!backgroundCheck&&!friendState.busy,onClick={closeMenu();if(destination==MusicDestination.FRIENDS)model.friends.refresh()else model.checkAccess()})
             DropdownMenuItem(text={Text("Обновления приложения")},modifier=Modifier.testTag("open_app_updates"),onClick={closeMenu();if(destination==MusicDestination.DOWNLOADS){destination=downloadsOrigin;model.dismissDownloads()};onUpdates()})
             HorizontalDivider()
         }) {
@@ -523,45 +564,78 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
                 onOpenSaved=::openFile,canOpenSaved=savedListeningAllowed,safety=accountSafety,
                 onManageSafety={accessOpen=true},onAnonymousReport={model.shareExportReport(context,true)})
         }else if(destination==MusicDestination.SAVED) {
-            item("saved_tools") {Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                Text("Music/VK Music Export",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Инструменты",style=MaterialTheme.typography.titleMedium)
-                OutlinedButton(enabled=state.initialized&&!state.busy&&!backgroundCheck&&!queueWorking,onClick=model::showArtwork,
-                    modifier=Modifier.fillMaxWidth().testTag("saved_artwork")){Text("Добавить обложки к сохранённым")}
-                OutlinedButton(enabled=state.initialized&&!state.busy&&!backgroundCheck&&!queueWorking,onClick=model::showTrackMetadata,
-                    modifier=Modifier.fillMaxWidth().testTag("saved_track_metadata")){Text("Обновить названия и пометки")}
-                OutlinedButton(enabled=state.initialized&&!state.busy&&!backgroundCheck&&!queueWorking,onClick=model::showSavedFiles,
-                    modifier=Modifier.fillMaxWidth().testTag("saved_file_recovery")){Text("Проверить сохранённые файлы")}
-                Text("Файлы: ${localFiles.size}",style=MaterialTheme.typography.titleMedium)
-                TextButton(onClick={savedSortOpen=true},modifier=Modifier.testTag("saved_sort")){Text(savedSort.title)}
-                Text("Копии остаются здесь после удаления музыки из ВК. Проверка целостности доступна в инструментах.",style=MaterialTheme.typography.bodySmall)
-                if(savedRefreshing)LinearProgressIndicator(Modifier.fillMaxWidth().testTag("saved_library_refreshing"))
-                if(localError)Text("Не удалось прочитать список файлов. Повтори обновление.",color=MaterialTheme.colorScheme.error)
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick=model::refreshSavedLibrary,shape=RoundedCornerShape(14.dp),contentPadding=PaddingValues(horizontal=8.dp,vertical=12.dp),
-                        modifier=Modifier.weight(1f).fillMaxHeight().testTag("refresh_saved_music")) {
-                        Icon(Icons.Default.Refresh,null,Modifier.size(18.dp));Spacer(Modifier.width(6.dp));Text("Обновить сохранённое",maxLines=2)
+            item("saved_header") {
+                Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                    LazyRow(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.fillMaxWidth().testTag("saved_categories")) {
+                        itemsIndexed(SavedCategory.entries,key={_,value->value.name}){_,value->
+                            FilterChip(selected=savedCategory==value,onClick={savedCategory=value;savedSelected=null},
+                                label={Text(value.title)},modifier=Modifier.testTag("saved_category_"+value.name))
+                        }
                     }
-                    FilledTonalButton(onClick={PlaybackRuntime.play(context,savedPlayback)},enabled=savedPlayback.isNotEmpty()&&savedListeningAllowed,shape=RoundedCornerShape(14.dp),
-                        contentPadding=PaddingValues(horizontal=8.dp,vertical=12.dp),modifier=Modifier.weight(1f).fillMaxHeight().testTag("play_saved_music")) {
-                        Icon(PlayerPlayIcon,null,Modifier.size(18.dp));Spacer(Modifier.width(6.dp));Text("Воспроизвести",maxLines=2)
+                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Text(when {
+                            selectedSavedGroup!=null->"Сохранено позиций: ${displayedSavedRows.size}"
+                            savedCategory==SavedCategory.MUSIC->"Файлы: ${displayedSavedRows.size}"
+                            else->"Подборки: ${savedGroups.size}"
+                        },Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
+                        FilledTonalIconButton(onClick=model::refreshSavedLibrary,
+                            modifier=Modifier.testTag("refresh_saved_music")){Icon(Icons.Default.Refresh,"Обновить сохранённое")}
+                        FilledTonalIconButton(onClick={PlaybackRuntime.play(context,displayedSavedPlayback)},
+                            enabled=displayedSavedPlayback.isNotEmpty()&&savedListeningAllowed,
+                            modifier=Modifier.testTag("play_saved_music")){Icon(PlayerPlayIcon,"Воспроизвести")}
                     }
-                }
-                if(localFiles.isEmpty()&&!localError)Text("Скачанная музыка появится здесь.")
-            }}
-            itemsIndexed(localFiles,key={_,row->"saved_${row.file.uri}"}){i,entry->
-                val row=entry.file
-                Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                    MusicTrackRow(row.track,i+1,saved=row.takeIf{entry.playable},onOpen=if(entry.playable&&savedListeningAllowed)({openFile(row)})else null, onShare=shareTrack(row.track))
-                    if(entry.availability==SavedAvailability.UNKNOWN)Text("Доступность проверяется в фоне. Можно запустить трек.",style=MaterialTheme.typography.bodySmall)
-                    if(!entry.playable)Text("${row.displayName}: файл недоступен или размер изменился. Открой проверку сохранённых файлов.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.error)
+                    if(selectedSavedGroup==null)TextButton(onClick={savedSortOpen=true},modifier=Modifier.testTag("saved_sort")){
+                        Text(savedSort.title);Icon(Icons.Default.KeyboardArrowDown,"Выбрать порядок",Modifier.size(18.dp))
+                    }
+                    if(savedRefreshing||savedIndexResult==null)LinearProgressIndicator(Modifier.fillMaxWidth().testTag("saved_library_refreshing"))
+                    if(localError||savedIndexResult?.isFailure==true)Text("Не удалось прочитать список файлов или подборок. Повтори обновление.",color=MaterialTheme.colorScheme.error)
+                    if(selectedSavedGroup==null) {
+                        TextButton(onClick={savedToolsExpanded=!savedToolsExpanded},
+                            modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("saved_tools_toggle")) {
+                            Text("Инструменты",Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
+                            Icon(if(savedToolsExpanded)Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                                if(savedToolsExpanded)"Свернуть инструменты" else "Развернуть инструменты")
+                        }
+                        if(savedToolsExpanded) {
+                            OutlinedButton(enabled=state.initialized&&!state.busy&&!backgroundCheck&&!queueWorking,onClick=model::showArtwork,
+                                modifier=Modifier.fillMaxWidth().testTag("saved_artwork")){Text("Добавить обложки к сохранённым")}
+                            OutlinedButton(enabled=state.initialized&&!state.busy&&!backgroundCheck&&!queueWorking,onClick=model::showTrackMetadata,
+                                modifier=Modifier.fillMaxWidth().testTag("saved_track_metadata")){Text("Обновить названия и пометки")}
+                            OutlinedButton(enabled=state.initialized&&!state.busy&&!backgroundCheck&&!queueWorking,onClick=model::showSavedFiles,
+                                modifier=Modifier.fillMaxWidth().testTag("saved_file_recovery")){Text("Проверить сохранённые файлы")}
+                        }
+                    }
+                    if(selectedSavedGroup==null&&savedCategory==SavedCategory.MUSIC&&displayedSavedRows.isEmpty()&&!localError&&!savedRefreshing)
+                        Text("Скачанная музыка появится здесь.")
+                    if(selectedSavedGroup==null&&savedCategory!=SavedCategory.MUSIC&&savedGroups.isEmpty()&&savedIndexResult?.isSuccess==true)
+                        Text("Сохранённых подборок в этом разделе пока нет.")
                 }
             }
-            if(queue.recent.isNotEmpty())item("recent") {Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            if(savedCategory!=SavedCategory.MUSIC&&selectedSavedGroup==null) {
+                itemsIndexed(savedGroups,key={_,group->"saved_group_"+group.id}){_,group->
+                    val count=group.rows.size
+                    val label=group.expected?.let{"Сохранено позиций: $count/$it"}?:"Сохранено позиций: $count"
+                    MusicCollectionRow(group.title,label,true,tag="saved_collection_"+group.id){savedSelected=group.id}
+                }
+            }else {
+                itemsIndexed(displayedSavedRows,key={i,row->"saved_${i}_${row.file.taskKey}"}){i,entry->
+                    val row=entry.file
+                    val onOpen:(()->Unit)?=if(entry.playable&&savedListeningAllowed)({
+                        val index=displayedSavedRows.take(i).count{it.playable}
+                        PlaybackRuntime.play(context,displayedSavedPlayback,index)
+                    })else null
+                    Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        MusicTrackRow(row.track,i+1,saved=row.takeIf{entry.playable},onOpen=onOpen,onShare=shareTrack(row.track))
+                        if(entry.availability==SavedAvailability.UNKNOWN)Text("Доступность проверяется в фоне. Можно запустить трек.",style=MaterialTheme.typography.bodySmall)
+                        if(!entry.playable)Text("${row.displayName}: файл недоступен или размер изменился.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.error)
+                    }
+                }
+            }
+            if(savedCategory==SavedCategory.MUSIC&&savedSelected==null&&queue.recent.isNotEmpty())item("recent") {Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 RecentFilesHeading(enabled=!state.busy&&!backgroundCheck,onClear=model::clearRecentFiles)
                 queue.recent.forEach{row->TextButton(enabled=savedListeningAllowed,onClick={openFile(row)}){Text(row.displayName)}}
             }}
-            if(legacy.files.isNotEmpty())item("legacy") {Column {
+            if(savedCategory==SavedCategory.MUSIC&&savedSelected==null&&legacy.files.isNotEmpty())item("legacy") {Column {
                 Text("Сохранения старой версии",style=MaterialTheme.typography.titleMedium)
                 legacy.message?.let{Text(it)};legacyMessage?.let{Text(it)}
                 legacy.files.forEach{file->TextButton(onClick={legacySelection=file.name;legacyExport.launch(file.name)}){Text("Сохранить копию: ${file.name}")}}
@@ -643,7 +717,7 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
                     MusicCollectionRow(artist.name,"В подписках",!artists.busy||artists.loaded,artist=true,photo=artist.photo,tag="followed_artist_${artist.id}"){model.selectArtist(artist)}
                 }
             }else {
-                if(collection == null && (state.probe!=null||state.localCatalogAccount!=null))item("library_actions") {Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                if(collection == null && state.probe!=null)item("library_actions") {Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
                         Text(state.selected?.title?:if(category==LibraryCategory.TRACKS)state.probe?.library?.count?.let{"$it треков"}?:"Моя музыка ещё не проверена" else category.label,Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
                         TextButton(enabled=!state.busy,onClick={sortOpen=true},modifier=Modifier.testTag("library_sort")) {
@@ -720,7 +794,6 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
                     itemsIndexed(lists,key={_,list->"catalog_${list.key}"}){_,list->
                         val localCount=state.localCounts[list.key]?:0
                         val status=when {
-                            list.key in state.localCatalogKeys->"Сохранено позиций: $localCount · ВК не подтверждена"
                             list.key in state.hiddenCatalog->"Offline"
                             localCount in 1 until list.count->"Частично сохранено: $localCount/${list.count}"
                             localCount>0->"Сохранено позиций: $localCount · требуется проверка"
@@ -768,10 +841,10 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
                 if (change is CollectionChange.Move) selectedSort = MusicLibrarySort.DEFAULT
                 model.changeCollection(collection,collectionPage,change)
             })
-        if (deletingCollection) AlertDialog(onDismissRequest={deletingCollection=false},
-            title={Text("Удалить «${collection.title}»?")}, text={Text("Подборка будет удалена из ВК.")},
-            confirmButton={TextButton(onClick={deletingCollection=false;model.changeCollection(collection,collectionPage,CollectionChange.Delete)}) { Text("Удалить") }},
-            dismissButton={TextButton(onClick={deletingCollection=false}) { Text("Отмена") }})
+        if (deletingCollection) CollectionDeleteSheet(collection,busy=state.busy,
+            onDismiss={deletingCollection=false},onConfirm={
+                deletingCollection=false;model.changeCollection(collection,collectionPage,CollectionChange.Delete)
+            })
     }
     if(duplicates.visible)DuplicatesSheet(duplicates,model::findDuplicates,model::requestDuplicateRemoval,model::confirmDuplicateRemoval,
         model::cancelDuplicateRemoval,model::skipDuplicate,model::pauseDuplicateCheck,model::dismissDuplicates)
@@ -787,7 +860,7 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
         model::confirmMetadataReplacement,model::backMetadataReplacement,model::cancel,model::dismissMetadataLookup)
     if(lookup.visible)ArtworkLookupSheet(lookup,model::artworkLookupQuery,model::findArtworkReplacement,model::previewArtworkReplacement,
         model::confirmArtworkReplacement,model::backArtworkReplacement,model::cancel,model::dismissArtworkLookup)
-    if(savedSortOpen)ModalBottomSheet(onDismissRequest={savedSortOpen=false},modifier=Modifier.testTag("saved_sort_sheet")) {
+    if(savedSortOpen)ModalBottomSheet(dragHandle=null,onDismissRequest={savedSortOpen=false},modifier=Modifier.testTag("saved_sort_sheet")) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             Text("Сортировка сохранённого",style=MaterialTheme.typography.titleLarge)
             SavedMusicSort.entries.forEach{choice->
@@ -798,8 +871,8 @@ internal fun NativeMusicPanel(model: NativeMusicViewModel,visible: Boolean,onDis
             }
         }
     }
-    if(sortOpen)ModalBottomSheet(onDismissRequest={sortOpen=false},modifier=Modifier.testTag("library_sort_sheet")) {
-        Column(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp)) {
+    if(sortOpen)ModalBottomSheet(dragHandle=null,onDismissRequest={sortOpen=false},modifier=Modifier.testTag("library_sort_sheet")) {
+        Column(Modifier.fillMaxWidth().padding(top=16.dp).padding(horizontal=16.dp,vertical=12.dp)) {
             Text("Сортировка",style=MaterialTheme.typography.titleLarge)
             sortChoices.forEach{choice->
                 TextButton(onClick={selectedSort=choice;sortPreferences.edit().putString(sortContext,choice.name).apply();sortOpen=false},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("sort_${choice.name}")) {

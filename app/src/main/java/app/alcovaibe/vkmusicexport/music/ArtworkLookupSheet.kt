@@ -23,8 +23,8 @@ internal fun ArtworkLookupSheet(state: ArtworkLookupState,onQuery:(String)->Unit
     onConfirm:()->Unit,onBack:()->Unit,onStop:()->Unit,onDismiss:()->Unit) {
     val target=state.target
     val choice=state.choice
-    ModalBottomSheet(onDismissRequest=onDismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal=24.dp).padding(bottom=24.dp).testTag("artwork_lookup_sheet")) {
+    ModalBottomSheet(dragHandle=null,onDismissRequest=onDismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+        Column(Modifier.fillMaxWidth().padding(top=16.dp).padding(horizontal=24.dp).padding(bottom=24.dp).testTag("artwork_lookup_sheet")) {
             Text(if(state.phase==LookupPhase.CONFIRM)"Добавить эту обложку?" else "Найти обложку в ВК",style=MaterialTheme.typography.titleLarge)
             LazyColumn(Modifier.fillMaxWidth().weight(1f,fill=false).heightIn(max=460.dp).padding(top=12.dp).testTag("artwork_lookup_list"),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 target?.let{item {

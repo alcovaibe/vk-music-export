@@ -74,8 +74,8 @@ internal fun UpdatePanel(controller: UpdateController,showSheet: Boolean=true,sh
     }
     val showResult=state.status in setOf(UpdateStatus.CURRENT,UpdateStatus.ACCESS,UpdateStatus.ERROR,UpdateStatus.RATE_LIMIT)
     if(showSheet&&(requested||state.release!=null||showResult)) {
-        ModalBottomSheet(onDismissRequest=::close,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
-            Column(Modifier.fillMaxWidth().padding(horizontal=24.dp).padding(bottom=24.dp).testTag("updates_sheet")) {
+        ModalBottomSheet(dragHandle=null,onDismissRequest=::close,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+            Column(Modifier.fillMaxWidth().padding(top=16.dp).padding(horizontal=24.dp).padding(bottom=24.dp).testTag("updates_sheet")) {
                 Column(Modifier.heightIn(max=360.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     Text(state.release?.let{"Доступно обновление ${it.name}"}?:"Проверка обновлений",style=MaterialTheme.typography.titleLarge)
                     Text(when(state.status) {
