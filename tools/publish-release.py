@@ -41,8 +41,8 @@ else:
         f"[Отчёты CI](https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/"
         f"{info.get('verificationRun', os.environ.get('GITHUB_RUN_ID', info.get('buildRun', '')))}): "
         'build-info, проверка обновления, SBOM, OSV, публичный сертификат и лицензии '
-        'публикуются в release-evidence.zip рядом с APK (включая отчёты CI и внутренние SHA-256). '
-        'Для RC ручная приёмка реального аккаунта и фоновой работы ещё обязательна перед stable.\n')
+        'публикуются в release-evidence.zip рядом с APK (включая отчёты CI и внутренние SHA-256). ' +
+        ('Для RC ручная приёмка реального аккаунта и фоновой работы ещё обязательна перед stable.\n' if channel == 'rc' else 'Ручная приёмка точного APK проверена штатным release gate.\n'))
     make_latest = channel == 'stable'
     if make_latest:
         latest = subprocess.run(['gh', 'release', 'view', '--json', 'tagName'], capture_output=True, text=True)
