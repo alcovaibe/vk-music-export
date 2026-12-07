@@ -95,11 +95,9 @@ jobs:
           print('PASS: v8 restored the release artifact layout and exact bytes.')
           PY
 
-  dependency-evidence-layout:
+  upload-dependency-evidence:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions:
-      actions: read
     steps:
       - name: Create a resolved dependency evidence fixture
         run: |
@@ -111,6 +109,16 @@ jobs:
           path: fixture-dependencies/
           if-no-files-found: error
           retention-days: 1
+
+  # The REST download endpoint may not serve a newly uploaded artifact until
+  # its producer job has completed. Test recovery across that same boundary.
+  dependency-evidence-layout:
+    needs: upload-dependency-evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: Dependency-evidence
