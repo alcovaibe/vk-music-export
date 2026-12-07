@@ -1,4 +1,4 @@
-name: Archive five legacy releases
+name: Archive six legacy releases
 on:
   push:
     branches: [maintenance/draft-legacy-releases-20261207]
@@ -40,6 +40,7 @@ jobs:
             '468309579:v0.14.3-build.1756'
             '469349452:v0.14.4-build.1766-rc'
             '469607651:v0.14.5-build.1776-rc'
+            '470308023:v0.14.6-build.1786-rc'
           )
           for target in "${targets[@]}"; do
             id="${target%%:*}"
@@ -60,4 +61,4 @@ jobs:
             echo "Archived $tag"
           done
           gh api "$api/releases/latest" | jq -e --arg tag "$stable_tag" '.tag_name == $tag' >/dev/null
-          echo 'All five legacy releases are drafts; Latest preserved.'
+          echo 'All six legacy releases are drafts; Latest preserved.'
