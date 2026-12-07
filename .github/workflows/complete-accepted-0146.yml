@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths:
+      - .github/workflows/recover-release.yml
       - docs/release-acceptance/current.json
       - docs/updates/android.json
 permissions:
