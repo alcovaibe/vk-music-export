@@ -51,5 +51,5 @@ jobs:
             echo 'Stable already exists; review its generated channel PR.'
             exit 0
           fi
-          jq -e '.id == 470308023 and .tag_name == "v0.14.6-build.1786-rc"' <<< "$latest" >/dev/null
+          jq -e '(.id == 470308023 and .tag_name == "v0.14.6-build.1786-rc") or (.id == 468309579 and .tag_name == "v0.14.3-build.1756" and .draft == false and .prerelease == false)' <<< "$latest" >/dev/null
           gh workflow run recover-release.yml --ref main -f channel=stable -f candidate_run=47517188336 --repo "$GH_REPO"
