@@ -1,10 +1,11 @@
 import io
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from gradle_with_rate_limit_retry import retryable, run_gradle
+from gradle_with_rate_limit_retry import retryable, run_gradle, stream_gradle
 
 
 RATE_LIMIT = """Could not resolve all files for configuration ':app:releaseRuntimeClasspath'.
@@ -18,8 +19,32 @@ RATE_LIMIT = """Could not resolve all files for configuration ':app:releaseRunti
 class GradleRateLimitRetryTest(unittest.TestCase):
     def setUp(self):
         self.output = patch("sys.stdout", new_callable=io.StringIO)
-        self.output.start()
+        self.captured = self.output.start()
         self.addCleanup(self.output.stop)
+
+    def test_streaming_preserves_output_and_exit_code(self):
+        command = [sys.executable, "-u", "-c",
+                   "import sys; print('first'); print('second', file=sys.stderr); sys.exit(7)"]
+        result = stream_gradle(command)
+        self.assertEqual(7, result.returncode)
+        self.assertEqual("first\nsecond\n", result.stdout)
+        self.assertEqual(result.stdout, self.captured.getvalue())
+
+    def test_streaming_flushes_before_reading_next_line(self):
+        def lines():
+            yield "first\n"
+            self.assertEqual("first\n", self.captured.getvalue())
+            yield "second\n"
+
+        process = Mock()
+        process.stdout = lines()
+        process.wait.return_value = 0
+        context = Mock()
+        context.__enter__ = Mock(return_value=process)
+        context.__exit__ = Mock(return_value=False)
+        with patch("gradle_with_rate_limit_retry.subprocess.Popen", return_value=context):
+            result = stream_gradle(["./gradlew"])
+        self.assertEqual("first\nsecond\n", result.stdout)
 
     def test_retries_only_confirmed_central_dependency_rate_limit(self):
         self.assertTrue(retryable(RATE_LIMIT))

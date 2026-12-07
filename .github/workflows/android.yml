@@ -148,7 +148,9 @@ jobs:
     needs: [changes, build]
     if: ${{ needs.changes.outputs.run_android == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # API 29 needs extra headroom for the legacy upgrade and full device suite.
+    # API 33 also runs a focused playback regression before the full suite.
+    timeout-minutes: ${{ matrix.api-level == 29 && 45 || matrix.api-level == 33 && 40 || 30 }}
     strategy:
       fail-fast: false
       matrix:
