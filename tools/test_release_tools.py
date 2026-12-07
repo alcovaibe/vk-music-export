@@ -11,7 +11,7 @@ from unittest.mock import patch
 TOOLS = Path(__file__).resolve().parent
 
 class PublisherTest(unittest.TestCase):
-    def publish(self, latest=None, existing=False, recovered=False, channel='stable', include_legal=True):
+    def publish(self, latest=None, existing=False, recovered=False, channel='stable', include_legal=True, wrong_existing=False, api_error=False):
         calls = []
         apk = 'VK-Music-Export-0.3.0-1024.apk'
         def gh(args, **kwargs):
@@ -19,10 +19,20 @@ class PublisherTest(unittest.TestCase):
             if args[2] == 'create':
                 self.release_notes = Path(args[args.index('--notes-file') + 1]).read_text()
                 return subprocess.CompletedProcess(args, 0)
-            if '--json' in args and args[-1] == 'targetCommitish,assets,prerelease':
-                value = {'targetCommitish': 'a' * 40, 'assets': [{'name': name} for name in (apk, 'SHA256SUMS.txt', 'release-evidence.zip')], 'prerelease':channel == 'rc'}
-                return subprocess.CompletedProcess(args, 0 if existing else 1, json.dumps(value), '')
-            return subprocess.CompletedProcess(args, 0 if latest else 1, json.dumps({'tagName': latest}), '')
+            if args[1] == 'api' and '/releases/tags/' in args[2]:
+                if api_error:
+                    return subprocess.CompletedProcess(args, 1, '', 'gh: HTTP 503')
+                assets = []
+                for name in (apk, 'SHA256SUMS.txt', 'release-evidence.zip'):
+                    data = (Path('release-output')/name).read_bytes() if name != 'release-evidence.zip' else b'fixture'
+                    digest = 'sha256:' + hashlib.sha256(data).hexdigest()
+                    if wrong_existing and name == apk:
+                        digest = 'sha256:' + '0'*64
+                    assets.append({'name': name, 'state': 'uploaded', 'size': len(data), 'digest': digest})
+                value = {'tag_name': 'v0.3.0-build.1024' + ('-rc' if channel == 'rc' else ''),
+                         'target_commitish': 'a' * 40, 'assets': assets, 'draft': False, 'prerelease': channel == 'rc'}
+                return subprocess.CompletedProcess(args, 0 if existing else 1, json.dumps(value), '' if existing else 'gh: HTTP 404')
+            return subprocess.CompletedProcess(args, 0 if latest else 1, json.dumps({'tag_name': latest}), '' if latest else 'gh: HTTP 404')
         with tempfile.TemporaryDirectory() as td:
             old = Path.cwd()
             os.chdir(td)
@@ -83,6 +93,14 @@ class PublisherTest(unittest.TestCase):
 
     def test_existing_release_is_not_replaced(self):
         self.assertEqual(len(self.publish(existing=True)), 1)
+
+    def test_existing_release_with_different_bytes_is_not_replaced(self):
+        with self.assertRaisesRegex(AssertionError, 'bytes differ'):
+            self.publish(existing=True, wrong_existing=True)
+
+    def test_transport_failure_does_not_create_release(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.publish(api_error=True)
 
     def test_recovery_tags_verified_identical_app_sources(self):
         call = self.publish(recovered=True)[-1]
