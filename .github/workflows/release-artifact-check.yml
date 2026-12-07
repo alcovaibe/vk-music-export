@@ -94,3 +94,38 @@ jobs:
           assert (root / 'app/build/reports/lint-results-release.html').read_text() == '<p>Synthetic lint evidence.</p>\n'
           print('PASS: v8 restored the release artifact layout and exact bytes.')
           PY
+
+  upload-dependency-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Create a resolved dependency evidence fixture
+        run: |
+          mkdir -p fixture-dependencies
+          printf 'synthetic dependency evidence\n' > fixture-dependencies/resolved.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Dependency-evidence
+          path: fixture-dependencies/
+          if-no-files-found: error
+          retention-days: 1
+
+  # The REST download endpoint may not serve a newly uploaded artifact until
+  # its producer job has completed. Test recovery across that same boundary.
+  dependency-evidence-layout:
+    needs: upload-dependency-evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: Dependency-evidence
+          path: release-evidence-input/Dependency-evidence/
+          run-id: ${{ github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Require the release bundler directory contract
+        run: |
+          test -f release-evidence-input/Dependency-evidence/resolved.txt
+          test "$(cat release-evidence-input/Dependency-evidence/resolved.txt)" = 'synthetic dependency evidence'

@@ -2,7 +2,7 @@
 
 [Документация](../README.md) · [Раздел](README.md)
 
-Обычные push в `main` и pull request выполняют проверки. Публикация требует явного запуска RC или отдельного ограниченного запроса владельца, описанного ниже. В workflow **Android checks and APK** ручной запуск с `channel=checks` тоже только проверяет код. `channel=rc` на выбранной ветке этого же репозитория создаёт подписанный prerelease с суффиксом `-rc`, не меняет Latest и встроенный канал обновлений.
+Обычные push в `main` и pull request выполняют проверки. Публикация требует явного запуска RC или отдельного ограниченного запроса владельца, описанного ниже. В workflow **Android checks and APK** ручной запуск с `channel=checks` тоже только проверяет код. `channel=rc` только на `main` этого репозитория создаёт подписанный prerelease с суффиксом `-rc`, не меняет Latest и встроенный канал обновлений.
 
 Для сборки нужны JDK 21, Android SDK `platforms;android-37.1`, build-tools 36.0.0, постоянный ключ из `ANDROID_SIGNING`. Исходный/целевой Java bytecode остаётся 17. `versionName` и `versionCode` задаются в `version.properties`. Текущий release workflow читает versionCode из этого файла и передаёт через APP_VERSION_CODE. Номер должен быть больше опубликованного и не переиспользуется; build-release.sh сверяет его с фактическим APK.
 
@@ -17,6 +17,6 @@
 
 При обновлении зависимостей запустить на доверенной машине `./gradlew --write-verification-metadata sha256 --write-locks testDebugUnitTest lintDebug lintRelease assembleDebug assembleRelease assembleDebugAndroidTest writeDependencyInventory`. Проверить источники и изменения checksum/lock, закоммитить оба файла. Не принимать автоматически новый checksum при ошибке верификации. Actions закреплены полными SHA; Dependabot предлагает обновления в PR.
 
-## Сборка из ветки PR
+## Сборка после ревью PR
 
-В Actions откройте **Android checks and APK**, выберите ветку этого репозитория и `channel=rc`. Обычные PR и push не публикуют релизы и не получают ключ подписи. Сначала дождитесь всех обязательных проверок; подписанный RC появится в Releases только при успешном завершении выпуска. Для проверки без публикации используйте `channel=checks`.
+Сначала завершите проверки и объедините PR с `main`. В Actions откройте **Android checks and APK**, выберите `main` и `channel=rc`. Ручной запуск RC из другой ветки отклоняется до сборки. Обычные PR и push не публикуют релизы и не получают ключ подписи. Для проверки ветки без публикации используйте `channel=checks`. Проверки новых коммитов не отменяют уже начатый явный запуск RC; одновременно изменяющие Releases задачи сериализованы.

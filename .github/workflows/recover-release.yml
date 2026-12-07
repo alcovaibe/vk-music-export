@@ -19,7 +19,10 @@ jobs:
   verify-and-publish:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    concurrency:
+      group: release-publication-${{ github.repository }}
+      cancel-in-progress: false
     permissions:
       actions: write
       contents: write
@@ -108,8 +111,8 @@ jobs:
       - name: Preserve resolved dependencies evidence
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          pattern: Dependency-*
-          path: release-evidence-input/
+          name: Dependency-evidence
+          path: release-evidence-input/Dependency-evidence/
           run-id: ${{ inputs.candidate_run }}
           github-token: ${{ github.token }}
       - name: Record original build and current verification provenance

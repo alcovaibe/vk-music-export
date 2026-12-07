@@ -16,11 +16,9 @@ on:
     workflows:
       - Android checks and APK
       - Documentation
-      - Release artifact compatibility
-      - Update channel consistency
       - Public APK download counter
       - Verify RC or promote accepted APK to stable
-      - Dependency verification candidate
+      - Resume stable channel delivery
     types: [completed]
 
 permissions:
@@ -48,7 +46,9 @@ jobs:
 
   backup:
     needs: verify
-    if: github.event_name != 'pull_request' && vars.GDRIVE_BACKUP_ENABLED == 'true'
+    # Never expose Drive credentials to workflow code from a feature branch or tag.
+    # The default-branch workflow_run event catches branch pushes via Documentation.
+    if: github.repository == 'alcovaibe/vk-music-export' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.GDRIVE_BACKUP_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

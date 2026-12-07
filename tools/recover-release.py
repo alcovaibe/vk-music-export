@@ -7,6 +7,7 @@ import shutil
 import subprocess
 from pathlib import Path
 from apk_manifest import configured_min_sdk, release_manifest
+from ci_run_provenance import latest_jobs
 
 repo = os.environ['GITHUB_REPOSITORY']
 assert os.environ['GITHUB_REF'] == 'refs/heads/main'
@@ -19,10 +20,8 @@ def load(folder, run_id):
     run = api(f'repos/{repo}/actions/runs/{run_id}')
     assert run['repository']['full_name'] == repo and run['head_branch'] == 'main'
     assert run['path'] == '.github/workflows/android.yml'
-    assert run['event'] in ('push', 'workflow_dispatch')
-    jobs = api(f'repos/{repo}/actions/runs/{run_id}/jobs?per_page=100')['jobs']
-    for name in ('build', 'interface'):
-        assert any(j['name'] == name and j['conclusion'] == 'success' for j in jobs), f'{name} did not pass'
+    assert run['event'] in ('push', 'workflow_dispatch') and run['status'] == 'completed', 'Candidate run must have finished'
+    latest_jobs(api, repo, run_id)
     out = Path(folder) / 'release-output'
     info = json.loads((out / 'build-info.json').read_text())
     assert info['commit'] == run['head_sha']

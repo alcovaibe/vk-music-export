@@ -13,7 +13,7 @@ on:
       - '.github/workflows/downloads-counter.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: vk-music-export-apk-download-counter
@@ -21,17 +21,22 @@ concurrency:
 
 jobs:
   update-badge:
+    if: github.repository == 'alcovaibe/vk-music-export' && (github.ref == 'refs/heads/main' || github.event_name == 'release')
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Checkout source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: main
           fetch-depth: 0
       - name: Count APK downloads
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          node --test scripts/download-counter.test.mjs
           node --check scripts/download-counter.mjs
           node scripts/download-counter.mjs "$RUNNER_TEMP/downloads.svg"
       - name: Publish to dedicated badge branch

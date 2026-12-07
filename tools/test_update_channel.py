@@ -114,6 +114,30 @@ class UpdateChannelTest(unittest.TestCase):
                 self.assertEqual(sum(m=='PUT' for m,p in self.writes),1)
                 self.assertEqual(len(self.prs),1)
 
+    def test_explicit_pr_permission_refusal_preserves_verified_branch(self):
+        def refuse(command, **kwargs):
+            if command[:3] == ['gh', 'pr', 'create']:
+                raise subprocess.CalledProcessError(1, command, stderr=
+                    'GraphQL: GitHub Actions is not permitted to create or approve pull requests (createPullRequest)')
+            return self.command(command, **kwargs)
+        with patch('update_channel.subprocess.run', side_effect=refuse):
+            result = self.publish()
+        self.assertEqual(result['state'], 'pending_manual_pr')
+        self.assertEqual(self.receipt()['head_sha'], self.HEAD)
+        self.assertEqual([method for method, _ in self.writes], ['POST', 'PUT'])
+        self.assertFalse(self.prs)
+        self.assertFalse(self.dispatches)
+        # A later authorized retry creates the PR without replacing the branch.
+        self.assertEqual(self.publish()['state'], 'pending_review')
+        self.assertEqual([method for method, _ in self.writes], ['POST', 'PUT'])
+
+    def test_unrelated_pr_error_is_not_reported_as_manual_review(self):
+        def refuse(command, **kwargs):
+            raise subprocess.CalledProcessError(1, command, stderr='HTTP 403 unrelated denial')
+        with patch('update_channel.subprocess.run', side_effect=refuse), self.assertRaises(subprocess.CalledProcessError):
+            self.publish()
+        self.assertEqual(self.receipt()['state'], 'failed')
+
     def test_existing_pr_is_revalidated_and_rechecked_without_writes(self):
         self.head = self.HEAD; self.prs = [self.pr()]
         self.publish(); self.assertFalse(self.writes); self.assertEqual(len(self.dispatches),1)

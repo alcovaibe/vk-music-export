@@ -17,3 +17,5 @@ jobs:
         run: python3 tools/sync-legal-docs.py --check
       - name: Test documentation and release tools
         run: python3 -m unittest discover -s tools -p 'test_*.py'
+      - name: Test public download counter
+        run: node --test scripts/download-counter.test.mjs

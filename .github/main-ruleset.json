@@ -41,6 +41,21 @@
           },
           {
             "context": "channel-delivery"
+          },
+          {
+            "context": "documentation"
+          },
+          {
+            "context": "channel-contract"
+          },
+          {
+            "context": "dependency-evidence-layout"
+          },
+          {
+            "context": "download-fixture (legacy)"
+          },
+          {
+            "context": "download-fixture (current)"
           }
         ]
       }

@@ -1,4 +1,5 @@
 """Publish a tested RC, or promote the exact manually accepted APK to stable."""
+import hashlib
 import json
 import os
 import re
@@ -23,13 +24,37 @@ if channel == 'stable':
     verify_stable(info, apk)
 tag = info['tag'] + ('-rc' if channel == 'rc' else '')
 changes = notes_for(info['versionName'])
-existing = subprocess.run(['gh', 'release', 'view', tag, '--json', 'targetCommitish,assets,prerelease'], capture_output=True, text=True)
-if existing.returncode == 0:
-    release = json.loads(existing.stdout)
-    assert release['targetCommitish'] == release_commit, 'Tag points to another source revision'
-    assert release['prerelease'] == (channel == 'rc'), 'Existing release has another channel'
-    assert {info['apk'], 'SHA256SUMS.txt', 'release-evidence.zip'} <= {a['name'] for a in release['assets']}, 'Existing release is incomplete; inspect it manually'
-    print(f'Release {tag} already exists; assets were not replaced.')
+repo = os.environ['GITHUB_REPOSITORY']
+
+def read_release(endpoint):
+    result = subprocess.run(['gh', 'api', f'repos/{repo}/releases/{endpoint}'],
+                            capture_output=True, text=True)
+    if result.returncode == 0:
+        return json.loads(result.stdout)
+    # A transport/authentication/rate-limit failure is not evidence of absence.
+    if re.search(r'\bHTTP 404\b', result.stderr or ''):
+        return None
+    raise subprocess.CalledProcessError(result.returncode, result.args, result.stdout, result.stderr)
+
+
+def check_existing(release):
+    assert release['tag_name'] == tag and release['target_commitish'] == release_commit, 'Tag points to another source revision'
+    assert not release['draft'] and release['prerelease'] == (channel == 'rc'), 'Existing release has another channel or is archived'
+    assets = release['assets']
+    for name in (info['apk'], 'SHA256SUMS.txt', 'release-evidence.zip'):
+        matches = [asset for asset in assets if asset['name'] == name]
+        assert len(matches) == 1, 'Existing release is incomplete or ambiguous; inspect it manually'
+        asset = matches[0]
+        assert asset['state'] == 'uploaded' and asset['size'] > 0 and re.fullmatch(r'sha256:[a-f0-9]{64}', asset.get('digest') or ''), 'Existing release has unverified asset metadata'
+        if name != 'release-evidence.zip':
+            local = Path('release-output') / name
+            assert local.stat().st_size == asset['size'] and 'sha256:' + hashlib.sha256(local.read_bytes()).hexdigest() == asset['digest'], 'Existing release APK or checksum bytes differ'
+
+
+existing = read_release('tags/' + tag)
+if existing is not None:
+    check_existing(existing)
+    print(f'Release {tag} already exists with matching APK and checksum; assets were not replaced.')
 else:
     notes = Path(os.environ['RUNNER_TEMP']) / 'release-notes.md'
     notes.write_text(f"VK Music Export {info['versionName']} · сборка {info['versionCode']} · {channel}\n\n{changes}\n\n"
@@ -41,15 +66,16 @@ else:
         f"[Отчёты CI](https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/"
         f"{info.get('verificationRun', os.environ.get('GITHUB_RUN_ID', info.get('buildRun', '')))}): "
         'build-info, проверка обновления, SBOM, OSV, публичный сертификат и лицензии '
-        'публикуются в release-evidence.zip рядом с APK (включая отчёты CI и внутренние SHA-256). '
-        'Для RC ручная приёмка реального аккаунта и фоновой работы ещё обязательна перед stable.\n')
+        'публикуются в release-evidence.zip рядом с APK (включая отчёты CI и внутренние SHA-256). ' +
+        ('Для RC ручная приёмка реального аккаунта и фоновой работы ещё обязательна перед stable.\n' if channel == 'rc' else 'Ручная приёмка точного APK проверена штатным release gate.\n'))
     make_latest = channel == 'stable'
     if make_latest:
-        latest = subprocess.run(['gh', 'release', 'view', '--json', 'tagName'], capture_output=True, text=True)
-        if latest.returncode == 0:
-            match = re.search(r'-build\.(\d+)$', json.loads(latest.stdout)['tagName'])
+        latest = read_release('latest')
+        if latest is not None:
+            latest_tag = latest['tag_name']
+            match = re.fullmatch(r'v[0-9.]+-build\.(\d+)(-rc)?', latest_tag)
             assert match, 'Latest release has an unknown version code'
-            make_latest = info['versionCode'] > int(match[1])
+            make_latest = info['versionCode'] > int(match[1]) or latest_tag == tag + '-rc'
     names = (info['apk'], 'SHA256SUMS.txt', 'release-certificate.pem', 'build-info.json', 'upgrade-check.txt', 'sbom.cdx.json', 'osv.json', 'LICENSE', 'NOTICE')
     assert all((Path('release-output') / name).is_file() for name in names), 'Release evidence is incomplete'
     evidence = bundle(info, apk)

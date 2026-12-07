@@ -11,6 +11,9 @@ echo "Verified emulator API: $actual_api."
 mkdir -p interface-diagnostics
 free -m > interface-diagnostics/host-memory.txt
 adb shell df -h /data
+# Preserve actual runtime memory class as well as the configured AVD heap.
+adb shell getprop dalvik.vm.heapgrowthlimit > interface-diagnostics/heap-growth-limit.txt || true
+adb shell getprop dalvik.vm.heapsize > interface-diagnostics/heap-size.txt || true
 # boot_completed can be set while PackageManager is still restarting after first boot.
 # Wait for a stable service before asking Gradle to install the APKs.
 stable=0
