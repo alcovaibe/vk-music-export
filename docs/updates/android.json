@@ -4,12 +4,12 @@
   "channel": "stable",
   "applicationId": "app.alcovaibe.vkmusicexport",
   "release": {
-    "versionName": "0.14.3",
-    "versionCode": 1756,
+    "versionName": "0.14.6",
+    "versionCode": 1786,
     "minSdk": 29,
-    "tag": "v0.14.3-build.1756",
-    "apk": "VK-Music-Export-0.14.3-1756.apk",
-    "size": 7899381,
-    "sha256": "20997d0e57168309bbbe44854735ede26a999fa4a6bd9b11f9a0608d1bf81ec3"
+    "tag": "v0.14.6-build.1786",
+    "apk": "VK-Music-Export-0.14.6-1786.apk",
+    "size": 7965713,
+    "sha256": "6479f15aa30d3492c46269d36828e96748d653df1667bc7de15da6e40e75ed9d"
   }
 }
