@@ -138,3 +138,16 @@ tasks.register("writeDependencyInventory") {
         }
     }
 }
+
+// Resolve AGP's instrumentation worker before distributing the dependency cache.
+// assembleDebugAndroidTest does not resolve this host-side JUnit/UTP classpath.
+tasks.register("warmInstrumentationWorkerDependencies") {
+    description = "Resolve the locked instrumentation worker artifacts before starting emulator jobs"
+    doLast {
+        val worker = configurations.getByName("unified-test-platform-gradle-work-action")
+        check(worker.isCanBeResolved) { "Instrumentation worker configuration is not resolvable" }
+        val artifacts = worker.resolve()
+        check(artifacts.isNotEmpty()) { "Instrumentation worker classpath is empty" }
+        println("Resolved ${artifacts.size} instrumentation worker artifacts.")
+    }
+}

@@ -59,6 +59,30 @@ class GradleRateLimitRetryTest(unittest.TestCase):
             with self.subTest(output=output):
                 self.assertFalse(retryable(output))
 
+    def test_stack_trace_line_numbers_are_not_http_authorization_failures(self):
+        output = RATE_LIMIT + "\n" + (
+            "\tat org.gradle.Cache.resolve(Cache.java:401)\n"
+            "\tat org.gradle.Cache.resolve(Cache.java:403)\n"
+            "org.gradle.internal.locking.LockOutOfDateException: Did not resolve locked module\n"
+        )
+        self.assertTrue(retryable(output))
+        for denied in ("HTTP 401", "Received status code 403 from server",
+                       "HTTP status code: 401", "response code=403", "Forbidden"):
+            with self.subTest(denied=denied):
+                self.assertFalse(retryable(output + denied))
+
+    def test_instrumentation_worker_cache_includes_metadata_before_fanout(self):
+        root = Path(__file__).resolve().parent.parent
+        workflow = (root / ".github/workflows/android.yml").read_text()
+        build = (root / "app/build.gradle.kts").read_text()
+        seed = workflow.index(":app:assembleDebugAndroidTest :app:warmInstrumentationWorkerDependencies")
+        archive = workflow.index("tar --exclude='*.lock' --exclude='gc.properties'")
+        self.assertLess(seed, archive)
+        self.assertIn("modules-2/metadata-*", workflow)
+        self.assertIn("--offline --dependency-verification strict --console=plain :app:warmInstrumentationWorkerDependencies", workflow)
+        self.assertIn('getByName("unified-test-platform-gradle-work-action")', build)
+        self.assertIn("worker.resolve()", build)
+
     def test_retries_same_strict_command_once_after_staggered_delay(self):
         run = Mock(side_effect=[
             subprocess.CompletedProcess([], 1, RATE_LIMIT),

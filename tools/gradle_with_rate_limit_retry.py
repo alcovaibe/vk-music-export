@@ -22,7 +22,8 @@ BLOCKERS = re.compile(
     r"dependency verification failed|checksum (?:verification |validation )?failed|"
     r"expected (?:a )?(?:sha\d+|checksum)|signature verification failed|"
     r"PKIX|SSLHandshakeException|certificate_unknown|"
-    r"\b(?:401|403)\b|Unauthorized|Forbidden|Compilation error|"
+    r"(?:\bHTTP(?: status(?: code)?)?|\bstatus code|\bresponse code)\s*[:=]?\s*(?:401|403)\b|"
+    r"Unauthorized|Forbidden|Compilation error|"
     r"Script compilation error|There were failing tests",
     re.IGNORECASE,
 )
