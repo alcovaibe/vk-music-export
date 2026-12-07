@@ -47,9 +47,10 @@ else:
     if make_latest:
         latest = subprocess.run(['gh', 'release', 'view', '--json', 'tagName'], capture_output=True, text=True)
         if latest.returncode == 0:
-            match = re.search(r'-build\.(\d+)$', json.loads(latest.stdout)['tagName'])
+            latest_tag = json.loads(latest.stdout)['tagName']
+            match = re.fullmatch(r'v[0-9.]+-build\.(\d+)(-rc)?', latest_tag)
             assert match, 'Latest release has an unknown version code'
-            make_latest = info['versionCode'] > int(match[1])
+            make_latest = info['versionCode'] > int(match[1]) or latest_tag == tag + '-rc'
     names = (info['apk'], 'SHA256SUMS.txt', 'release-certificate.pem', 'build-info.json', 'upgrade-check.txt', 'sbom.cdx.json', 'osv.json', 'LICENSE', 'NOTICE')
     assert all((Path('release-output') / name).is_file() for name in names), 'Release evidence is incomplete'
     evidence = bundle(info, apk)
