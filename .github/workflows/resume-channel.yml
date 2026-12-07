@@ -1,0 +1,54 @@
+name: Resume stable channel delivery
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Exact published stable Latest tag, without -rc
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  resume:
+    if: github.repository == 'alcovaibe/vk-music-export' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency:
+      group: release-publication-${{ github.repository }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      actions: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+        with:
+          cmdline-tools-version: '15859902'
+          packages: build-tools;36.0.0
+          log-accepted-android-sdk-licenses: false
+      - name: Verify published APK and evidence, then resume the channel PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STABLE_TAG: ${{ inputs.tag }}
+        run: python3 tools/resume-update-channel.py --tag "$STABLE_TAG"
+      - name: Verify live channel if the manifest has already been merged
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if python3 -c 'import json; raise SystemExit(json.load(open("channel-resume/channel-delivery.json"))["state"] != "committed_waiting_public_verification")'; then
+            python3 tools/check-update-channel.py --verify-apk --public-retries 6 --output channel-resume/public
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: Channel-resume-evidence
+          path: channel-resume/
+          if-no-files-found: warn
+          retention-days: 30

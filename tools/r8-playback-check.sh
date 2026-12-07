@@ -57,7 +57,7 @@ tap_nav() {
        adb exec-out cat /sdcard/r8-window.xml > "$dump" &&
        coords=$(python3 tools/r8-navigation-target.py "$dump" "$label"); then
       read -r action x y <<< "$coords"
-      if [[ "$action" == wait || "$mode" == tap ]]; then adb shell input tap "$x" "$y"; fi
+      if [[ "$action" == wait || "$mode" == tap ]]; then adb shell input tap "$x" "$y" || return $?; fi
       if [[ "$action" == tap ]]; then
         return 0
       fi

@@ -18,6 +18,7 @@ on:
       - Documentation
       - Public APK download counter
       - Verify RC or promote accepted APK to stable
+      - Resume stable channel delivery
     types: [completed]
 
 permissions:
