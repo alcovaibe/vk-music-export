@@ -1,0 +1,63 @@
+name: Archive five legacy releases
+on:
+  push:
+    branches: [maintenance/draft-legacy-releases-20261207]
+    paths: ['.github/workflows/draft-five-legacy-releases.yml']
+permissions:
+  contents: read
+concurrency:
+  group: draft-five-legacy-releases
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.repository == 'alcovaibe/vk-music-export' && github.ref == 'refs/heads/maintenance/draft-legacy-releases-20261207'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Validate stable channel and archive exact release IDs
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="repos/$GH_REPO"
+          manifest=$(gh api "$api/contents/docs/updates/android.json?ref=main" --jq .content | base64 --decode)
+          latest=$(gh api "$api/releases/latest")
+          stable_tag=$(jq -er '.release.tag' <<< "$manifest")
+          if ! [[ "$stable_tag" =~ ^v0\.14\.6-build\.[0-9]+$ ]] || ! jq -e --arg tag "$stable_tag" '.tag_name == $tag and .draft == false and .prerelease == false' <<< "$latest" >/dev/null; then
+            echo "::error::Publish the non-RC 0.14.6 as Latest and update the stable manifest on main before archiving. No releases changed."
+            exit 1
+          fi
+          asset=$(jq -er '.release.apk' <<< "$manifest")
+          digest=$(jq -er '.release.sha256' <<< "$manifest")
+          jq -e --arg asset "$asset" --arg digest "sha256:$digest" 'any(.assets[]; .name == $asset and .digest == $digest)' <<< "$latest" >/dev/null
+          targets=(
+            '454783868:v0.13.8-build.1696'
+            '467562174:v0.14.3-build.1756-rc'
+            '468309579:v0.14.3-build.1756'
+            '469349452:v0.14.4-build.1766-rc'
+            '469607651:v0.14.5-build.1776-rc'
+          )
+          for target in "${targets[@]}"; do
+            id="${target%%:*}"
+            tag="${target#*:}"
+            gh api "$api/releases/$id" | jq -e --arg tag "$tag" '.tag_name == $tag and .immutable != true' >/dev/null
+            [[ "$tag" != "$stable_tag" ]]
+          done
+          for target in "${targets[@]}"; do
+            id="${target%%:*}"
+            tag="${target#*:}"
+            before=$(gh api "$api/releases/$id")
+            if [[ $(jq -r .draft <<< "$before") != true ]]; then
+              gh api --method PATCH "$api/releases/$id" -F draft=true --silent
+            fi
+            after=$(gh api "$api/releases/$id")
+            jq -e --arg tag "$tag" '.draft == true and .tag_name == $tag' <<< "$after" >/dev/null
+            [[ $(jq -c '[.assets[].id] | sort' <<< "$before") == $(jq -c '[.assets[].id] | sort' <<< "$after") ]]
+            echo "Archived $tag"
+          done
+          gh api "$api/releases/latest" | jq -e --arg tag "$stable_tag" '.tag_name == $tag' >/dev/null
+          echo 'All five legacy releases are drafts; Latest preserved.'
