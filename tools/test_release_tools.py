@@ -73,6 +73,10 @@ class PublisherTest(unittest.TestCase):
         self.assertEqual(calls[-1][4:calls[-1].index('--target')],
                          ['release-output/VK-Music-Export-0.3.0-1024.apk', 'release-output/SHA256SUMS.txt', 'release-output/release-evidence.zip'])
 
+    def test_exact_rc_latest_can_be_replaced_by_stable(self):
+        self.assertIn('--latest=true', self.publish('v0.3.0-build.1024-rc')[-1])
+        self.assertIn('--latest=false', self.publish('v0.3.0-build.1025-rc')[-1])
+
     def test_old_recovery_cannot_downgrade_latest(self):
         calls = self.publish('v0.3.0-build.1025')
         self.assertIn('--latest=false', calls[-1])
