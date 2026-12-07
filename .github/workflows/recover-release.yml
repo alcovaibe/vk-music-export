@@ -108,8 +108,8 @@ jobs:
       - name: Preserve resolved dependencies evidence
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          pattern: Dependency-*
-          path: release-evidence-input/
+          name: Dependency-evidence
+          path: release-evidence-input/Dependency-evidence/
           run-id: ${{ inputs.candidate_run }}
           github-token: ${{ github.token }}
       - name: Record original build and current verification provenance
