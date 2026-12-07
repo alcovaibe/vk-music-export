@@ -19,7 +19,10 @@ jobs:
   verify-and-publish:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    concurrency:
+      group: release-publication-${{ github.repository }}
+      cancel-in-progress: false
     permissions:
       actions: write
       contents: write

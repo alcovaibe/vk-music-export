@@ -1,9 +1,6 @@
 name: Dependency verification candidate
 on:
   workflow_dispatch:
-  push:
-    branches: [fix/audit-stage0-release-delivery-20261104]
-    paths: [build.gradle.kts]
 permissions:
   contents: read
 jobs:

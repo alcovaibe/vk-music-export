@@ -147,8 +147,30 @@ def _prepare_channel(info, apk_path, output):
             body.write_text(f"Advertise published stable {info['tag']}. Exact APK bytes, signing certificate and actual manifest were verified.\n\n"
                             f"Checked head: `{head}`. Only `{CHANNEL_PATH}` may change.\n\n"
                             'This is pending delivery. Merge requires owner approval; public raw JSON must be verified afterwards.\n')
-            subprocess.run(['gh', 'pr', 'create', '--repo', REPO, '--base', 'main', '--head', branch,
-                            '--title', f"Update stable channel to {info['tag']}", '--body-file', str(body)], check=True)
+            try:
+                subprocess.run(['gh', 'pr', 'create', '--repo', REPO, '--base', 'main', '--head', branch,
+                                '--title', f"Update stable channel to {info['tag']}", '--body-file', str(body)],
+                               check=True, capture_output=True, text=True)
+            except subprocess.CalledProcessError as error:
+                # This is the explicit repository policy refusal, not a failed APK
+                # publication. The already verified branch is safe for manual PR
+                # creation. Every other failure remains a failed delivery.
+                refusal = 'GitHub Actions is not permitted to create or approve pull requests'
+                if refusal not in (error.stderr or ''):
+                    raise
+                rows = api(f'repos/{REPO}/pulls?head=alcovaibe:{branch}&state=all&per_page=100')
+                if not rows:
+                    if branch_head(branch) != head:
+                        raise ValueError('Prepared channel head moved during PR creation')
+                    validate_branch(base, head, manifest)
+                    if api(f'repos/{REPO}/releases/latest')['tag_name'] != info['tag']:
+                        return finish('superseded', branch=branch, head_sha=head)
+                    print('::warning::Repository policy blocks automatic PR creation; open and review the verified channel PR manually.')
+                    return finish('pending_manual_pr', branch=branch, head_sha=head,
+                                  compare_url=f'https://github.com/{REPO}/compare/main...{branch}?expand=1',
+                                  reason='github_actions_pr_creation_disabled')
+                if len([p for p in rows if p['state'] == 'open']) != 1:
+                    raise ValueError('Channel PR was closed or is ambiguous after creation refusal')
         opened = [p for p in api(f'repos/{REPO}/pulls?head=alcovaibe:{branch}&state=all&per_page=100') if p['state'] == 'open']
     if len(opened) != 1:
         raise ValueError('Channel PR creation was not confirmed')

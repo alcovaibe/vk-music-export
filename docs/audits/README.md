@@ -10,6 +10,8 @@
 
 ## Исправления и исследования
 
+- [Комплексный аудит CI/CD: 07.12.2026 (PR №135)](implementation/ci-cd-2026-12-07.md)
+
 - [История внедрения API 29: 07.11.2026](implementation/android-api29-compatibility-2026-11-07.md)
 - [Проверка 336add9 и продолжение F16](implementation/artist-track-actions-2026-11-07.md)
 - [F22: выбор обложки переживает проверенное продление доступа](implementation/artwork-read-session.md)
