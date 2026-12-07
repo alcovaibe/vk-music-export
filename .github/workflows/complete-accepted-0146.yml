@@ -1,0 +1,55 @@
+name: Complete accepted 0.14.6 release
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/release-acceptance/current.json
+      - docs/updates/android.json
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: accepted-0146-release
+  cancel-in-progress: false
+jobs:
+  advance:
+    if: github.repository == 'alcovaibe/vk-music-export' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Advance only the accepted release
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="repos/$GH_REPO"
+          tag=v0.14.6-build.1786
+          digest=6479f15aa30d3492c46269d36828e96748d653df1667bc7de15da6e40e75ed9d
+          source=d5e73c26279a3b93fee70f258a0efbccfe49ca3f
+          read_main() {
+            gh api "$api/contents/$1?ref=main" --jq .content | base64 --decode
+          }
+          manifest=$(read_main docs/updates/android.json)
+          if [[ $(jq -r .release.tag <<< "$manifest") == "$tag" ]]; then
+            latest=$(gh api "$api/releases/latest")
+            jq -e --arg tag "$tag" --arg digest "sha256:$digest" '.tag_name == $tag and .draft == false and .prerelease == false and any(.assets[]; .name == "VK-Music-Export-0.14.6-1786.apk" and .digest == $digest)' <<< "$latest" >/dev/null
+            jq -e --arg digest "$digest" '.release.sha256 == $digest and .release.size == 7965713' <<< "$manifest" >/dev/null
+            # The separate archival run rechecks Latest, manifest and all six release IDs.
+            gh run rerun 47809039639 --failed --repo "$GH_REPO"
+            exit 0
+          fi
+          if [[ $(jq -r .release.tag <<< "$manifest") != v0.14.3-build.1756 ]]; then
+            echo 'Unrelated channel version; no action.'
+            exit 0
+          fi
+          acceptance=$(read_main docs/release-acceptance/current.json)
+          jq -e --arg source "$source" --arg digest "$digest" '.status == "passed" and .source_commit == $source and .version_code == 1786 and .apk_sha256 == $digest and .candidate_run == "47517188336"' <<< "$acceptance" >/dev/null
+          latest=$(gh api "$api/releases/latest")
+          if [[ $(jq -r .tag_name <<< "$latest") == "$tag" ]]; then
+            echo 'Stable already exists; review its generated channel PR.'
+            exit 0
+          fi
+          jq -e '.id == 470308023 and .tag_name == "v0.14.6-build.1786-rc"' <<< "$latest" >/dev/null
+          gh workflow run recover-release.yml --ref main -f channel=stable -f candidate_run=47517188336 --repo "$GH_REPO"
