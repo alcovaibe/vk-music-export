@@ -42,23 +42,49 @@ jobs:
             '469607651:v0.14.5-build.1776-rc'
             '470308023:v0.14.6-build.1786-rc'
           )
+          # Snapshot exact existing assets from the verified repository read before retry.
+          expected='{"454783868":[{"id":780612046,"name":"release-evidence.zip","size":57388954,"digest":"sha256:dc37f2ed3914752a62fdeb4e87130a4da5f0d048034fd9fea18eb84f6eaebcf7"},{"id":780612048,"name":"VK-Music-Export-0.13.8-1696.apk","size":7724935,"digest":"sha256:af9483dda7269db812db221f97cdb549db5e8dab3345f98f26fd5e2324f194a9"},{"id":780612051,"name":"SHA256SUMS.txt","size":98,"digest":"sha256:d490b65298a88f37ab3187b57055534c6e1f71e0452d49e73115be2864e515dd"}],"467562174":[{"id":826641911,"name":"release-evidence.zip","size":58842785,"digest":"sha256:f2c10eda5450b8eda76338f60d228dd86288a5cf9a596c332666f5278553381e"},{"id":826641912,"name":"VK-Music-Export-0.14.3-1756.apk","size":7899381,"digest":"sha256:20997d0e57168309bbbe44854735ede26a999fa4a6bd9b11f9a0608d1bf81ec3"},{"id":826641913,"name":"SHA256SUMS.txt","size":98,"digest":"sha256:ee77d12e2c7b9720f7ade1626b95946fc7b89ded6917ac6711353e5a111b6398"}],"468309579":[{"id":828917056,"name":"release-evidence.zip","size":58842785,"digest":"sha256:f2c10eda5450b8eda76338f60d228dd86288a5cf9a596c332666f5278553381e"},{"id":828917058,"name":"SHA256SUMS.txt","size":98,"digest":"sha256:ee77d12e2c7b9720f7ade1626b95946fc7b89ded6917ac6711353e5a111b6398"},{"id":828917060,"name":"VK-Music-Export-0.14.3-1756.apk","size":7899381,"digest":"sha256:20997d0e57168309bbbe44854735ede26a999fa4a6bd9b11f9a0608d1bf81ec3"}],"469349452":[{"id":832749549,"name":"VK-Music-Export-0.14.4-1766.apk","size":7915761,"digest":"sha256:3bdb29dfb84b7eaa32062a4b9694237d2688ee66d57bef05e4d34ffc3c45831c"},{"id":832749551,"name":"release-evidence.zip","size":58830806,"digest":"sha256:e93055bde09fd2386c9277f4e03ca9913e6fa9a86b1e68acaee5e1871733155f"},{"id":832749559,"name":"SHA256SUMS.txt","size":98,"digest":"sha256:e60cba0e078d8ab6393761df157955247ea8045f931ed5dc41c3a880d4a96452"}],"469607651":[{"id":833602698,"name":"SHA256SUMS.txt","size":98,"digest":"sha256:a01cedbe8d9580691fdfcf1da9a262cda030dfc7e82b7b175fc87de1c0c98998"},{"id":833602701,"name":"VK-Music-Export-0.14.5-1776.apk","size":7916437,"digest":"sha256:73a81f50f9d5e66b0bbc7d83e58706e704c1373b2aa342cd9d52153aa5a1a4e4"},{"id":833602705,"name":"release-evidence.zip","size":59164434,"digest":"sha256:94bc7aa9ff9c44822d4ad55cc164700d9093a5f4f666bd7d09755d1d20c36c65"}],"470308023":[{"id":836621686,"name":"VK-Music-Export-0.14.6-1786.apk","size":7965713,"digest":"sha256:6479f15aa30d3492c46269d36828e96748d653df1667bc7de15da6e40e75ed9d"},{"id":836621688,"name":"SHA256SUMS.txt","size":98,"digest":"sha256:a3f0043aa6c8f88562e69462d8eded1ad86d24f09aaf9324377840d67ca5dcb5"},{"id":836621689,"name":"release-evidence.zip","size":58602359,"digest":"sha256:d1c5004c63583b19707f8ff761b747882817881e6b4e19fb5ad454621aa6a5a5"}]}'
+          fingerprint() {
+            jq -cS '[.assets[] | {id,name,size,digest}] | sort_by(.id)'
+          }
           for target in "${targets[@]}"; do
             id="${target%%:*}"
             tag="${target#*:}"
-            gh api "$api/releases/$id" | jq -e --arg tag "$tag" '.tag_name == $tag and .immutable != true' >/dev/null
+            row=$(gh api "$api/releases/$id")
+            jq -e --arg tag "$tag" '.tag_name == $tag and .immutable != true' <<< "$row" >/dev/null
             [[ "$tag" != "$stable_tag" ]]
+            want=$(jq -cS --arg id "$id" '.[$id]' <<< "$expected")
+            if [[ $(fingerprint <<< "$row") != "$want" ]]; then
+              echo "::error::Asset fingerprint differs for $tag before mutation."
+              exit 1
+            fi
           done
           for target in "${targets[@]}"; do
             id="${target%%:*}"
             tag="${target#*:}"
+            want=$(jq -cS --arg id "$id" '.[$id]' <<< "$expected")
             before=$(gh api "$api/releases/$id")
+            [[ $(fingerprint <<< "$before") == "$want" ]]
             if [[ $(jq -r .draft <<< "$before") != true ]]; then
               gh api --method PATCH "$api/releases/$id" -F draft=true --silent
             fi
-            after=$(gh api "$api/releases/$id")
-            jq -e --arg tag "$tag" '.draft == true and .tag_name == $tag' <<< "$after" >/dev/null
-            [[ $(jq -c '[.assets[].id] | sort' <<< "$before") == $(jq -c '[.assets[].id] | sort' <<< "$after") ]]
-            echo "Archived $tag"
+            verified=false
+            # The release API can briefly return stale state after PATCH.
+            for attempt in {1..8}; do
+              if after=$(gh api "$api/releases/$id") &&
+                 jq -e --arg tag "$tag" '.draft == true and .tag_name == $tag' <<< "$after" >/dev/null &&
+                 [[ $(fingerprint <<< "$after") == "$want" ]]; then
+                verified=true
+                break
+              fi
+              echo "Waiting for consistent draft and unchanged assets: $tag (attempt $attempt)"
+              sleep 3
+            done
+            if [[ "$verified" != true ]]; then
+              echo "::error::Could not verify draft state and unchanged assets for $tag"
+              exit 1
+            fi
+            echo "Archived $tag (assets verified)"
           done
           gh api "$api/releases/latest" | jq -e --arg tag "$stable_tag" '.tag_name == $tag' >/dev/null
           echo 'All six legacy releases are drafts; Latest preserved.'
