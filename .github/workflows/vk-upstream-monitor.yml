@@ -46,6 +46,21 @@ jobs:
           persist-credentials: false
       - name: Observe regional sources (read only)
         run: python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/region-probe.json" --force --dry-run --regional-shard ${{ matrix.shard }} --require-all
+  world-live-probe:
+    needs: tests
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/world-probe.json" --force --dry-run --world-shard ${{ matrix.shard }} --require-all
   monitor:
     needs: tests
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
@@ -68,7 +83,7 @@ jobs:
         run: |
           args=()
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then args+=(--force); fi
-          python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/vk-monitor-state.json" "${args[@]}" --regional-budget 12
+          python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/vk-monitor-state.json" "${args[@]}" --regional-budget 12 --world-budget 12
       - name: Persist pending events before sending
         env:
           GH_TOKEN: ${{ github.token }}

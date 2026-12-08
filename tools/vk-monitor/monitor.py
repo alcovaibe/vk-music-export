@@ -316,15 +316,18 @@ def load_config():
     return sources
 
 
-def select_sources(sources, state, force, core_only=False, regional_shard=None, regional_budget=None):
-    core = [s for s in sources if "regional_shard" not in s]
+def select_sources(sources, state, force, core_only=False, regional_shard=None, regional_budget=None, world_shard=None, world_budget=None):
+    core = [s for s in sources if "regional_shard" not in s and "world_shard" not in s]
     regional = [s for s in sources if "regional_shard" in s]
+    world = [s for s in sources if "world_shard" in s]
+    if world_shard is not None:
+        return [s for s in world if s["world_shard"] == world_shard]
     if core_only:
         return core
     if regional_shard is not None:
         return [s for s in regional if s["regional_shard"] == regional_shard]
     if regional_budget is None:
-        return core + regional
+        return core + regional + world
     now = int(time.time())
     def last(s):
         return state["sources"].get(s["id"], {}).get("checked_at", 0)
@@ -338,7 +341,8 @@ def select_sources(sources, state, force, core_only=False, regional_shard=None, 
         previous = state["sources"].get(s["id"], {})
         pending = "candidate" in previous or previous.get("failure_count") == 1
         return (not pending, last(s) or 0, s["id"])
-    return core + sorted((s for s in regional if due(s)), key=priority)[:regional_budget]
+    return (core + sorted((s for s in regional if due(s)), key=priority)[:regional_budget]
+            + sorted((s for s in world if due(s)), key=priority)[:(world_budget if world_budget is not None else 0)])
 
 
 def observe_source(source):
@@ -358,11 +362,11 @@ def observe_source(source):
             time.sleep(3)
 
 
-def run(state_path, force, dry_run, stores_only=False, core_only=False, regional_shard=None, regional_budget=None):
+def run(state_path, force, dry_run, stores_only=False, core_only=False, regional_shard=None, regional_budget=None, world_shard=None, world_budget=None):
     sources = load_config()
     state = state_store.load(state_path, sources)
     all_available = True
-    selected = select_sources(sources, state, force, core_only, regional_shard, regional_budget)
+    selected = select_sources(sources, state, force, core_only, regional_shard, regional_budget, world_shard, world_budget)
     for source in selected:
         if stores_only and source["kind"] not in {"store", "store_catalog"}:
             continue
@@ -452,10 +456,12 @@ if __name__ == "__main__":
     cli.add_argument("--core-only", action="store_true", help="Exclude extended regional probes")
     cli.add_argument("--regional-shard", type=int, choices=range(4), help="Probe one regional CI shard")
     cli.add_argument("--regional-budget", type=int, choices=range(1, 17), help="Limit extended regional probes in a production run")
+    cli.add_argument("--world-shard", type=int, choices=range(16))
+    cli.add_argument("--world-budget", type=int, choices=range(1, 25))
     cli.add_argument("--deliver", action="store_true", help="Deliver persisted pending events, no probing")
     args = cli.parse_args()
     if args.deliver:
-        if args.force or args.dry_run or args.stores_only or args.require_all or args.core_only or args.regional_shard is not None or args.regional_budget is not None:
+        if args.force or args.dry_run or args.stores_only or args.require_all or args.core_only or args.regional_shard is not None or args.regional_budget is not None or args.world_shard is not None or args.world_budget is not None:
             cli.error("--deliver cannot be combined with probe flags")
         if not deliver(args.state):
             raise SystemExit("Some issue events remain queued")
@@ -468,6 +474,8 @@ if __name__ == "__main__":
             cli.error("Choose core or regional shard")
         if args.regional_shard is not None and not args.dry_run:
             cli.error("--regional-shard requires --dry-run")
-        available = run(args.state, args.force, args.dry_run, args.stores_only, args.core_only, args.regional_shard, args.regional_budget)
+        if args.world_shard is not None and (not args.dry_run or args.core_only or args.regional_shard is not None):
+            cli.error("--world-shard requires an exclusive dry run")
+        available = run(args.state, args.force, args.dry_run, args.stores_only, args.core_only, args.regional_shard, args.regional_budget, args.world_shard, args.world_budget)
         if args.require_all and not available:
             raise SystemExit("One or more public sources could not be verified")

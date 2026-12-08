@@ -75,7 +75,7 @@ class MetadataTests(unittest.TestCase):
                 state_store.snapshot(value,"store_catalog" if "listing" in value else "store")
 
     def test_regional_sources(self):
-        sources = [s for s in monitor.load_config() if s["kind"] == "store_catalog"]
+        sources = [s for s in monitor.load_config() if s["kind"] == "store_catalog" and "world_shard" not in s]
         self.assertEqual(len(sources),120)
         self.assertEqual(len({(s["store"],s["package"],s["region"]) for s in sources}),120)
 
@@ -92,7 +92,7 @@ class MetadataTests(unittest.TestCase):
             self.assertEqual(len(subset),28)
         self.assertEqual(sum(len(monitor.select_sources(sources,{},True,regional_shard=i)) for i in range(4)),112)
         self.assertTrue(all(len(monitor.select_sources(sources,{},True,regional_shard=i))==28 for i in range(4)))
-        self.assertEqual(len(monitor.select_sources(sources,{"sources":{}},True,regional_budget=12)),56)
+        self.assertEqual(len(monitor.select_sources(sources,{"sources":{}},True,regional_budget=12,world_budget=0)),56)
         self.assertEqual(len(monitor.select_sources(sources,{},True,core_only=True)),44)
 
     def test_galaxy_country_parameter(self):
@@ -174,3 +174,12 @@ class MetadataTests(unittest.TestCase):
         with patch("store_versions.request",return_value=b'{"countryCode":"RUS","errCode":"9904","errMsg":"denial"}'):
             with self.assertRaisesRegex(stores.StoreUnavailable,"store-region-unverified"):
                 stores.fetch_catalog(source)
+
+    def test_world_google_play_coverage(self):
+        sources = monitor.load_config()
+        play = [s for s in sources if s.get("store") == "google-play"]
+        self.assertEqual(len(play), 498)
+        self.assertEqual(len({(s["region"], s["package"]) for s in play}), len(play))
+        self.assertEqual({s["region"] for s in play}, set("AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split()))
+        self.assertEqual(sum(len(monitor.select_sources(sources, {}, True, world_shard=i)) for i in range(16)), 466)
+        self.assertEqual(len(monitor.select_sources(sources, {"sources":{}}, True, regional_budget=12, world_budget=12)), 68)
