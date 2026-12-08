@@ -251,6 +251,26 @@ def samsung_version(body, package, enrich=False):
     data = decode(body)
     main = data.get("DetailMain") if isinstance(data, dict) else None
     if not isinstance(main, dict):
+        # Shape-only diagnostic for the undocumented public web API. Never
+        # print arbitrary response values, seller information, or body text.
+        if isinstance(data, dict):
+            keys = sorted(k for k in data if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,40}", k))[:30]
+            codes = []
+            for key in ("code", "resultCode", "errorCode", "status", "statusCode"):
+                value = data.get(key)
+                if type(value) is int and -100000 <= value <= 100000:
+                    codes.append(f"{key}={value}")
+                elif isinstance(value, str) and re.fullmatch(r"-?[0-9]{1,6}", value):
+                    codes.append(f"{key}={value}")
+            known = {"not found", "no content", "no data", "app not found", "not available",
+                     "content not found", "application not found", "success", "fail",
+                     "this app is not available in your country", "this app is not available in your country or region"}
+            messages = [str(data.get(k, "")).strip().lower().rstrip(".")
+                        for k in ("message", "resultMessage", "errorMessage", "errorMsg", "msg")]
+            recognized = sorted(set(messages) & known)
+            print("Galaxy diagnostic: keys=" + ",".join(keys) + "; codes=" + ",".join(codes)
+                  + "; known-message=" + ",".join(recognized)
+                  + "; DetailMain=" + type(main).__name__)
         raise StoreUnavailable("store-listing-unavailable")
     for key in ("packageName", "guid"):
         if main.get(key) and main[key] != package:
