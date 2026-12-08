@@ -54,7 +54,6 @@ class StoreVersionTests(unittest.TestCase):
         self.assertEqual(stores.fetch_version(source), {"version": "8.54"})
         self.assertEqual(request.call_count, 2)
 
-    @patch("monitor.store_versions.fetch_version", side_effect=stores.StoreUnavailable("network"))
     @patch("store_versions.request")
     def test_rustore_header_and_missing_identity_fallback(self, request):
         pkg = "com.uma.musicvk"
@@ -96,7 +95,7 @@ class StoreVersionTests(unittest.TestCase):
         with self.assertRaisesRegex(stores.StoreUnavailable, "store-package-mismatch"):
             stores.rustore_visible_version(html.encode(), pkg)
 
-
+    @patch("monitor.store_versions.fetch_version", side_effect=stores.StoreUnavailable("network"))
     def test_strict_probe_rejects_unavailable_stores(self, fetch):
         with tempfile.TemporaryDirectory() as tmp:
             state = Path(tmp) / "state.json"
