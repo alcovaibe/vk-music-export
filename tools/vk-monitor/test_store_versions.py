@@ -55,6 +55,48 @@ class StoreVersionTests(unittest.TestCase):
         self.assertEqual(request.call_count, 2)
 
     @patch("monitor.store_versions.fetch_version", side_effect=stores.StoreUnavailable("network"))
+    @patch("store_versions.request")
+    def test_rustore_header_and_missing_identity_fallback(self, request):
+        pkg = "com.uma.musicvk"
+        url = "https://www.rustore.ru/catalog/app/" + pkg
+        source = {"package": pkg, "store": "rustore", "url": url}
+        request.side_effect = [
+            b'{"code":"OK","body":{"versionName":"99.0"}}',
+            ('<link rel="canonical" href="/catalog/app/' + pkg
+             + '"><h2>Что нового</h2>8.54').encode()
+        ]
+        self.assertEqual(stores.fetch_version(source), {"version": "8.54"})
+        self.assertEqual(request.call_args_list[0].args[1]["ruStoreVerCode"],
+                         stores.RUSTORE_VERSION_CODE)
+        self.assertEqual(request.call_count, 2)
+
+    @patch("store_versions.request")
+    def test_rustore_explicit_wrong_package_stops(self, request):
+        request.return_value = b'{"code":"OK","body":{"packageName":"com.other.app","versionName":"99.0"}}'
+        with self.assertRaisesRegex(stores.StoreUnavailable, "store-package-mismatch"):
+            stores.fetch_version({"store":"rustore", "package":"com.uma.musicvk",
+                                  "url":"https://www.rustore.ru/catalog/app/com.uma.musicvk"})
+        self.assertEqual(request.call_count, 1)
+
+    def test_rustore_history_identity_without_canonical(self):
+        pkg = "com.uma.musicvk"
+        html = ('<h1>VK Музыка: аудиокниги</h1><h2>Что нового</h2>8.54'
+                '<a href="/catalog/app/' + pkg + '/versions">История версий</a>')
+        self.assertEqual(stores.rustore_visible_version(html.encode(), pkg), {"version": "8.54"})
+        with self.assertRaises(stores.StoreUnavailable):
+            stores.rustore_visible_version(html.encode(), "com.vkontakte.android")
+        with self.assertRaises(stores.StoreUnavailable):
+            stores.rustore_visible_version(b"<h1>VK Music</h1>", pkg)
+
+    def test_rustore_conflicting_page_identity(self):
+        pkg = "com.uma.musicvk"
+        html = ('<link rel="canonical" href="/catalog/app/' + pkg + '">'
+                '<meta property="og:url" content="https://www.rustore.ru/catalog/app/com.other.app">'
+                '<h2>Что нового</h2>8.54')
+        with self.assertRaisesRegex(stores.StoreUnavailable, "store-package-mismatch"):
+            stores.rustore_visible_version(html.encode(), pkg)
+
+
     def test_strict_probe_rejects_unavailable_stores(self, fetch):
         with tempfile.TemporaryDirectory() as tmp:
             state = Path(tmp) / "state.json"

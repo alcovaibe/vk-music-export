@@ -5,11 +5,13 @@ import time
 import uuid
 from html.parser import HTMLParser
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import urlencode, urlsplit, urljoin
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 LIMIT = 8 * 1024 * 1024
 UA = "VK-Music-Export-Upstream-Monitor/1.0"
+# Public storefront compatibility parameter, not a credential.
+RUSTORE_VERSION_CODE = "247"
 
 
 class StoreUnavailable(Exception):
@@ -126,7 +128,9 @@ def rustore_metadata_version(body, package):
     if not isinstance(data, dict) or data.get("code") != "OK":
         raise StoreUnavailable("store-listing-unavailable")
     item = data.get("body")
-    if not isinstance(item, dict) or item.get("packageName") != package:
+    if not isinstance(item, dict) or not item.get("packageName"):
+        raise StoreUnavailable("rustore-metadata-package-missing")
+    if item["packageName"] != package:
         raise StoreUnavailable("store-package-mismatch")
     return {"version": version(item.get("versionName"))}
 
@@ -136,6 +140,9 @@ class RuStorePage(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.canonicals = set()
+        self.history_links = set()
+        self.heading = False
+        self.headings = []
         self.parts = []
         self.hidden = 0
 
@@ -143,33 +150,57 @@ class RuStorePage(HTMLParser):
         attrs = dict(attrs)
         if tag == "link" and "canonical" in (attrs.get("rel") or "").lower().split():
             self.canonicals.add(attrs.get("href") or "")
+        if tag == "meta" and (attrs.get("property") or "").lower() == "og:url":
+            self.canonicals.add(attrs.get("content") or "")
+        if tag == "a":
+            href = attrs.get("href") or ""
+            if "/catalog/app/" in href and ("/versions" in href or "/version" in href):
+                self.history_links.add(href)
+        if tag == "h1":
+            self.heading = True
         if tag in {"script", "style", "template", "noscript", "svg"}:
             self.hidden += 1
 
     def handle_endtag(self, tag):
+        if tag == "h1":
+            self.heading = False
         if tag in {"script", "style", "template", "noscript", "svg"}:
             self.hidden = max(0, self.hidden - 1)
 
     def handle_data(self, data):
         if not self.hidden and data.strip():
             self.parts.append(data.strip())
+            if self.heading:
+                self.headings.append(data.strip())
 
 
 def rustore_visible_version(body, package):
     page = RuStorePage()
     page.feed(body.decode("utf-8", errors="replace"))
     expected = "/catalog/app/" + package
-    if not page.canonicals or any(
-            urlsplit(url).scheme != "https"
-            or urlsplit(url).netloc not in {"www.rustore.ru", "rustore.ru"}
-            or urlsplit(url).path.rstrip("/") != expected
-            for url in page.canonicals):
-        raise StoreUnavailable("store-package-mismatch")
+    def official_path(url):
+        parsed = urlsplit(urljoin("https://www.rustore.ru/", url))
+        if parsed.scheme != "https" or parsed.netloc not in {"www.rustore.ru", "rustore.ru"}:
+            return None
+        return parsed.path.rstrip("/")
+
+    if page.canonicals:
+        if any(official_path(url) != expected for url in page.canonicals):
+            raise StoreUnavailable("store-package-mismatch")
+    else:
+        # A missing canonical is not a mismatch. Require two independent
+        # identity signals: exact version-history link and the listing H1.
+        name = " ".join(page.headings).lower()
+        expected_name = ("вконтакте" if package == "com.vkontakte.android" else "vk музыка")
+        if expected_name not in name or not any(
+                official_path(url) in {expected + "/versions", expected + "/version"}
+                for url in page.history_links):
+            raise StoreUnavailable("rustore-page-identity-missing")
     text = " ".join(" ".join(page.parts).split())
     # Only the version immediately following the release section heading.
     # Do not match version mentions in reviews, descriptions or history.
     values = set(re.findall(
-        r"Что нового\s+Версия\s+([0-9][0-9A-Za-z._+-]{0,63})(?=\s|$)",
+        r"Что нового\s+(?:Версия\s+)?([0-9][0-9A-Za-z._+-]{0,63})(?=\s|$)",
         text, flags=re.IGNORECASE))
     return unique_version(values)
 
@@ -178,16 +209,23 @@ def fetch_rustore(source):
     package = source["package"]
     url = "https://backapi.rustore.ru/applicationData/overallInfo/" + package
     try:
-        return rustore_metadata_version(request(url, {"Accept": "application/json"}), package)
+        return rustore_metadata_version(request(url, {"Accept": "application/json",
+                                                      "ruStoreVerCode": RUSTORE_VERSION_CODE}), package)
     except StoreUnavailable as exc:
+        print(f"RuStore {package}: metadata {exc}")
         # A conflicting identity is not a transient failure.
         if str(exc) == "store-package-mismatch":
             raise
     body = request(source["url"], {"Accept": "text/html"})
     try:
         return rustore_version(body, package)
-    except StoreUnavailable:
+    except StoreUnavailable as exc:
+        print(f"RuStore {package}: JSON-LD {exc}")
+    try:
         return rustore_visible_version(body, package)
+    except StoreUnavailable as exc:
+        print(f"RuStore {package}: visible page {exc}")
+        raise
 
 
 def huawei_version(body, package, listing_id):
