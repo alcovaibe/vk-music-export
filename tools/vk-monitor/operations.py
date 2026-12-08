@@ -137,6 +137,10 @@ def report(state, sources, now):
                      "next_due":max(checked+interval(s,r)*60,r.get("retry_at",0)) if checked else 0,
                      "overdue":overdue,"failure":r.get("failure",""),"incident":r.get("incident",""),
                      "candidate":bool(r.get("candidate")),"legal_sha256":b.get("document_sha256",""),"legal_blocks":len(b.get("blocks",[]))})
+    legal_rows = [r for r in rows if r["group"] == "legal"]
+    legal_coverage = {"total":len(legal_rows), "confirmed":sum(bool(r["legal_sha256"]) for r in legal_rows),
+                      "currently_verified":sum(r["status"]=="observed" and bool(r["legal_sha256"]) for r in legal_rows),
+                      "failed":sum(r["status"]=="error" for r in legal_rows)}
     today = dt.date.fromisoformat(utc_day(now))
     periods = {}
     for days in (1,7,30):
@@ -148,7 +152,7 @@ def report(state, sources, now):
                     sums[k] += counts[k]
         periods[str(days)] = sums
     return {"generated_at":now,"heartbeat":op["heartbeat"],"first_heartbeat":op["first_heartbeat"],"last_scheduled":op["last_scheduled"],"delivered_at":op["delivered_at"],
-            "total":len(sources),"summary":dict(summary),"pending":len(state["pending"]),
+            "total":len(sources),"summary":dict(summary),"legal_coverage":legal_coverage,"pending":len(state["pending"]),
             "periods":periods,"sources":rows,"history":op["history"],"runs":op["runs"]}
 
 
@@ -163,6 +167,8 @@ def health(report, now):
         return "critical", "scheduled collection older than 3 hours"
     if scheduled_age >= 5400:
         return "warning", "scheduled collection older than 90 minutes"
+    if any(r.get("failure")=="probe-internal-error" for r in report.get("sources",[])):
+        return "critical", "internal probe exception recorded"
     if report["pending"] >= 800:
         return "critical", "notification queue near capacity"
     if report["pending"] and now-report["delivered_at"] >= 10800:

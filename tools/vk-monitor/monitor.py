@@ -19,6 +19,7 @@ import contracts
 import operations
 import legal_documents
 import legal_browser
+import probe_report
 from http.client import HTTPException
 
 ROOT = Path(__file__).parent
@@ -445,7 +446,7 @@ def observe_source(source):
                 raise Unavailable(str(browser_error)) from None
 
 
-def run(state_path, force, dry_run, stores_only=False, core_only=False, regional_shard=None, regional_budget=None, world_shard=None, world_budget=None, mode="scheduled", target=""):
+def run(state_path, force, dry_run, stores_only=False, core_only=False, regional_shard=None, regional_budget=None, world_shard=None, world_budget=None, mode="scheduled", target="", ci_probe=False):
     sources = load_config()
     state = state_store.load(state_path, sources)
     all_available = True
@@ -459,6 +460,9 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
         # Even manual all/store runs are bounded, oldest first; no forced 622-request burst.
         selected = operations.choose(selected, state["sources"], 36, started, force)
     internal_failure = False
+    outcomes = {}
+    if stores_only:
+        selected = [s for s in selected if s["kind"] in {"store","store_catalog"}]
     checked = 0
     for source in selected:
         if not dry_run and len(state["pending"]) >= state_store.MAX_PENDING - 2:
@@ -470,6 +474,10 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
         previous = state["sources"].get(name, {})
         now = int(time.time())
         if not operations.due(source, previous, now, force):
+            if ci_probe:
+                outcomes[name] = probe_report.classify(source, deferred=previous.get("retry_at",0)>now)
+            if dry_run and force and not source.get("scope","").startswith("experimental-"):
+                all_available = False
             continue
         counts["probes"] += 1
         checked += 1
@@ -496,6 +504,8 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
                 if same and peer["id"] != name:
                     r = state["sources"].setdefault(peer["id"], {})
                     r["retry_at"] = max(r.get("retry_at",0),net.RETRY_AT)
+        if ci_probe:
+            outcomes[name] = probe_report.classify(source,snapshot,failure)
         if failure:
             counts["failures"] += 1
         if failure and not source.get("scope", "").startswith("experimental-"):
@@ -540,6 +550,8 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
         counts.update(requests=net.REQUESTS, retries=net.RETRIES, seconds=max(0, ended-started))
         operations.record_run(state, started, ended, counts, [e for e in state["pending"] if e["id"] not in initial_ids], scheduled=mode == "scheduled")
         state_store.save(state_path, state, sources)
+    if ci_probe:
+        probe_report.publish(selected,outcomes)
     if dry_run and mode == "legal":
         print(f"Legal coverage: {checked-counts['failures']}/{len(selected)} verified; {counts['failures']} failed; {len(selected)-checked} skipped")
         if internal_failure:
@@ -634,7 +646,9 @@ if __name__ == "__main__":
     cli.add_argument("--force", action="store_true")
     cli.add_argument("--dry-run", action="store_true")
     cli.add_argument("--stores-only", action="store_true")
-    cli.add_argument("--require-all", action="store_true", help="Fail a read-only probe if any source fails")
+    policy = cli.add_mutually_exclusive_group()
+    policy.add_argument("--require-all", action="store_true", help="Strict coverage audit; fail if a required source is unverified")
+    policy.add_argument("--ci-probe", action="store_true", help="Report upstream coverage; fail on internal or unknown probe errors")
     cli.add_argument("--core-only", action="store_true", help="Exclude extended regional probes")
     cli.add_argument("--regional-shard", type=int, choices=range(4), help="Probe one regional CI shard")
     cli.add_argument("--regional-budget", type=int, choices=range(1, 17), help="Limit extended regional probes in a production run")
@@ -645,13 +659,13 @@ if __name__ == "__main__":
     cli.add_argument("--deliver", action="store_true", help="Deliver persisted pending events, no probing")
     args = cli.parse_args()
     if args.deliver:
-        if args.force or args.dry_run or args.stores_only or args.require_all or args.core_only or args.regional_shard is not None or args.regional_budget is not None or args.world_shard is not None or args.world_budget is not None or args.mode != "scheduled" or args.target:
+        if args.force or args.dry_run or args.stores_only or args.require_all or args.ci_probe or args.core_only or args.regional_shard is not None or args.regional_budget is not None or args.world_shard is not None or args.world_budget is not None or args.mode != "scheduled" or args.target:
             cli.error("--deliver cannot be combined with probe flags")
         if not deliver(args.state):
             raise SystemExit("Some issue events remain queued")
     else:
-        if args.require_all and not (args.dry_run and args.force):
-            cli.error("--require-all requires --dry-run --force")
+        if (args.require_all or args.ci_probe) and not (args.dry_run and args.force):
+            cli.error("Coverage policies require --dry-run --force")
         if args.stores_only and not args.dry_run:
             cli.error("--stores-only requires --dry-run")
         if args.core_only and args.regional_shard is not None:
@@ -660,6 +674,6 @@ if __name__ == "__main__":
             cli.error("--regional-shard requires --dry-run")
         if args.world_shard is not None and (not args.dry_run or args.core_only or args.regional_shard is not None):
             cli.error("--world-shard requires an exclusive dry run")
-        available = run(args.state, args.force, args.dry_run, args.stores_only, args.core_only, args.regional_shard, args.regional_budget, args.world_shard, args.world_budget, args.mode, args.target)
+        available = run(args.state, args.force, args.dry_run, args.stores_only, args.core_only, args.regional_shard, args.regional_budget, args.world_shard, args.world_budget, args.mode, args.target, args.ci_probe)
         if args.require_all and not available:
             raise SystemExit("One or more public sources could not be verified")

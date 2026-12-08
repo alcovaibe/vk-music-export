@@ -97,6 +97,9 @@ def markdown(report, manifest, state_bytes):
            f"Sources: {report['total']} · Pending: {report['pending']} · State bytes: {state_bytes}","",
            "## Source status","","| State | Count |","|---|---:|"]
     lines += [f"| {k} | {v} |" for k,v in sorted(report["summary"].items())]
+    coverage=report.get("legal_coverage",{})
+    if coverage.get("total"):
+        lines += ["","## Legal coverage", "", f"Currently verified: {coverage['currently_verified']}/{coverage['total']}; confirmed historical baselines: {coverage['confirmed']}; failed: {coverage['failed']}.", "An infrastructure heartbeat is not evidence that every document is available."]
     lines += ["","## Operational counters (UTC calendar windows)","","| Days | Probes | Failures | HTTP attempts | Retries | Changes | Incidents | Recoveries | Collection seconds |",
               "|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for days in ("1","7","30"):
