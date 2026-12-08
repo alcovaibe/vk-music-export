@@ -1,0 +1,62 @@
+name: VK upstream monitor
+on:
+  pull_request:
+    paths:
+      - 'tools/vk-monitor/**'
+      - '.github/workflows/vk-upstream-monitor.yml'
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tools/vk-monitor -p 'test_*.py'
+  monitor:
+    needs: tests
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency:
+      group: vk-upstream-monitor-state
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Load state, probe and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          state="$RUNNER_TEMP/vk-monitor-state.json"
+          ref=refs/heads/vk-monitor-state
+          parent=""
+          if git ls-remote --exit-code origin "$ref" >/dev/null; then
+            git fetch --no-tags origin "$ref"
+            parent=$(git rev-parse FETCH_HEAD)
+            git show "$parent:state.json" > "$state"
+          else
+            rc=$?
+            test "$rc" -eq 2
+          fi
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then args+=(--force); fi
+          python3 tools/vk-monitor/monitor.py --state "$state" "${args[@]}"
+          blob=$(git hash-object -w "$state")
+          tree=$(printf '100644 blob %s\tstate.json\n' "$blob" | git mktree)
+          if [[ -n "$parent" && "$(git rev-parse "$parent^{tree}")" == "$tree" ]]; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          parents=()
+          if [[ -n "$parent" ]]; then parents+=(-p "$parent"); fi
+          commit=$(git commit-tree "$tree" "${parents[@]}" -m "Update VK monitor state")
+          git push origin "$commit:$ref"

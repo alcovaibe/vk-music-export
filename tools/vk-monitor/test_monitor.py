@@ -1,0 +1,82 @@
+import json
+import unittest
+from unittest.mock import patch
+
+import monitor
+
+
+class MonitorTests(unittest.TestCase):
+    def test_baseline_and_confirmed_change(self):
+        state, events = monitor.transition({}, {"a": 1}, None, 1)
+        self.assertEqual(events, [])
+        state, events = monitor.transition(state, {"a": 2}, None, 2)
+        self.assertEqual(events, [])
+        self.assertEqual(state["baseline"], {"a": 1})
+        state, events = monitor.transition(state, {"a": 2}, None, 3)
+        self.assertEqual(events[0][0], "change")
+        self.assertEqual(state["baseline"], {"a": 2})
+        self.assertEqual(monitor.transition(state, {"a": 2}, None, 4)[1], [])
+
+    def test_transient_change(self):
+        state, _ = monitor.transition({}, {"a": 1}, None, 1)
+        state, _ = monitor.transition(state, {"a": 2}, None, 2)
+        state, events = monitor.transition(state, {"a": 1}, None, 3)
+        self.assertEqual(events, [])
+        self.assertNotIn("candidate", state)
+
+    def test_failure_and_recovery(self):
+        state, _ = monitor.transition({}, {"a": 1}, None, 1)
+        state, events = monitor.transition(state, None, "network", 2)
+        self.assertEqual(events, [])
+        state, events = monitor.transition(state, None, "network", 3)
+        self.assertEqual(events, [("availability", "network")])
+        state, events = monitor.transition(state, None, "network", 4)
+        self.assertEqual(events, [])
+        state, events = monitor.transition(state, {"a": 1}, None, 5)
+        self.assertEqual(events[0][0], "recovery")
+        self.assertEqual(state["baseline"], {"a": 1})
+
+    def test_distinct_failure_classes(self):
+        state, _ = monitor.transition({}, None, "network", 1)
+        state, events = monitor.transition(state, None, "http-403", 2)
+        self.assertEqual(events, [])
+
+    def test_schema_filters(self):
+        sha = "a" * 40
+        body = json.dumps({"tree": [
+            {"type": "blob", "path": "audio/objects.json", "sha": sha},
+            {"type": "blob", "path": "README.md", "sha": sha}
+        ]}).encode()
+        self.assertEqual(monitor.normalize("schema", body), {"audio/objects.json": sha})
+        with self.assertRaises(monitor.Unavailable):
+            monitor.normalize("schema", b'{"truncated":true,"tree":[]}')
+
+    def test_public_api_is_not_login(self):
+        value = monitor.normalize("api", b'{"error":{"error_code":5,"error_msg":"private"}}')
+        self.assertEqual(value["error_code"], 5)
+        self.assertNotIn("private", str(value))
+        with self.assertRaises(monitor.Unavailable):
+            monitor.normalize("api", b'{"response":[1]}')
+        with self.assertRaises(monitor.Unavailable):
+            monitor.normalize("api", b'{"error":{"error_code":14}}')
+
+    def test_html_ignores_scripts(self):
+        text = b"<p>" + b"documentation " * 20 + b"</p>"
+        self.assertEqual(monitor.normalize("html", text + b"<script>one</script>"),
+                         monitor.normalize("html", text + b"<script>two</script>"))
+        with self.assertRaises(monitor.Unavailable):
+            monitor.normalize("html", b"captcha")
+
+    @patch("monitor.gh_api")
+    @patch.dict("os.environ", {"GITHUB_RUN_ID": "123"})
+    def test_notification_creation(self, gh):
+        gh.side_effect = [[[]], {}]
+        source = {"id": "test", "severity": "high", "url": "https://example.com",
+                  "component": "Test"}
+        monitor.notify("owner/repo", source, "change", "changed")
+        self.assertEqual(gh.call_args.args[1], "POST")
+        self.assertEqual(gh.call_args.args[2]["title"], "[VK Monitor] test: change")
+
+
+if __name__ == "__main__":
+    unittest.main()

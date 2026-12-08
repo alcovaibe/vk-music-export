@@ -1,0 +1,66 @@
+[
+  {
+    "id": "vk-api-contract",
+    "kind": "api",
+    "url": "https://api.vk.com/method/users.get?v=5.199",
+    "minutes": 30,
+    "severity": "high",
+    "component": "VkAudioClient.kt"
+  },
+  {
+    "id": "vk-login",
+    "kind": "reachability",
+    "url": "https://login.vk.com/",
+    "minutes": 30,
+    "severity": "high",
+    "component": "DeviceAuth.kt"
+  },
+  {
+    "id": "vk-id",
+    "kind": "reachability",
+    "url": "https://id.vk.com/",
+    "minutes": 30,
+    "severity": "high",
+    "component": "MusicAuthCoordinator.kt"
+  },
+  {
+    "id": "vk-api-schema",
+    "kind": "schema",
+    "url": "https://api.github.com/repos/VKCOM/vk-api-schema/git/trees/master?recursive=1",
+    "minutes": 60,
+    "severity": "high",
+    "component": "VkAudioClient.kt"
+  },
+  {
+    "id": "vk-id-sdk",
+    "kind": "tags",
+    "url": "https://api.github.com/repos/VKCOM/vkid-android-sdk/tags?per_page=10",
+    "minutes": 60,
+    "severity": "medium",
+    "component": "DeviceAuth.kt"
+  },
+  {
+    "id": "vk-android-sdk",
+    "kind": "tags",
+    "url": "https://api.github.com/repos/VKCOM/vk-android-sdk/tags?per_page=10",
+    "minutes": 360,
+    "severity": "medium",
+    "component": "VK Android SDK"
+  },
+  {
+    "id": "vk-api-docs",
+    "kind": "html",
+    "url": "https://dev.vk.com/ru/reference",
+    "minutes": 360,
+    "severity": "medium",
+    "component": "VK API documentation"
+  },
+  {
+    "id": "vk-rules",
+    "kind": "html",
+    "url": "https://dev.vk.com/ru/rules",
+    "minutes": 1440,
+    "severity": "high",
+    "component": "Platform rules"
+  }
+]
