@@ -33,8 +33,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - run: bash tools/vk-monitor/state_branch.sh load
+      - id: load
+        run: bash tools/vk-monitor/state_branch.sh load
+        continue-on-error: true
       - name: Validate state and heartbeat
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 tools/vk-monitor/ops_cli.py watchdog --state "$RUNNER_TEMP/vk-monitor-state.json"
+          LOAD_OUTCOME: ${{ steps.load.outcome }}
+        run: |
+          args=()
+          if [[ "$LOAD_OUTCOME" == failure ]]; then args+=(--load-failed); fi
+          parent=""
+          if [[ -f "$RUNNER_TEMP/vk-monitor-parent" ]]; then parent=$(cat "$RUNNER_TEMP/vk-monitor-parent"); fi
+          python3 tools/vk-monitor/ops_cli.py watchdog --state "$RUNNER_TEMP/vk-monitor-state.json" --parent "$parent" "${args[@]}"

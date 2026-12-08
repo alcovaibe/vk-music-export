@@ -20,7 +20,7 @@ def utc_day(now):
 
 
 def blank():
-    return {"runs": [], "days": {}, "history": [], "heartbeat": 0, "first_heartbeat": 0, "delivered_at": 0, "pending": 0}
+    return {"runs": [], "days": {}, "history": [], "heartbeat": 0, "first_heartbeat": 0, "last_scheduled": 0, "delivered_at": 0, "pending": 0}
 
 
 def integer(x):
@@ -30,7 +30,7 @@ def integer(x):
 def valid(value, ids):
     if not isinstance(value, dict) or set(value) != set(blank()):
         return False
-    if not all(integer(value[k]) for k in ("heartbeat", "first_heartbeat", "delivered_at", "pending")):
+    if not all(integer(value[k]) for k in ("heartbeat", "first_heartbeat", "last_scheduled", "delivered_at", "pending")):
         return False
     def counts(v):
         return isinstance(v, dict) and set(v) == set(COUNTERS) and all(integer(x) for x in v.values())
@@ -90,11 +90,13 @@ def choose(sources, records, budget, now, force=False):
     return first + second + [s for s in urgent + regular if s["id"] not in used][:budget-len(first)-len(second)]
 
 
-def record_run(state, started, ended, counts, new_events):
+def record_run(state, started, ended, counts, new_events, scheduled=True):
     op = state.setdefault("ops", blank())
     op["heartbeat"] = ended
     if not op["first_heartbeat"]:
         op["first_heartbeat"] = ended
+    if scheduled:
+        op["last_scheduled"] = ended
     op["pending"] = len(state["pending"])
     op["runs"] = (op["runs"] + [{"at": ended, "counts": counts}])[-MAX_RUNS:]
     day = utc_day(ended)
@@ -122,7 +124,8 @@ def report(state, sources, now):
         overdue = bool(checked and now > checked + interval(s,r)*60 + 3600 and now > r.get("retry_at",0))
         status = ("unobserved" if not checked else "error" if r.get("failure") else
                   "unresolved" if b.get("listing") == "unresolved" else
-                  "experimental" if s.get("scope","").startswith("experimental-") else "observed")
+                  "experimental" if s.get("scope","").startswith("experimental-") else
+                  "pending-confirmation" if r.get("candidate") else "observed")
         summary[status] += 1
         if overdue:
             summary["overdue"] += 1
@@ -144,7 +147,7 @@ def report(state, sources, now):
                 for k in COUNTERS:
                     sums[k] += counts[k]
         periods[str(days)] = sums
-    return {"generated_at":now,"heartbeat":op["heartbeat"],"first_heartbeat":op["first_heartbeat"],"delivered_at":op["delivered_at"],
+    return {"generated_at":now,"heartbeat":op["heartbeat"],"first_heartbeat":op["first_heartbeat"],"last_scheduled":op["last_scheduled"],"delivered_at":op["delivered_at"],
             "total":len(sources),"summary":dict(summary),"pending":len(state["pending"]),
             "periods":periods,"sources":rows,"history":op["history"],"runs":op["runs"]}
 
@@ -155,6 +158,11 @@ def health(report, now):
         return "critical", "heartbeat missing or older than 3 hours"
     if age >= 5400:
         return "warning", "heartbeat older than 90 minutes"
+    scheduled_age = now-(report["last_scheduled"] or report["first_heartbeat"] or now)
+    if scheduled_age >= 10800:
+        return "critical", "scheduled collection older than 3 hours"
+    if scheduled_age >= 5400:
+        return "warning", "scheduled collection older than 90 minutes"
     if report["pending"] >= 800:
         return "critical", "notification queue near capacity"
     if report["pending"] and now-report["delivered_at"] >= 10800:

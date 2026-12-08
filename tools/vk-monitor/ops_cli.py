@@ -91,6 +91,7 @@ def markdown(report, manifest, state_bytes):
     lines=["# VK Upstream Monitor — status","",
            "Generated: "+timestamp(report["generated_at"]),
            "Heartbeat: "+timestamp(report["heartbeat"]),
+           "Last scheduled collection: "+timestamp(report["last_scheduled"]),
            "Delivery completed: "+timestamp(report["delivered_at"]),
            f"**{level.upper()}** — {reason}","",
            f"Sources: {report['total']} · Pending: {report['pending']} · State bytes: {state_bytes}","",
@@ -178,20 +179,33 @@ def restore(path,parent,day,expected):
     state_store.save(path,backup,sources)
 
 
-def watchdog(path,repo,now=None):
+def watchdog(path,repo,now=None,parent="",load_failed=False):
     now=int(time.time()) if now is None else now
     try:
-        if not path.exists():
+        if load_failed:
+            level,reason="critical","state branch fetch or read failed"
+        elif not path.exists():
             level,reason="warning","state branch not initialized"
         else:
             report=ops.report(state_store.load(path,monitor.load_config()),monitor.load_config(),now)
             level,reason=ops.health(report,now)
-    except (ValueError,OSError,TypeError):
+            if parent:
+                manifest=read_manifest(parent)
+                if manifest:
+                    latest=max(manifest)
+                    backup_bytes(parent,latest,manifest[latest]["sha256"])
+                elif report["first_heartbeat"] and now-report["first_heartbeat"]>86400:
+                    level,reason="critical","daily backup missing"
+    except (ValueError,OSError,TypeError,EOFError,subprocess.CalledProcessError):
         level,reason="critical","state failed integrity validation"
     title="[VK Monitor] watchdog: infrastructure"
     endpoint=f"repos/{repo}/issues"
     pages=monitor.gh_api(endpoint+"?state=open&per_page=100",paginate=True)
     existing=next((i for p in pages for i in p if i.get("title")==title and "pull_request" not in i and i["user"]["login"]=="github-actions[bot]"),None)
+    if existing and reason == "state branch not initialized":
+        created=dt.datetime.fromisoformat(existing["created_at"].replace("Z","+00:00")).timestamp()
+        if now-created>=10800:
+            level,reason="critical","state branch still missing after 3 hours"
     marker="<!-- vk-watchdog:"+level+":"+hashlib.sha256(reason.encode()).hexdigest()+" -->"
     body=f"Status: {level}\n\nReason: {reason}\n\n{marker}"
     if level=="healthy":
@@ -216,6 +230,7 @@ if __name__=="__main__":
     p.add_argument("--final",action="store_true")
     p.add_argument("--date",default="")
     p.add_argument("--sha256",default="")
+    p.add_argument("--load-failed",action="store_true")
     a=p.parse_args()
     if a.command=="tree":
         print(build_tree(a.state,a.parent,a.final))
@@ -224,5 +239,5 @@ if __name__=="__main__":
     elif a.command=="restore":
         restore(a.state,a.parent,a.date,a.sha256)
     else:
-        if watchdog(a.state,os.environ["GITHUB_REPOSITORY"])=="critical":
+        if watchdog(a.state,os.environ["GITHUB_REPOSITORY"],parent=a.parent,load_failed=a.load_failed)=="critical":
             raise SystemExit(1)

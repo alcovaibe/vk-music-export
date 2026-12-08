@@ -413,6 +413,16 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
             # exception messages or response bodies; expose a fixed category.
             snapshot, failure = None, "probe-internal-error"
             print(f"{name}: internal probe exception {type(exc).__name__}")
+        if net.RETRY_AT > now:
+            # Respect a store-wide cooldown for other requests to the same
+            # public storefront, not only the package that received it.
+            from urllib.parse import urlsplit
+            for peer in sources:
+                same = (peer.get("store") == source["store"] if source.get("store") else
+                        urlsplit(peer["url"]).netloc == urlsplit(source["url"]).netloc)
+                if same and peer["id"] != name:
+                    r = state["sources"].setdefault(peer["id"], {})
+                    r["retry_at"] = max(r.get("retry_at",0),net.RETRY_AT)
         if failure:
             counts["failures"] += 1
         if failure and not source.get("scope", "").startswith("experimental-"):
@@ -453,7 +463,7 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
     if not dry_run:
         ended = int(time.time())
         counts.update(requests=net.REQUESTS, retries=net.RETRIES, seconds=max(0, ended-started))
-        operations.record_run(state, started, ended, counts, [e for e in state["pending"] if e["id"] not in initial_ids])
+        operations.record_run(state, started, ended, counts, [e for e in state["pending"] if e["id"] not in initial_ids], scheduled=mode == "scheduled")
         state_store.save(state_path, state, sources)
     return all_available
 
