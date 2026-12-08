@@ -3,6 +3,7 @@ import unittest
 from unittest.mock import patch
 
 import legal_documents as legal
+import legal_browser
 import monitor
 import state_store
 
@@ -107,3 +108,30 @@ class LegalTests(unittest.TestCase):
         self.assertTrue(legal.valid(monitor.observe_source(self.source)))
         self.assertEqual(read.call_count,2)
         sleep.assert_called_once_with(3)
+
+
+    def test_diagnostics_do_not_log_document_content(self):
+        with self.assertRaises(legal.DocumentUnverified) as caught:
+            legal.extract(b"<html><title>VK</title><div>shell</div></html>","terms")
+        self.assertEqual(caught.exception.reason,"short")
+        self.assertGreater(caught.exception.characters,0)
+
+    def test_rendered_document_fallback(self):
+        source={**self.source,"legal_browser":True,"url":"https://dev.vk.ru/ru/rules"}
+        with patch("monitor.read_source",return_value=b"<title>VK</title><div>shell</div>") as read, patch("monitor.time.sleep"), patch("legal_browser.render",side_effect=lambda url,extract:extract(fixture())) as render:
+            self.assertTrue(legal.valid(monitor.observe_source(source)))
+            self.assertEqual(read.call_count,2)
+            render.assert_called_once()
+
+    def test_no_browser_on_explicit_challenge(self):
+        source={**self.source,"legal_browser":True,"url":"https://dev.vk.ru/ru/rules"}
+        with patch("monitor.read_source",return_value=b"<title>Just a moment</title>"), patch("monitor.time.sleep"), patch("legal_browser.render") as render:
+            with self.assertRaises(monitor.Unavailable):
+                monitor.observe_source(source)
+            render.assert_not_called()
+
+    def test_browser_rejects_wrong_document_routes(self):
+        expected="https://vk.com/legal/music_license"
+        self.assertTrue(legal_browser.same_document(expected,"https://m.vk.com/legal/music_license"))
+        for wrong in ("https://vk.com/terms","https://vk.com/login","https://vk.com/legal/music_license?act=other","https://vk.com.evil.example/legal/music_license","http://vk.com/legal/music_license","https://user@vk.com/legal/music_license"):
+            self.assertFalse(legal_browser.same_document(expected,wrong))

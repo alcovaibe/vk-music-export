@@ -102,6 +102,14 @@ def digest(value):
     return hashlib.sha256(json.dumps(value,ensure_ascii=False,separators=(",",":"),sort_keys=True).encode()).hexdigest()
 
 
+class DocumentUnverified(ValueError):
+    def __init__(self, reason, characters=0, block_count=0):
+        self.reason = reason
+        self.characters = characters
+        self.block_count = block_count
+        super().__init__(reason)
+
+
 def extract(body, document):
     if document not in IDENTITY:
         raise ValueError("Unknown legal document")
@@ -109,19 +117,34 @@ def extract(body, document):
     parser.feed(body.decode("utf-8-sig",errors="strict"))
     title=normalized("".join(parser.title))
     if parser.challenge_form or CHALLENGE.search(title) or re.fullmatch(r"(?:вход|авторизация|login|sign in)(?:\s*[-|–]\s*.*)?",title,re.I):
-        raise ValueError("Unverified legal page")
+        raise DocumentUnverified("challenge")
+    reason = "structure"
+    characters = block_count = 0
     for parts in (parser.main,parser.all):
         lines=blocks(parts)
         text="\n".join(lines)
-        if (len(text)<800 or len(text)>MAX_TEXT or len(lines)<3 or len(lines)>MAX_BLOCKS
-                or not re.search(IDENTITY[document],title+" "+text[:3500],re.I)
+        characters, block_count = len(text), len(lines)
+        if CHALLENGE.search(text[:250]):
+            raise DocumentUnverified("challenge", characters, block_count)
+        if len(text)<800:
+            reason = "short"
+            continue
+        if len(text)>MAX_TEXT or len(lines)>MAX_BLOCKS:
+            reason = "oversized"
+            continue
+        if len(lines)<3:
+            reason = "structure"
+            continue
+        if (not re.search(IDENTITY[document],title+" "+text[:3500],re.I)
                 or not re.search(r"пользовател|правообладател|разработчик|персональн|соглашени|лицензи|user|agreement|license|personal\s+data|developer",text,re.I)
-                or not re.search(r"вконтакте|\bvk\b|в\s+контакте",title+" "+text,re.I)
-                or CHALLENGE.search(text[:250])):
+                or not re.search(r"вконтакте|\bvk\b|в\s+контакте",title+" "+text,re.I)):
+            reason = "identity"
             continue
         if document=="music-license" and not re.search(r"музык|music|фонограмм|аудиозапис",title+" "+text,re.I):
+            reason = "service-identity"
             continue
         if document=="privacy" and not re.search(r"персональн\w*\s+данн|personal\s+data|информаци\w*\s+о\s+пользовател",text,re.I):
+            reason = "privacy-identity"
             continue
         records=[]
         for line in lines:
@@ -129,7 +152,7 @@ def extract(body, document):
             records.append({"sha256":digest(line),"clause":number.group(1) if number else "",
                             "topics":[k for k,p in sorted(COMPILED.items()) if p.search(line)]})
         return {"document_sha256":digest(records),"blocks":records}
-    raise ValueError("Unverified legal content")
+    raise DocumentUnverified(reason,characters,block_count)
 
 
 def valid(value):

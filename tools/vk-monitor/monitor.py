@@ -18,6 +18,7 @@ import net
 import contracts
 import operations
 import legal_documents
+import legal_browser
 from http.client import HTTPException
 
 ROOT = Path(__file__).parent
@@ -111,6 +112,8 @@ def read_source(source):
             return None
         if not url.startswith("https://"):
             raise Unavailable("insecure-redirect")
+        if source["kind"] == "legal" and not legal_browser.same_document(source["url"],url):
+            raise Unavailable("legal-document-redirect")
         if len(body) > LIMIT:
             raise Unavailable("response-too-large")
         return body
@@ -128,6 +131,11 @@ def normalize(kind, body, source=None):
     if kind == "legal":
         try:
             return legal_documents.extract(body, source["legal_document"])
+        except legal_documents.DocumentUnverified as exc:
+            print(f"{source['id']}: legal diagnostic={exc.reason}; chars={exc.characters}; blocks={exc.block_count}")
+            error = Unavailable("legal-document-unverifiable")
+            error.legal_reason = exc.reason
+            raise error from None
         except (ValueError, UnicodeError, RecursionError):
             raise Unavailable("legal-document-unverifiable") from None
     if kind == "html":
@@ -397,10 +405,22 @@ def observe_source(source):
         try:
             return normalize(source["kind"], read_source(source), source)
         except Unavailable as exc:
-            if (source["kind"],str(exc)) not in {("html","page-unverifiable"),("legal","legal-document-unverifiable")} or attempt:
+            if (source["kind"],str(exc)) not in {("html","page-unverifiable"),("legal","legal-document-unverifiable")}:
                 raise
-            print(f"{source['id']}: HTML validation failed; retrying once")
-            time.sleep(3)
+            if not attempt:
+                print(f"{source['id']}: HTML validation failed; retrying once")
+                time.sleep(3)
+                continue
+            if not source.get("legal_browser") or getattr(exc,"legal_reason","") not in {"short","structure","identity","service-identity","privacy-identity"}:
+                raise
+            print(f"{source['id']}: rendering public page with installed browser")
+            try:
+                result = legal_browser.render(source["url"], lambda body: legal_documents.extract(body,source["legal_document"]))
+                print(f"{source['id']}: rendered document verified")
+                return result
+            except legal_browser.BrowserUnavailable as browser_error:
+                print(f"{source['id']}: {browser_error}")
+                raise Unavailable(str(browser_error)) from None
 
 
 def run(state_path, force, dry_run, stores_only=False, core_only=False, regional_shard=None, regional_budget=None, world_shard=None, world_budget=None, mode="scheduled", target=""):

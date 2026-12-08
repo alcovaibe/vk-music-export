@@ -8078,7 +8078,8 @@
     "legal_document": "terms",
     "minutes": 360,
     "severity": "high",
-    "component": "VK terms of use"
+    "component": "VK terms of use",
+    "legal_browser": true
   },
   {
     "id": "vk-legal-privacy",
@@ -8087,7 +8088,8 @@
     "legal_document": "privacy",
     "minutes": 360,
     "severity": "high",
-    "component": "VK privacy policy"
+    "component": "VK privacy policy",
+    "legal_browser": true
   },
   {
     "id": "vk-id-legal-terms",
@@ -8096,7 +8098,8 @@
     "legal_document": "terms",
     "minutes": 360,
     "severity": "high",
-    "component": "VK ID ecosystem agreement"
+    "component": "VK ID ecosystem agreement",
+    "legal_browser": true
   },
   {
     "id": "vk-id-legal-privacy",
@@ -8105,7 +8108,8 @@
     "legal_document": "privacy",
     "minutes": 360,
     "severity": "high",
-    "component": "VK ID ecosystem privacy policy"
+    "component": "VK ID ecosystem privacy policy",
+    "legal_browser": true
   },
   {
     "id": "vk-music-legal-license",
@@ -8114,7 +8118,8 @@
     "legal_document": "music-license",
     "minutes": 360,
     "severity": "high",
-    "component": "VK Music license"
+    "component": "VK Music license",
+    "legal_browser": true
   },
   {
     "id": "vk-music-legal-privacy",
@@ -8123,6 +8128,7 @@
     "legal_document": "privacy",
     "minutes": 360,
     "severity": "high",
-    "component": "VK Music privacy policy"
+    "component": "VK Music privacy policy",
+    "legal_browser": true
   }
 ]
