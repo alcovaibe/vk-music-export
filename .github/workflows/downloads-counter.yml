@@ -41,6 +41,8 @@ jobs:
           node scripts/download-counter.mjs "$RUNNER_TEMP/downloads.svg"
       - name: Publish to dedicated badge branch
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git fetch origin download-count
@@ -53,6 +55,21 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          before=$(git rev-parse HEAD)
           git add downloads.svg
           git commit -m 'chore: refresh APK download count [skip ci]'
+          after=$(git rev-parse HEAD)
           git push origin HEAD:download-count
+          # GITHUB_TOKEN pushes do not trigger another push workflow. Send an
+          # explicit event only after the badge commit was published.
+          payload=$(jq -n --arg ref 'refs/heads/download-count' --arg before "$before" --arg after "$after" \
+            '{event_type:"download-count-updated",client_payload:{ref:$ref,before:$before,after:$after}}')
+          for attempt in 1 2 3; do
+            if printf '%s' "$payload" | gh api --method POST "repos/$GITHUB_REPOSITORY/dispatches" --input -; then
+              echo 'Drive backup requested for the updated badge branch'
+              exit 0
+            fi
+            if [[ "$attempt" != 3 ]]; then sleep $((attempt * 3)); fi
+          done
+          echo '::error::Badge was published, but the Drive backup event could not be delivered.'
+          exit 1
