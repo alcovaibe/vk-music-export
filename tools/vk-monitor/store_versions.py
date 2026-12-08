@@ -121,6 +121,75 @@ def rustore_version(body, package):
     return unique_version(values)
 
 
+def rustore_metadata_version(body, package):
+    data = decode(body)
+    if not isinstance(data, dict) or data.get("code") != "OK":
+        raise StoreUnavailable("store-listing-unavailable")
+    item = data.get("body")
+    if not isinstance(item, dict) or item.get("packageName") != package:
+        raise StoreUnavailable("store-package-mismatch")
+    return {"version": version(item.get("versionName"))}
+
+
+class RuStorePage(HTMLParser):
+    """Extract canonical listing identity and visible release text, never scripts."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.canonicals = set()
+        self.parts = []
+        self.hidden = 0
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "link" and "canonical" in (attrs.get("rel") or "").lower().split():
+            self.canonicals.add(attrs.get("href") or "")
+        if tag in {"script", "style", "template", "noscript", "svg"}:
+            self.hidden += 1
+
+    def handle_endtag(self, tag):
+        if tag in {"script", "style", "template", "noscript", "svg"}:
+            self.hidden = max(0, self.hidden - 1)
+
+    def handle_data(self, data):
+        if not self.hidden and data.strip():
+            self.parts.append(data.strip())
+
+
+def rustore_visible_version(body, package):
+    page = RuStorePage()
+    page.feed(body.decode("utf-8", errors="replace"))
+    expected = "/catalog/app/" + package
+    if not page.canonicals or any(
+            urlsplit(url).scheme != "https"
+            or urlsplit(url).netloc not in {"www.rustore.ru", "rustore.ru"}
+            or urlsplit(url).path.rstrip("/") != expected
+            for url in page.canonicals):
+        raise StoreUnavailable("store-package-mismatch")
+    text = " ".join(" ".join(page.parts).split())
+    # Only the version immediately following the release section heading.
+    # Do not match version mentions in reviews, descriptions or history.
+    values = set(re.findall(
+        r"Что нового\s+Версия\s+([0-9][0-9A-Za-z._+-]{0,63})(?=\s|$)",
+        text, flags=re.IGNORECASE))
+    return unique_version(values)
+
+
+def fetch_rustore(source):
+    package = source["package"]
+    url = "https://backapi.rustore.ru/applicationData/overallInfo/" + package
+    try:
+        return rustore_metadata_version(request(url, {"Accept": "application/json"}), package)
+    except StoreUnavailable as exc:
+        # A conflicting identity is not a transient failure.
+        if str(exc) == "store-package-mismatch":
+            raise
+    body = request(source["url"], {"Accept": "text/html"})
+    try:
+        return rustore_version(body, package)
+    except StoreUnavailable:
+        return rustore_visible_version(body, package)
+
+
 def huawei_version(body, package, listing_id):
     data = decode(body)
     if not isinstance(data, dict) or str(data.get("rtnCode")) != "0":
@@ -151,7 +220,7 @@ def fetch_version(source):
     package = source["package"]
     store = source["store"]
     if store == "rustore":
-        return rustore_version(request(source["url"], {"Accept": "text/html"}), package)
+        return fetch_rustore(source)
     if store == "galaxy-store":
         # Public storefront endpoint; Russian catalog, no seller credentials.
         url = "https://galaxystore.samsung.com/api/detail/" + package + "?cntyCd=RUS"

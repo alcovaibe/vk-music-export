@@ -28,7 +28,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Observe public store versions (read only)
-        run: python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/store-probe.json" --force --dry-run --stores-only
+        run: python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/store-probe.json" --force --dry-run --stores-only --require-all
   monitor:
     needs: tests
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')

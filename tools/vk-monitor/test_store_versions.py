@@ -21,6 +21,48 @@ class StoreVersionTests(unittest.TestCase):
         with self.assertRaises(stores.StoreUnavailable):
             stores.rustore_version(b"<html>captcha</html>", "com.vkontakte.android")
 
+    def test_rustore_metadata_exact_package(self):
+        for package, ver in (("com.vkontakte.android", "10.1"),
+                             ("com.uma.musicvk", "8.54")):
+            body = json.dumps({"code": "OK", "body": {"packageName": package,
+                               "versionName": ver, "versionCode": 123}}).encode()
+            self.assertEqual(stores.rustore_metadata_version(body, package), {"version": ver})
+            with self.assertRaises(stores.StoreUnavailable):
+                stores.rustore_metadata_version(body, "com.other.app")
+        with self.assertRaises(stores.StoreUnavailable):
+            stores.rustore_metadata_version(b'{"code":"ERROR"}', "com.vkontakte.android")
+
+    def test_rustore_visible_release_section(self):
+        pkg = "com.vkontakte.android"
+        html = ('<link rel="canonical" href="https://www.rustore.ru/catalog/app/' + pkg
+                + '"><script>Что нового Версия 99.0</script><div>Отзыв: Версия 1.0</div>'
+                '<h2>Что нового</h2><span>Версия</span><span>10.1</span><p>4 дек 2026</p>')
+        self.assertEqual(stores.rustore_visible_version(html.encode(), pkg), {"version": "10.1"})
+        with self.assertRaises(stores.StoreUnavailable):
+            stores.rustore_visible_version(html.encode(), "com.uma.musicvk")
+        with self.assertRaises(stores.StoreUnavailable):
+            stores.rustore_visible_version((html + "<h2>Что нового</h2>Версия 11.0").encode(), pkg)
+
+    @patch("store_versions.request")
+    def test_rustore_metadata_fallback(self, request):
+        pkg = "com.uma.musicvk"
+        url = "https://www.rustore.ru/catalog/app/" + pkg
+        source = {"package": pkg, "store": "rustore", "url": url}
+        request.side_effect = [stores.StoreUnavailable("http-503"),
+                               ('<link rel="canonical" href="' + url +
+                                '"><h2>Что нового</h2><div>Версия 8.54</div>').encode()]
+        self.assertEqual(stores.fetch_version(source), {"version": "8.54"})
+        self.assertEqual(request.call_count, 2)
+
+    @patch("monitor.store_versions.fetch_version", side_effect=stores.StoreUnavailable("network"))
+    def test_strict_probe_rejects_unavailable_stores(self, fetch):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp) / "state.json"
+            self.assertFalse(monitor.run(state, True, True, stores_only=True))
+            self.assertFalse(state.exists())
+        self.assertEqual(fetch.call_count, 6)
+
+
     def test_huawei_requires_listing_and_package(self):
         data = {"rtnCode": 0, "data": [{"appid": "C101133225", "package": "com.uma.musicvk",
                                       "versionName": "8.54"}]}

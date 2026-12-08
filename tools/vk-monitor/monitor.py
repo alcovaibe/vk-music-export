@@ -225,6 +225,7 @@ def run(state_path, force, dry_run, stores_only=False):
     state = dict(old)
     now = int(time.time())
     repo = os.environ.get("GITHUB_REPOSITORY")
+    all_available = True
     for source in sources:
         if stores_only and source["kind"] != "store":
             continue
@@ -242,6 +243,7 @@ def run(state_path, force, dry_run, stores_only=False):
             failure = None
         except (Unavailable, store_versions.StoreUnavailable) as exc:
             snapshot, failure = None, str(exc)
+            all_available = False
         updated, events = transition(previous, snapshot, failure, now)
         observed = ("version=" + snapshot["version"] if snapshot and "version" in snapshot else "observed")
         print(f"{name}: {failure or observed}; events={len(events)}")
@@ -253,6 +255,7 @@ def run(state_path, force, dry_run, stores_only=False):
         state[name] = updated
     if not dry_run:
         state_path.write_text(json.dumps(state, sort_keys=True, indent=2) + "\n")
+    return all_available
 
 
 if __name__ == "__main__":
@@ -261,7 +264,12 @@ if __name__ == "__main__":
     cli.add_argument("--force", action="store_true")
     cli.add_argument("--dry-run", action="store_true")
     cli.add_argument("--stores-only", action="store_true")
+    cli.add_argument("--require-all", action="store_true", help="Fail a read-only probe if any source fails")
     args = cli.parse_args()
+    if args.require_all and not (args.stores_only and args.dry_run and args.force):
+        cli.error("--require-all requires --stores-only --dry-run --force")
     if args.stores_only and not args.dry_run:
         cli.error("--stores-only requires --dry-run")
-    run(args.state, args.force, args.dry_run, args.stores_only)
+    available = run(args.state, args.force, args.dry_run, args.stores_only)
+    if args.require_all and not available:
+        raise SystemExit("One or more storefront versions could not be verified")
