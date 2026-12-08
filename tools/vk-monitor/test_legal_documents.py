@@ -135,3 +135,68 @@ class LegalTests(unittest.TestCase):
         self.assertTrue(legal_browser.same_document(expected,"https://m.vk.com/legal/music_license"))
         for wrong in ("https://vk.com/terms","https://vk.com/login","https://vk.com/legal/music_license?act=other","https://vk.com.evil.example/legal/music_license","http://vk.com/legal/music_license","https://user@vk.com/legal/music_license"):
             self.assertFalse(legal_browser.same_document(expected,wrong))
+
+
+    def test_async_browser_waits_for_stable_verified_text(self):
+        url = "https://vk.com/terms"
+        snapshot = legal.extract(fixture(),"api-rules")
+        invalid = "<html><title>VK</title><div>shell</div></html>"
+        valid = fixture().decode("utf-8")
+        responses = ["about:blank",url,invalid,url,valid,url,url,valid,url]
+        with patch("legal_browser.command",side_effect=responses) as cmd, patch("legal_browser.time.sleep"):
+            result = legal_browser.wait_document(1,"/session/test",url,lambda body:legal.extract(body,"api-rules"),True)
+        self.assertEqual(result,snapshot)
+        self.assertEqual(cmd.call_count,len(responses))
+
+    def test_async_browser_rejects_redirect_and_challenge(self):
+        url = "https://vk.com/terms"
+        with patch("legal_browser.command",return_value="https://vk.com/login"), patch("legal_browser.time.sleep"):
+            with self.assertRaisesRegex(legal_browser.BrowserUnavailable,"document-redirect"):
+                legal_browser.wait_document(1,"/session/test",url,lambda body:legal.extract(body,"terms"),True)
+        with patch("legal_browser.command",side_effect=[url,"<title>Just a moment</title>"]), patch("legal_browser.time.sleep"):
+            with self.assertRaisesRegex(legal_browser.BrowserUnavailable,"challenge"):
+                legal_browser.wait_document(1,"/session/test",url,lambda body:legal.extract(body,"terms"),True)
+
+    def test_same_document_alternate_only_on_recoverable_failure(self):
+        url = "https://vk.com/terms"
+        alternate = "https://m.vk.com/terms"
+        value = {"verified": True}
+        extract = lambda body: value
+        with patch("legal_browser.render",side_effect=[legal_browser.BrowserUnavailable("legal-browser-navigation-timeout"),value]) as render:
+            self.assertEqual(legal_browser.render_with_alternate(url,extract,[alternate]),value)
+            self.assertEqual(render.call_count,2)
+            render.assert_called_with(alternate,extract,asynchronous=True)
+        for failure in ("legal-browser-challenge","legal-browser-access-denied","legal-browser-document-redirect"):
+            with patch("legal_browser.render",side_effect=legal_browser.BrowserUnavailable(failure)) as render:
+                with self.assertRaisesRegex(legal_browser.BrowserUnavailable,failure):
+                    legal_browser.render_with_alternate(url,extract,[alternate])
+                render.assert_called_once()
+        with patch("legal_browser.render") as render:
+            with self.assertRaisesRegex(legal_browser.BrowserUnavailable,"invalid-alternate"):
+                legal_browser.render_with_alternate(url,extract,["https://vk.com/privacy"])
+            render.assert_not_called()
+
+    def test_webdriver_error_categories(self):
+        import json
+        cases = [
+            ("timeout","", "legal-browser-navigation-timeout"),
+            ("unknown error","net::ERR_CONNECTION_RESET","legal-browser-network"),
+            ("unknown error","net::ERR_CERT_AUTHORITY_INVALID","legal-browser-access-denied"),
+            ("session not created","unexpected details","legal-browser-session-failed"),
+        ]
+        for error,message,reason in cases:
+            with self.subTest(error=error,message=message), patch("legal_browser.http.client.HTTPConnection") as factory:
+                response = factory.return_value.getresponse.return_value
+                response.status = 500
+                response.read.return_value = json.dumps({"value":{"error":error,"message":message}}).encode()
+                with self.assertRaisesRegex(legal_browser.BrowserUnavailable,reason):
+                    legal_browser.command(1,"POST","/session/test/url",{"url":"https://vk.com/terms"})
+
+    def test_only_problematic_documents_use_async_alternates(self):
+        configured = {s["id"]:s for s in monitor.load_config() if s["kind"]=="legal"}
+        selected = {name for name,s in configured.items() if s.get("legal_browser_async")}
+        self.assertEqual(selected,{"vk-legal-terms","vk-music-legal-license","vk-music-legal-privacy"})
+        for name in selected:
+            s = configured[name]
+            self.assertEqual(len(s["legal_alternate_urls"]),1)
+            self.assertTrue(legal_browser.same_document(s["url"],s["legal_alternate_urls"][0]))

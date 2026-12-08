@@ -415,7 +415,11 @@ def observe_source(source):
                 raise
             print(f"{source['id']}: rendering public page with installed browser")
             try:
-                result = legal_browser.render(source["url"], lambda body: legal_documents.extract(body,source["legal_document"]))
+                extract = lambda body: legal_documents.extract(body,source["legal_document"])
+                if source.get("legal_browser_async"):
+                    result = legal_browser.render_with_alternate(source["url"], extract, source.get("legal_alternate_urls", []))
+                else:
+                    result = legal_browser.render(source["url"], extract)
                 print(f"{source['id']}: rendered document verified")
                 return result
             except legal_browser.BrowserUnavailable as browser_error:

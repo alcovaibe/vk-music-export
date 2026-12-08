@@ -8079,7 +8079,11 @@
     "minutes": 360,
     "severity": "high",
     "component": "VK terms of use",
-    "legal_browser": true
+    "legal_browser": true,
+    "legal_browser_async": true,
+    "legal_alternate_urls": [
+      "https://m.vk.com/terms"
+    ]
   },
   {
     "id": "vk-legal-privacy",
@@ -8119,7 +8123,11 @@
     "minutes": 360,
     "severity": "high",
     "component": "VK Music license",
-    "legal_browser": true
+    "legal_browser": true,
+    "legal_browser_async": true,
+    "legal_alternate_urls": [
+      "https://vk.ru/legal/music_license"
+    ]
   },
   {
     "id": "vk-music-legal-privacy",
@@ -8129,6 +8137,10 @@
     "minutes": 360,
     "severity": "high",
     "component": "VK Music privacy policy",
-    "legal_browser": true
+    "legal_browser": true,
+    "legal_browser_async": true,
+    "legal_alternate_urls": [
+      "https://vk.ru/legal/vkmusic_privacy"
+    ]
   }
 ]
