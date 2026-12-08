@@ -143,57 +143,5 @@ class DriveBackupTest(unittest.TestCase):
                                  result.read("SHA256SUMS.txt").decode().split("repository.bundle")[0].splitlines()[-1].strip())
 
 
-    def test_only_monitored_heads_change_trigger_fingerprint(self):
-        with tempfile.TemporaryDirectory() as root:
-            repo = Path(root)
-            def git(*args):
-                return subprocess.check_output(["git", *args], cwd=repo, stderr=subprocess.DEVNULL, text=True).strip()
-            git("init", "-b", "main")
-            git("config", "user.name", "Synthetic Test")
-            git("config", "user.email", "test@example.invalid")
-            git("commit", "--allow-empty", "-m", "initial")
-            git("branch", "download-count")
-            first = backup.trigger_fingerprint(repo)
-            full = backup.fingerprint(repo)
-            git("checkout", "-b", "feature")
-            git("commit", "--allow-empty", "-m", "feature update")
-            git("tag", "test-tag")
-            self.assertEqual(first, backup.trigger_fingerprint(repo))
-            self.assertNotEqual(full, backup.fingerprint(repo))
-            git("checkout", "main")
-            git("commit", "--allow-empty", "-m", "main update")
-            second = backup.trigger_fingerprint(repo)
-            self.assertNotEqual(first, second)
-            git("checkout", "download-count")
-            git("commit", "--allow-empty", "-m", "badge update")
-            self.assertNotEqual(second, backup.trigger_fingerprint(repo))
-
-    def test_duplicate_event_ignores_unrelated_refs_and_migrates_old_state(self):
-        remote = Remote()
-        with tempfile.TemporaryDirectory() as root:
-            archive = self.archive(root)
-            backup.publish(remote, archive, "old-full")
-            self.assertFalse(backup.already_saved(remote, "old-full", trigger_stamp="first-heads"))
-            remote.state["trigger_refs_sha256"] = "first-heads"
-            self.assertTrue(backup.already_saved(remote, "different-full", trigger_stamp="first-heads"))
-            self.assertFalse(backup.already_saved(remote, "different-full", trigger_stamp="new-heads"))
-            self.assertEqual(1, len(remote.uploaded))
-
-    def test_backup_workflow_uses_only_main_and_counter_update_event(self):
-        root = Path(__file__).resolve().parents[1]
-        flow = (root / ".github/workflows/drive-backup.yml").read_text()
-        trigger = flow.split("\non:\n",1)[1].split("\npermissions:",1)[0]
-        self.assertIn("branches: [main]", trigger)
-        self.assertIn("types: [download-count-updated]", trigger)
-        for event in ("workflow_run:", "workflow_dispatch:", "pull_request:", "create:", "delete:", "schedule:"):
-            self.assertNotIn(event, trigger)
-        counter = (root / ".github/workflows/downloads-counter.yml").read_text()
-        publish = counter.index("git push origin HEAD:download-count")
-        dispatch = counter.index('event_type:"download-count-updated"')
-        self.assertLess(counter.index("if git diff --quiet -- downloads.svg"), publish)
-        self.assertLess(publish, dispatch)
-        self.assertIn("repos/$GITHUB_REPOSITORY/dispatches", counter)
-
-
 if __name__ == "__main__":
     unittest.main()

@@ -12,7 +12,6 @@ import zipfile
 
 REPOSITORY = "alcovaibe/vk-music-export"
 KEEP = 5
-TRIGGER_REFS = ("refs/heads/main", "refs/heads/download-count")
 STATE = "backup-state.json"
 NAME = re.compile(r"vk-music-export_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})_MSK(?:_[0-9]+_[0-9]+)?\.zip\Z")
 
@@ -55,18 +54,7 @@ def fingerprint(repo):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def trigger_fingerprint(repo):
-    """Deduplicate by the two monitored branch heads, not transient feature refs."""
-    heads = []
-    for ref in TRIGGER_REFS:
-        sha = git(repo, "rev-parse", "--verify", ref).strip()
-        if not re.fullmatch(r"[0-9a-f]{40}", sha):
-            raise BackupError("Invalid monitored branch head")
-        heads.append(f"{sha} {ref}\n")
-    return hashlib.sha256("".join(heads).encode()).hexdigest()
-
-
-def package_repository(repo, output, name, now=None, *, trigger_stamp=None):
+def package_repository(repo, output, name, now=None):
     if not NAME.fullmatch(name):
         raise BackupError("Invalid backup name")
     now = now or datetime.now(timezone.utc)
@@ -97,11 +85,6 @@ def package_repository(repo, output, name, now=None, *, trigger_stamp=None):
         "excludes": ["GitHub release binaries", "Issues and PR discussions", "Actions artifacts and logs",
                      "Repository settings and secrets", "Separate wiki and submodule repositories"],
     }
-    if trigger_stamp is not None:
-        if trigger_stamp != trigger_fingerprint(repo):
-            raise BackupError("Monitored branch heads changed during packaging")
-        manifest["trigger_refs_sha256"] = trigger_stamp
-        manifest["trigger_refs"] = list(TRIGGER_REFS)
     (package / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (package / "refs.txt").write_text(saved_refs, encoding="utf-8")
     (package / "RESTORE.txt").write_text(
@@ -164,7 +147,7 @@ def prune(remote, verified_name):
         raise BackupError("Retention could not be verified; inspect the backup folder")
 
 
-def publish(remote, archive, stamp, *, trigger_stamp=None):
+def publish(remote, archive, stamp):
     expected = {"size": archive.stat().st_size, "md5": digest(archive, "md5")}
     remote.upload(archive)
     rows = managed_files(remote.list())
@@ -173,24 +156,16 @@ def publish(remote, archive, stamp, *, trigger_stamp=None):
         raise BackupError("Drive upload size/hash verification failed; old backups were preserved")
     state = {"schema": 1, "repository": REPOSITORY, "source_refs_sha256": stamp,
              "name": archive.name, **expected, "sha256": digest(archive)}
-    if trigger_stamp is not None:
-        state["trigger_refs_sha256"] = trigger_stamp
     remote.write_state(state)
     prune(remote, archive.name)
     return state
 
 
-def already_saved(remote, stamp, *, trigger_stamp=None):
+def already_saved(remote, stamp):
     state = remote.read_state()
     if not isinstance(state, dict) or state.get("schema") != 1 or state.get("repository") != REPOSITORY:
         return False
-    # Existing state without the new trigger digest causes a single fresh
-    # verified backup, then only main/download-count head changes matter.
-    if trigger_stamp is None:
-        same = state.get("source_refs_sha256") == stamp
-    else:
-        same = state.get("trigger_refs_sha256") == trigger_stamp
-    if not same or not NAME.fullmatch(str(state.get("name", ""))):
+    if state.get("source_refs_sha256") != stamp or not NAME.fullmatch(str(state.get("name", ""))):
         return False
     if not isinstance(state.get("size"), int) or state["size"] <= 0 or not re.fullmatch(r"[0-9a-f]{32}", str(state.get("md5", ""))):
         return False
@@ -273,16 +248,15 @@ def main():
         repo = temp / "source.git"
         command(["git", "clone", "--mirror", "https://github.com/" + REPOSITORY + ".git", str(repo)], env=git_env)
         stamp = fingerprint(repo)
-        trigger_stamp = trigger_fingerprint(repo)
-        if already_saved(remote, stamp, trigger_stamp=trigger_stamp):
-            print("The main and download-count heads already have a verified backup; retained at most five archives.")
+        if already_saved(remote, stamp):
+            print("The current source refs already have a verified backup; retained at most five archives.")
             return
         from zoneinfo import ZoneInfo
         now = datetime.now(timezone.utc)
         time = now.astimezone(ZoneInfo("Europe/Moscow")).strftime("%Y-%m-%d_%H-%M-%S")
         name = f"vk-music-export_{time}_MSK_{run}_{attempt}.zip"
-        archive, stamp = package_repository(repo, temp, name, now, trigger_stamp=trigger_stamp)
-        state = publish(remote, archive, stamp, trigger_stamp=trigger_stamp)
+        archive, stamp = package_repository(repo, temp, name, now)
+        state = publish(remote, archive, stamp)
         print(f"Verified Drive backup: {state['name']} ({state['size']} bytes). Retained at most five archives.")
 
 
