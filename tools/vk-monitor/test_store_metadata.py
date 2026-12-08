@@ -1,0 +1,81 @@
+import json
+import unittest
+from unittest.mock import patch
+import monitor
+import state_store
+import store_metadata as meta
+import store_versions as stores
+
+
+class MetadataTests(unittest.TestCase):
+    def test_rustore_optional_fields(self):
+        item = {"packageName":"com.uma.musicvk","versionName":"8.54","versionCode":123,
+                "fileSize":1000,"minSdkVersion":29,"targetSdkVersion":35,
+                "appVerUpdatedAt":"2026-12-02T10:20:30Z","companyName":"VK","whatsNew":"Fixes"}
+        result = stores.rustore_metadata_version(json.dumps({"code":"OK","body":item}),item["packageName"],True)
+        self.assertEqual(result["version_code"],123)
+        self.assertEqual(result["min_sdk"],29)
+        self.assertEqual(result["updated_date"],"2026-12-02")
+        self.assertNotIn("Fixes",str(result))
+        state_store.snapshot(result,"store")
+
+    def test_same_version_build_and_missing_fields(self):
+        source = {"kind":"store"}
+        a = {"version":"8.54","version_code":123}
+        b = {"version":"8.54","version_code":124}
+        state,_ = monitor.transition({},a,None,1,source)
+        state,events = monitor.transition(state,{"version":"8.54"},None,2,source)
+        self.assertEqual(events,[])
+        self.assertEqual(state["baseline"],a)
+        state,events = monitor.transition(state,b,None,3,source)
+        self.assertEqual(events,[])
+        state,events = monitor.transition(state,b,None,4,source)
+        self.assertIn("APP_BUILD_CHANGED",events[0][1])
+        self.assertIn("APP_ROLLBACK",meta.describe(b,a))
+
+    def test_optional_coverage_not_change(self):
+        state,_ = monitor.transition({},{"version":"1"},None,1,{"kind":"store"})
+        state,events = monitor.transition(state,{"version":"1","min_sdk":29},None,2,{"kind":"store"})
+        self.assertEqual(events,[])
+        self.assertEqual(state["baseline"]["min_sdk"],29)
+
+    def test_apple_lookup_and_wrong_id(self):
+        self.assertEqual(meta.apple_lookup(b'{"resultCount":0,"results":[]}',1),{"listing":"not-listed"})
+        item = {"trackId":1,"wrapperType":"software","version":"2.1","fileSizeBytes":"123",
+                "minimumOsVersion":"16.0","releaseNotes":"private test"}
+        data = json.dumps({"resultCount":1,"results":[item]})
+        result = meta.apple_lookup(data,1)
+        self.assertEqual(result["size_bytes"],123)
+        self.assertEqual(result["min_os"],"16.0")
+        state_store.snapshot(result,"store_catalog")
+        with self.assertRaises(ValueError):
+            meta.apple_lookup(data,2)
+
+    def test_play_identity_and_date(self):
+        html = b'<title>VK Music - Apps on Google Play</title><link rel="canonical" href="https://play.google.com/store/apps/details?id=com.uma.musicvk"><div>Updated on</div><div>Oct 22, 2026</div>'
+        self.assertEqual(meta.play_listing(html,"com.uma.musicvk"),{"listing":"listed","updated_date":"2026-10-22"})
+        with self.assertRaises(ValueError):
+            meta.play_listing(html,"com.vkontakte.android")
+        with self.assertRaises(ValueError):
+            meta.play_listing(b"<html>captcha</html>","com.uma.musicvk")
+
+    def test_catalog_absence_and_network(self):
+        source = {"store":"google-play","url":"https://play.google.com/store/apps/details?id=com.uma.musicvk","package":"com.uma.musicvk"}
+        with patch("store_versions.request",side_effect=stores.StoreUnavailable("http-404")):
+            self.assertEqual(stores.fetch_catalog(source),{"listing":"not-listed"})
+        with patch("store_versions.request",side_effect=stores.StoreUnavailable("http-403")):
+            with self.assertRaises(stores.StoreUnavailable):
+                stores.fetch_catalog(source)
+        self.assertIn("APP_LISTING_RETURNED",meta.describe({"listing":"not-listed"},{"listing":"listed"}))
+
+    def test_invalid_metadata(self):
+        for value in ({"version":"1","version_code":True},{"version":"1","updated_date":"2026-02-31"},
+                      {"version":"1","release_notes_sha256":"@owner"},{"listing":"not-listed","version":"1"}):
+            with self.assertRaises(ValueError):
+                state_store.snapshot(value,"store_catalog" if "listing" in value else "store")
+
+    def test_regional_sources(self):
+        sources = [s for s in monitor.load_config() if s["kind"] == "store_catalog"]
+        self.assertEqual(len(sources),8)
+        self.assertEqual(len({(s["store"],s["package"],s["region"]) for s in sources}),8)
+

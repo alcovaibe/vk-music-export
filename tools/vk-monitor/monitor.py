@@ -12,6 +12,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 import store_versions
+import store_metadata
 import state_store
 import net
 import contracts
@@ -175,6 +176,10 @@ def transition(previous, snapshot, failure, now, source=None):
     state.pop("failure_count", None)
     if state.pop("incident", None):
         events.append(("recovery", "Public signal available again"))
+    if source and source["kind"] in {"store", "store_catalog"} and "baseline" in previous:
+        baseline, snapshot = store_metadata.comparable(previous["baseline"], snapshot)
+        previous = {**previous, "baseline": baseline}
+        state["baseline"] = baseline
     if "baseline" not in previous:
         state["baseline"] = snapshot
         state.pop("candidate", None)
@@ -188,7 +193,9 @@ def transition(previous, snapshot, failure, now, source=None):
             detail = f"Previous version: {old['version']}\nObserved version: {snapshot['version']}"
         elif changed:
             detail += "\nChanged keys (maximum 40): " + ", ".join(changed[:40])
-        if source:
+        if source and source["kind"] in {"store", "store_catalog"}:
+            detail = store_metadata.describe(old, snapshot)
+        elif source:
             classification = contracts.classify(source, old, snapshot)
             if classification:
                 detail = classification + "\n" + detail
@@ -260,7 +267,7 @@ def load_config():
         name = source["id"]
         if (not state_store.SAFE_ID.fullmatch(name) or name in ids
                 or type(source["minutes"]) is not int or source["minutes"] < 30
-                or source["kind"] not in {"store", "reachability", "html", "api", "schema", "tags", "api_read", "contract_schema", "sdk_tree", "sdk_releases"}
+                or source["kind"] not in {"store", "reachability", "html", "api", "schema", "tags", "api_read", "contract_schema", "sdk_tree", "sdk_releases", "store_catalog"}
                 or not source["url"].startswith("https://")):
             raise ValueError("Invalid monitor configuration")
         ids.add(name)
@@ -272,7 +279,7 @@ def run(state_path, force, dry_run, stores_only=False):
     state = state_store.load(state_path, sources)
     all_available = True
     for source in sources:
-        if stores_only and source["kind"] != "store":
+        if stores_only and source["kind"] not in {"store", "store_catalog"}:
             continue
         name = source["id"]
         previous = state["sources"].get(name, {})
@@ -283,6 +290,7 @@ def run(state_path, force, dry_run, stores_only=False):
             continue
         try:
             snapshot = (store_versions.fetch_version(source) if source["kind"] == "store"
+                        else store_versions.fetch_catalog(source) if source["kind"] == "store_catalog"
                         else normalize(source["kind"], read_source(source), source))
             state_store.snapshot(snapshot, source["kind"])
             failure = None
@@ -297,6 +305,10 @@ def run(state_path, force, dry_run, stores_only=False):
             all_available = False
         updated, events = transition(previous, snapshot, failure, now, source)
         observed = ("version=" + snapshot["version"] if snapshot and "version" in snapshot else "observed")
+        if snapshot and "listing" in snapshot:
+            observed = snapshot["listing"] + (" " + observed if "version" in snapshot else "")
+        if snapshot and source["kind"] in {"store", "store_catalog"}:
+            observed += "; metadata=" + ",".join(sorted(snapshot.keys() & store_metadata.FIELDS))
         print(f"{name}: {failure or observed}; events={len(events)}")
         for kind, detail in events:
             if dry_run:

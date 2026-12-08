@@ -71,7 +71,8 @@
     "url": "https://www.rustore.ru/catalog/app/com.vkontakte.android",
     "minutes": 60,
     "severity": "medium",
-    "component": "VK Android official client"
+    "component": "VK Android official client",
+    "metadata": true
   },
   {
     "id": "vk-appgallery",
@@ -82,7 +83,8 @@
     "url": "https://appgallery.huawei.com/app/C101104117",
     "minutes": 60,
     "severity": "medium",
-    "component": "VK Android official client"
+    "component": "VK Android official client",
+    "metadata": true
   },
   {
     "id": "vk-galaxy-store",
@@ -92,7 +94,8 @@
     "url": "https://galaxystore.samsung.com/detail/com.vkontakte.android?cntyCd=RUS",
     "minutes": 60,
     "severity": "medium",
-    "component": "VK Android official client"
+    "component": "VK Android official client",
+    "metadata": true
   },
   {
     "id": "vk-music-rustore",
@@ -102,7 +105,8 @@
     "url": "https://www.rustore.ru/catalog/app/com.uma.musicvk",
     "minutes": 60,
     "severity": "medium",
-    "component": "VK Music Android official client"
+    "component": "VK Music Android official client",
+    "metadata": true
   },
   {
     "id": "vk-music-appgallery",
@@ -113,7 +117,8 @@
     "url": "https://appgallery.huawei.com/app/C101133225",
     "minutes": 60,
     "severity": "medium",
-    "component": "VK Music Android official client"
+    "component": "VK Music Android official client",
+    "metadata": true
   },
   {
     "id": "vk-music-galaxy-store",
@@ -123,7 +128,8 @@
     "url": "https://galaxystore.samsung.com/detail/com.uma.musicvk?cntyCd=RUS",
     "minutes": 60,
     "severity": "medium",
-    "component": "VK Music Android official client"
+    "component": "VK Music Android official client",
+    "metadata": true
   },
   {
     "id": "vk-method-friends-get",
@@ -315,5 +321,97 @@
     "minutes": 360,
     "severity": "medium",
     "component": "DeviceAuth.kt, MusicAuthCoordinator.kt (indirect)"
+  },
+  {
+    "id": "vk-google-play-ru",
+    "kind": "store_catalog",
+    "store": "google-play",
+    "package": "com.vkontakte.android",
+    "region": "RU",
+    "url": "https://play.google.com/store/apps/details?id=com.vkontakte.android&hl=en&gl=RU",
+    "minutes": 360,
+    "severity": "medium",
+    "component": "VK official client"
+  },
+  {
+    "id": "vk-apple-ru",
+    "kind": "store_catalog",
+    "store": "apple",
+    "package": "com.vkontakte.android",
+    "app_id": 564177498,
+    "region": "RU",
+    "url": "https://itunes.apple.com/lookup?id=564177498&country=ru",
+    "minutes": 360,
+    "severity": "medium",
+    "component": "VK official client"
+  },
+  {
+    "id": "vk-google-play-us",
+    "kind": "store_catalog",
+    "store": "google-play",
+    "package": "com.vkontakte.android",
+    "region": "US",
+    "url": "https://play.google.com/store/apps/details?id=com.vkontakte.android&hl=en&gl=US",
+    "minutes": 360,
+    "severity": "medium",
+    "component": "VK official client"
+  },
+  {
+    "id": "vk-apple-us",
+    "kind": "store_catalog",
+    "store": "apple",
+    "package": "com.vkontakte.android",
+    "app_id": 564177498,
+    "region": "US",
+    "url": "https://itunes.apple.com/lookup?id=564177498&country=us",
+    "minutes": 360,
+    "severity": "medium",
+    "component": "VK official client"
+  },
+  {
+    "id": "vk-music-google-play-ru",
+    "kind": "store_catalog",
+    "store": "google-play",
+    "package": "com.uma.musicvk",
+    "region": "RU",
+    "url": "https://play.google.com/store/apps/details?id=com.uma.musicvk&hl=en&gl=RU",
+    "minutes": 360,
+    "severity": "medium",
+    "component": "VK Music official client"
+  },
+  {
+    "id": "vk-music-apple-ru",
+    "kind": "store_catalog",
+    "store": "apple",
+    "package": "com.uma.musicvk",
+    "app_id": 1054372220,
+    "region": "RU",
+    "url": "https://itunes.apple.com/lookup?id=1054372220&country=ru",
+    "minutes": 360,
+    "severity": "medium",
+    "component": "VK Music official client"
+  },
+  {
+    "id": "vk-music-google-play-us",
+    "kind": "store_catalog",
+    "store": "google-play",
+    "package": "com.uma.musicvk",
+    "region": "US",
+    "url": "https://play.google.com/store/apps/details?id=com.uma.musicvk&hl=en&gl=US",
+    "minutes": 360,
+    "severity": "medium",
+    "component": "VK Music official client"
+  },
+  {
+    "id": "vk-music-apple-us",
+    "kind": "store_catalog",
+    "store": "apple",
+    "package": "com.uma.musicvk",
+    "app_id": 1054372220,
+    "region": "US",
+    "url": "https://itunes.apple.com/lookup?id=1054372220&country=us",
+    "minutes": 360,
+    "severity": "medium",
+    "component": "VK Music official client"
   }
 ]

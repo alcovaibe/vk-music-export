@@ -5,6 +5,7 @@ import time
 import uuid
 from http.client import HTTPException
 import net
+import store_metadata as metadata
 from html.parser import HTMLParser
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit, urljoin
@@ -124,7 +125,7 @@ def rustore_version(body, package):
     return unique_version(values)
 
 
-def rustore_metadata_version(body, package):
+def rustore_metadata_version(body, package, enrich=False):
     data = decode(body)
     if not isinstance(data, dict) or data.get("code") != "OK":
         raise StoreUnavailable("store-listing-unavailable")
@@ -133,7 +134,7 @@ def rustore_metadata_version(body, package):
         raise StoreUnavailable("rustore-metadata-package-missing")
     if item["packageName"] != package:
         raise StoreUnavailable("store-package-mismatch")
-    return {"version": version(item.get("versionName"))}
+    return {"version": version(item.get("versionName")), **(metadata.optional(item, metadata.RUSTORE) if enrich else {})}
 
 
 class RuStorePage(HTMLParser):
@@ -211,7 +212,7 @@ def fetch_rustore(source):
     url = "https://backapi.rustore.ru/applicationData/overallInfo/" + package
     try:
         return rustore_metadata_version(request(url, {"Accept": "application/json",
-                                                      "ruStoreVerCode": RUSTORE_VERSION_CODE}), package)
+                                                      "ruStoreVerCode": RUSTORE_VERSION_CODE}), package, source.get("metadata", False))
     except StoreUnavailable as exc:
         print(f"RuStore {package}: metadata {exc}")
         # A conflicting identity is not a transient failure.
@@ -229,17 +230,24 @@ def fetch_rustore(source):
         raise
 
 
-def huawei_version(body, package, listing_id):
+def huawei_version(body, package, listing_id, enrich=False):
     data = decode(body)
     if not isinstance(data, dict) or str(data.get("rtnCode")) != "0":
         raise StoreUnavailable("store-listing-unavailable")
-    values = {version(item["versionName"]) for item in objects(data)
-              if item.get("appid") == listing_id and item.get("package") == package
-              and item.get("versionName") is not None}
-    return unique_version(values)
+    matches = [item for item in objects(data)
+               if item.get("appid") == listing_id and item.get("package") == package
+               and item.get("versionName") is not None]
+    result = unique_version({version(item["versionName"]) for item in matches})
+    if enrich:
+        optional = [metadata.optional(item, metadata.HUAWEI) for item in matches]
+        for key in metadata.FIELDS:
+            values = {item[key] for item in optional if key in item}
+            if len(values) == 1:
+                result[key] = values.pop()
+    return result
 
 
-def samsung_version(body, package):
+def samsung_version(body, package, enrich=False):
     data = decode(body)
     main = data.get("DetailMain") if isinstance(data, dict) else None
     if not isinstance(main, dict):
@@ -252,7 +260,7 @@ def samsung_version(body, package):
         actual = deeplink.split("ProductDetail/", 1)[1].split("?", 1)[0].strip("/")
         if actual != package:
             raise StoreUnavailable("store-package-mismatch")
-    return {"version": version(main.get("contentBinaryVersion"))}
+    return {"version": version(main.get("contentBinaryVersion")), **(metadata.optional(main, metadata.SAMSUNG) if enrich else {})}
 
 
 def fetch_version(source):
@@ -263,7 +271,7 @@ def fetch_version(source):
     if store == "galaxy-store":
         # Public storefront endpoint; Russian catalog, no seller credentials.
         url = "https://galaxystore.samsung.com/api/detail/" + package + "?cntyCd=RUS"
-        return samsung_version(request(url, {"Accept": "application/json"}), package)
+        return samsung_version(request(url, {"Accept": "application/json"}), package, source.get("metadata", False))
     if store == "appgallery":
         # Anonymous web-client session, issued by the storefront itself.
         # No persistent identity, account credential or challenge bypass.
@@ -278,5 +286,22 @@ def fetch_version(source):
             "reqPageNum": "1", "uri": "app|" + source["listing_id"],
             "maxResults": "25", "zone": "", "locale": "ru_RU",
         })
-        return huawei_version(request(url, headers), package, source["listing_id"])
+        return huawei_version(request(url, headers), package, source["listing_id"], source.get("metadata", False))
     raise ValueError("Unsupported store")
+
+
+def fetch_catalog(source):
+    try:
+        if source["store"] == "apple":
+            return metadata.apple_lookup(request(source["url"], {"Accept":"application/json"}), source["app_id"])
+        if source["store"] == "google-play":
+            try:
+                body = request(source["url"], {"Accept":"text/html", "Accept-Language":"en-US,en;q=0.9"})
+            except StoreUnavailable as exc:
+                if str(exc) == "http-404":
+                    return {"listing":"not-listed"}
+                raise
+            return metadata.play_listing(body, source["package"])
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        raise StoreUnavailable("store-listing-unverifiable") from None
+    raise ValueError("Unsupported catalog")

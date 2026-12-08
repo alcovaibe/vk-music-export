@@ -97,7 +97,7 @@ class StoreVersionTests(unittest.TestCase):
 
     @patch("monitor.store_versions.fetch_version", side_effect=stores.StoreUnavailable("network"))
     def test_strict_probe_rejects_unavailable_stores(self, fetch):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory() as tmp, patch("monitor.store_versions.fetch_catalog", return_value={"listing":"listed"}):
             state = Path(tmp) / "state.json"
             self.assertFalse(monitor.run(state, True, True, stores_only=True))
             self.assertFalse(state.exists())
@@ -146,7 +146,7 @@ class StoreVersionTests(unittest.TestCase):
     @patch("monitor.store_versions.fetch_version", return_value={"version": "8.54"})
     @patch("monitor.notify")
     def test_dry_run_does_not_notify_or_write(self, notify, fetch):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory() as tmp, patch("monitor.store_versions.fetch_catalog", return_value={"listing":"listed"}):
             state = Path(tmp) / "state.json"
             monitor.run(state, True, True, stores_only=True)
             self.assertFalse(state.exists())

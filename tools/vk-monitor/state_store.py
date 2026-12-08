@@ -3,6 +3,7 @@ import json
 import os
 import re
 import tempfile
+import store_metadata
 
 VERSION = 1
 MAX_BYTES = 8 * 1024 * 1024
@@ -25,8 +26,8 @@ def integer(v):
 def snapshot(v, kind):
     if not isinstance(v, dict) or not v or len(v) > 20000:
         invalid()
-    if kind == "store":
-        if set(v) != {"version"} or not isinstance(v["version"], str) or not SAFE_VERSION.fullmatch(v["version"]):
+    if kind in {"store", "store_catalog"}:
+        if not store_metadata.valid_snapshot(v, catalog=kind == "store_catalog"):
             invalid()
     elif kind == "reachability":
         if v != {"edge": "reachable"}:
