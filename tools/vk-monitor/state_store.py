@@ -4,6 +4,7 @@ import os
 import re
 import tempfile
 import store_metadata
+import operations
 
 VERSION = 1
 MAX_BYTES = 8 * 1024 * 1024
@@ -54,7 +55,7 @@ def snapshot(v, kind):
 
 def validate(state, sources):
     kinds = {s["id"]: s["kind"] for s in sources}
-    if not isinstance(state, dict) or set(state) != {"version", "sources", "pending"} or type(state["version"]) is not int or state["version"] != VERSION:
+    if not isinstance(state, dict) or not {"version", "sources", "pending"} <= set(state) <= {"version", "sources", "pending", "ops"} or type(state["version"]) is not int or state["version"] != VERSION:
         invalid()
     records, pending = state["sources"], state["pending"]
     if not isinstance(records, dict) or not isinstance(pending, list) or len(pending) > MAX_PENDING:
@@ -62,9 +63,9 @@ def validate(state, sources):
     for name, record in records.items():
         if name not in kinds or not isinstance(record, dict):
             invalid()
-        if set(record) - {"checked_at", "last_success", "baseline", "candidate", "failure", "failure_count", "incident", "sequence"}:
+        if set(record) - {"checked_at", "last_success", "baseline", "candidate", "failure", "failure_count", "incident", "sequence", "retry_at"}:
             invalid()
-        for key in ("checked_at", "last_success", "failure_count", "sequence"):
+        for key in ("checked_at", "last_success", "failure_count", "sequence", "retry_at"):
             if key in record and not integer(record[key]):
                 invalid()
         for key in ("failure", "incident"):
@@ -73,6 +74,8 @@ def validate(state, sources):
         for key in ("baseline", "candidate"):
             if key in record:
                 snapshot(record[key], kinds[name])
+    if "ops" in state and not operations.valid(state["ops"], kinds):
+        invalid()
     seen = set()
     for event in pending:
         if not isinstance(event, dict) or set(event) != {"id", "source", "kind", "detail", "observed_at"}:

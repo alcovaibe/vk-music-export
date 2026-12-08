@@ -8,6 +8,25 @@ from http.client import HTTPException
 
 TRANSIENT = {408, 425, 429, 500, 502, 503, 504}
 MAX_WAIT = 10
+REQUESTS = 0
+RETRIES = 0
+RETRY_AT = 0
+
+
+def cooldown(exc):
+    if not isinstance(exc, HTTPError) or exc.code not in {429, 503}:
+        return 0
+    raw = exc.headers.get("Retry-After") if exc.headers else None
+    if not raw:
+        return 0
+    try:
+        until = time.time() + max(0, int(raw))
+    except ValueError:
+        try:
+            until = parsedate_to_datetime(raw).timestamp()
+        except (ValueError, TypeError, OverflowError, AttributeError):
+            return 0
+    return max(0, min(int(until), 2**53-1))
 
 
 def retry_delay(exc, attempt):
@@ -32,7 +51,9 @@ def retry_delay(exc, attempt):
 
 
 def read(opener, request, limit, reachability=False):
+    global REQUESTS, RETRIES, RETRY_AT
     for attempt in range(2):
+        REQUESTS += 1
         try:
             with opener.open(request, timeout=15) as response:
                 if reachability:
@@ -41,5 +62,7 @@ def read(opener, request, limit, reachability=False):
         except (HTTPError, URLError, OSError, HTTPException, TimeoutError) as exc:
             delay = retry_delay(exc, attempt) if request.get_method() == "GET" and attempt == 0 else None
             if delay is None:
+                RETRY_AT = max(RETRY_AT, cooldown(exc))
                 raise
+            RETRIES += 1
             time.sleep(delay)

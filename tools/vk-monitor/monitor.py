@@ -16,6 +16,7 @@ import store_metadata
 import state_store
 import net
 import contracts
+import operations
 from http.client import HTTPException
 
 ROOT = Path(__file__).parent
@@ -203,6 +204,7 @@ def transition(previous, snapshot, failure, now, source=None):
             state["incident"] = failure
             events.append(("availability", failure))
         return state, events
+    state.pop("retry_at", None)
     state["last_success"] = now
     state.pop("failure", None)
     state.pop("failure_count", None)
@@ -329,20 +331,32 @@ def select_sources(sources, state, force, core_only=False, regional_shard=None, 
     if regional_budget is None:
         return core + regional + world
     now = int(time.time())
-    def last(s):
-        return state["sources"].get(s["id"], {}).get("checked_at", 0)
-    def due(s):
-        previous = state["sources"].get(s["id"], {})
-        interval = 30 if "candidate" in previous or previous.get("failure_count") == 1 else s["minutes"]
-        return force or now - last(s) >= (interval - 5) * 60
-    # Oldest first, including unobserved sources; cap network work per scheduled run.
-    # Pending confirmation takes priority, then overdue age relative to cadence.
-    def priority(s):
-        previous = state["sources"].get(s["id"], {})
-        pending = "candidate" in previous or previous.get("failure_count") == 1
-        return (not pending, last(s) or 0, s["id"])
-    return (core + sorted((s for s in regional if due(s)), key=priority)[:regional_budget]
-            + sorted((s for s in world if due(s)), key=priority)[:(world_budget if world_budget is not None else 0)])
+    return (core + operations.choose(regional, state["sources"], regional_budget, now, force)
+            + operations.choose(world, state["sources"], world_budget or 0, now, force))
+
+
+def select_mode(sources, mode, target=""):
+    if mode == "all":
+        return sources
+    if mode == "api":
+        return [s for s in sources if s["kind"] in {"api","api_read","schema","contract_schema"} or s["id"] == "vk-api-docs"]
+    if mode == "sdk":
+        return [s for s in sources if s["kind"] in {"tags","sdk_tree","sdk_releases"}]
+    if mode == "stores":
+        return [s for s in sources if s["kind"] in {"store","store_catalog"}]
+    if mode == "google-play":
+        return [s for s in sources if s.get("store") == "google-play"]
+    if mode == "region":
+        if not re.fullmatch(r"[A-Z]{2}",target.upper()):
+            raise ValueError("Invalid region")
+        result = [s for s in sources if s.get("region", "RU" if s["kind"] == "store" else "") == target.upper()]
+    elif mode == "source":
+        result = [s for s in sources if s["id"] == target]
+    else:
+        raise ValueError("Unsupported monitor mode")
+    if not result:
+        raise ValueError("Unknown target")
+    return result
 
 
 def observe_source(source):
@@ -362,21 +376,32 @@ def observe_source(source):
             time.sleep(3)
 
 
-def run(state_path, force, dry_run, stores_only=False, core_only=False, regional_shard=None, regional_budget=None, world_shard=None, world_budget=None):
+def run(state_path, force, dry_run, stores_only=False, core_only=False, regional_shard=None, regional_budget=None, world_shard=None, world_budget=None, mode="scheduled", target=""):
     sources = load_config()
     state = state_store.load(state_path, sources)
     all_available = True
+    started = int(time.time())
+    net.REQUESTS = net.RETRIES = 0
+    counts = dict.fromkeys(operations.COUNTERS, 0)
+    initial_ids = {e["id"] for e in state["pending"]}
     selected = select_sources(sources, state, force, core_only, regional_shard, regional_budget, world_shard, world_budget)
+    if mode != "scheduled":
+        selected = select_mode(sources, mode, target)
+        # Even manual all/store runs are bounded, oldest first; no forced 622-request burst.
+        selected = operations.choose(selected, state["sources"], 36, started, force)
     for source in selected:
+        if not dry_run and len(state["pending"]) >= state_store.MAX_PENDING - 2:
+            print("Queue near capacity; stop collection, preserve pending delivery")
+            break
         if stores_only and source["kind"] not in {"store", "store_catalog"}:
             continue
         name = source["id"]
         previous = state["sources"].get(name, {})
         now = int(time.time())
-        pending = "candidate" in previous or previous.get("failure_count") == 1
-        interval = 30 if pending else source["minutes"]
-        if not force and now - previous.get("checked_at", 0) < (interval - 5) * 60:
+        if not operations.due(source, previous, now, force):
             continue
+        counts["probes"] += 1
+        net.RETRY_AT = 0
         try:
             snapshot = observe_source(source)
             state_store.snapshot(snapshot, source["kind"])
@@ -388,6 +413,8 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
             # exception messages or response bodies; expose a fixed category.
             snapshot, failure = None, "probe-internal-error"
             print(f"{name}: internal probe exception {type(exc).__name__}")
+        if failure:
+            counts["failures"] += 1
         if failure and not source.get("scope", "").startswith("experimental-"):
             all_available = False
         # Experimental region selection is not verified. Do not generate region
@@ -395,8 +422,12 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
         if source.get("scope", "").startswith("experimental-"):
             print(f"{name}: experimental {failure or (snapshot.get('listing', 'observed') if snapshot else 'unknown')}; no region assertion")
             state["sources"][name] = {"checked_at": now, **({"failure": failure} if failure else {"last_success": now, "baseline": snapshot})}
+            if net.RETRY_AT > now:
+                state["sources"][name]["retry_at"] = net.RETRY_AT
             continue
         updated, events = transition(previous, snapshot, failure, now, source)
+        if net.RETRY_AT > now:
+            updated["retry_at"] = net.RETRY_AT
         observed = ("version=" + snapshot["version"] if snapshot and "version" in snapshot else "observed")
         if snapshot and "listing" in snapshot:
             observed = snapshot["listing"] + (" " + observed if "version" in snapshot else "")
@@ -407,6 +438,7 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
             observed += "; metadata=" + ",".join(sorted(snapshot.keys() & store_metadata.FIELDS))
         print(f"{name}: {failure or observed}; events={len(events)}")
         for kind, detail in events:
+            counts[{"change":"changes","availability":"incidents","recovery":"recoveries"}[kind]] += 1
             if dry_run:
                 print(f"  {kind}: {detail}")
             else:
@@ -417,8 +449,44 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
                                          "observed_at": now})
         state["sources"][name] = updated
     if not dry_run:
+        ended = int(time.time())
+        counts.update(requests=net.REQUESTS, retries=net.RETRIES, seconds=max(0, ended-started))
+        operations.record_run(state, started, ended, counts, [e for e in state["pending"] if e["id"] not in initial_ids])
         state_store.save(state_path, state, sources)
     return all_available
+
+
+def notify_group(repo, key, events, by_id):
+    """Stable grouped thread with per-event markers; retry-safe even if membership changes."""
+    title = f"{PREFIX} google-play-{key[0]}: {key[1]}"
+    endpoint = f"repos/{repo}/issues"
+    pages = gh_api(endpoint + "?state=all&per_page=100", paginate=True)
+    matches = [i for page in pages for i in page if "pull_request" not in i
+               and i["title"] == title and i["user"]["login"] == "github-actions[bot]"]
+    markers = set()
+    for issue in matches:
+        item = endpoint + "/" + str(issue["number"])
+        texts = [issue.get("body") or ""]
+        texts += [c.get("body") or "" for page in gh_api(item + "/comments?per_page=100", paginate=True)
+                  for c in page if c["user"]["login"] == "github-actions[bot]"]
+        for body in texts:
+            markers.update(re.findall(r"<!-- vk-monitor:([a-f0-9]{64}) -->", body))
+    remaining = [e for e in events if e["id"] not in markers]
+    if not remaining:
+        return
+    lines = ["Public Google Play listing observations; not proof of installation eligibility.",
+             "", "Region | Source | Observed (UTC epoch)", "---|---|---"]
+    for e in remaining:
+        s = by_id[e["source"]]
+        lines.append(f"{s['region']} | {s['id']} | {e['observed_at']}")
+    lines += ["", f"Workflow: https://github.com/{repo}/actions/runs/{os.environ['GITHUB_RUN_ID']}", ""]
+    lines += ["<!-- vk-monitor:" + e["id"] + " -->" for e in remaining]
+    body = "\n".join(lines)
+    opened = next((i for i in matches if i.get("state") == "open"), None)
+    if opened:
+        gh_api(endpoint + "/" + str(opened["number"]) + "/comments", "POST", {"body":body})
+    else:
+        gh_api(endpoint,"POST",{"title":title,"body":body})
 
 
 def deliver(state_path):
@@ -426,21 +494,40 @@ def deliver(state_path):
     state = state_store.load(state_path, sources)
     by_id = {s["id"]: s for s in sources}
     repo = os.environ["GITHUB_REPOSITORY"]
-    remaining = []
     blocked = set()
-    for event in state["pending"]:
-        name = event["source"]
-        if name in blocked:
-            remaining.append(event)
-            continue
-        try:
-            notify(repo, by_id[name], event["kind"], event["detail"], event["id"])
-        except Exception as exc:
-            # Keep order for one source but deliver unrelated events.
-            print(f"{name}: issue delivery failed ({type(exc).__name__})")
-            blocked.add(name)
-            remaining.append(event)
+    done = set()
+    # Group only the oldest outstanding event per source in each wave.
+    # A failed source cannot deliver a later event ahead of its earlier one.
+    while True:
+        heads = {}
+        for e in state["pending"]:
+            if e["id"] not in done and e["source"] not in blocked:
+                heads.setdefault(e["source"],e)
+        if not heads:
+            break
+        groups = {}
+        for e in heads.values():
+            key = operations.grouping(e,by_id[e["source"]])
+            groups.setdefault(key if key else ("single",e["id"]),[]).append(e)
+        for key, batch in groups.items():
+            for offset in range(0,len(batch),40):
+                chunk = batch[offset:offset+40]
+                try:
+                    if key[0] == "single":
+                        e = chunk[0]
+                        notify(repo,by_id[e["source"]],e["kind"],e["detail"],e["id"])
+                    else:
+                        notify_group(repo,key,chunk,by_id)
+                    done.update(e["id"] for e in chunk)
+                except Exception as exc:
+                    print(f"Notification delivery failed ({type(exc).__name__}); retained {len(chunk)} events")
+                    blocked.update(e["source"] for e in chunk)
+    remaining = [e for e in state["pending"] if e["id"] not in done]
     state["pending"] = remaining
+    if "ops" in state:
+        state["ops"]["pending"] = len(remaining)
+        if not remaining:
+            state["ops"]["delivered_at"] = int(time.time())
     state_store.save(state_path, state, sources)
     print(f"Pending issue events: {len(remaining)}")
     return not remaining
@@ -458,10 +545,12 @@ if __name__ == "__main__":
     cli.add_argument("--regional-budget", type=int, choices=range(1, 17), help="Limit extended regional probes in a production run")
     cli.add_argument("--world-shard", type=int, choices=range(16))
     cli.add_argument("--world-budget", type=int, choices=range(1, 25))
+    cli.add_argument("--mode", choices=("scheduled","all","api","sdk","stores","google-play","region","source"), default="scheduled")
+    cli.add_argument("--target", default="")
     cli.add_argument("--deliver", action="store_true", help="Deliver persisted pending events, no probing")
     args = cli.parse_args()
     if args.deliver:
-        if args.force or args.dry_run or args.stores_only or args.require_all or args.core_only or args.regional_shard is not None or args.regional_budget is not None or args.world_shard is not None or args.world_budget is not None:
+        if args.force or args.dry_run or args.stores_only or args.require_all or args.core_only or args.regional_shard is not None or args.regional_budget is not None or args.world_shard is not None or args.world_budget is not None or args.mode != "scheduled" or args.target:
             cli.error("--deliver cannot be combined with probe flags")
         if not deliver(args.state):
             raise SystemExit("Some issue events remain queued")
@@ -476,6 +565,6 @@ if __name__ == "__main__":
             cli.error("--regional-shard requires --dry-run")
         if args.world_shard is not None and (not args.dry_run or args.core_only or args.regional_shard is not None):
             cli.error("--world-shard requires an exclusive dry run")
-        available = run(args.state, args.force, args.dry_run, args.stores_only, args.core_only, args.regional_shard, args.regional_budget, args.world_shard, args.world_budget)
+        available = run(args.state, args.force, args.dry_run, args.stores_only, args.core_only, args.regional_shard, args.regional_budget, args.world_shard, args.world_budget, args.mode, args.target)
         if args.require_all and not available:
             raise SystemExit("One or more public sources could not be verified")
