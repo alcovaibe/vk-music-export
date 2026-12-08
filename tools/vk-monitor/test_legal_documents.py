@@ -200,3 +200,32 @@ class LegalTests(unittest.TestCase):
             s = configured[name]
             self.assertEqual(len(s["legal_alternate_urls"]),1)
             self.assertTrue(legal_browser.same_document(s["url"],s["legal_alternate_urls"][0]))
+
+
+    def test_exact_music_route_equivalence(self):
+        for ident in ("music_license","vkmusic_privacy"):
+            original="https://vk.com/legal/"+ident
+            for alias in ("https://vk.ru/legal?act="+ident,
+                          "https://m.vk.com/legal/"+ident+"?lang=0",
+                          "https://vk.com/legal?lang=ru&act="+ident):
+                self.assertTrue(legal_browser.same_document(original,alias))
+            other="vkmusic_privacy" if ident=="music_license" else "music_license"
+            for wrong in ("https://vk.com/legal?act="+other,
+                          "https://vk.com/legal?act="+ident+"&act="+other,
+                          "https://vk.com/legal?act="+ident+"&redirect=login",
+                          "https://vk.com/legal?act="+ident+"&lang=en",
+                          "https://vk.com/legal?act=other",
+                          "https://vk.com/legal",
+                          "https://vk.com/terms/music",
+                          "https://id.vk.com/legal?act="+ident):
+                self.assertFalse(legal_browser.same_document(original,wrong))
+
+    def test_redirect_diagnostics_are_sanitized(self):
+        value=legal_browser.redirect_diagnostic("https://vk.com/legal?act=music_license&token=secret&redirect=https://example.com/private")
+        self.assertIn("host=vk.com",value)
+        self.assertIn("path=/legal",value)
+        self.assertIn("act=music_license",value)
+        self.assertNotIn("secret",value)
+        self.assertNotIn("example.com",value)
+        self.assertNotIn("private",value)
+        self.assertNotIn("secret",legal_browser.redirect_diagnostic("https://vk.com/account/secret"))

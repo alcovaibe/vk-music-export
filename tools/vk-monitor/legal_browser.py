@@ -10,7 +10,7 @@ import socket
 import subprocess
 import tempfile
 import time
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 LIMIT = 8 * 1024 * 1024
 HOST_GROUPS = (
@@ -24,17 +24,63 @@ class BrowserUnavailable(Exception):
     pass
 
 
+MUSIC_DOCUMENTS = {"music_license", "vkmusic_privacy"}
+VK_HOSTS = HOST_GROUPS[0]
+
+
+def music_route(url):
+    """Recognize only explicit document identifiers, not a generic legal page."""
+    if url.netloc not in VK_HOSTS:
+        return None
+    path = url.path.rstrip("/")
+    query = parse_qs(url.query, keep_blank_values=True, max_num_fields=12)
+    # A language selector can change the language, not the document.
+    # Accept only Russian equivalents for this Russian-language monitor.
+    if "lang" in query:
+        if query.pop("lang") not in (["0"], ["ru"], ["ru_RU"]):
+            return None
+    if path.startswith("/legal/") and path.removeprefix("/legal/") in MUSIC_DOCUMENTS and not query:
+        return path.removeprefix("/legal/")
+    if path == "/legal" and set(query) == {"act"} and len(query["act"]) == 1 and query["act"][0] in MUSIC_DOCUMENTS:
+        return query["act"][0]
+    return None
+
+
 def same_document(expected, actual):
     try:
         a, b = urlsplit(expected), urlsplit(actual)
-        return (a.scheme == b.scheme == "https"
+        if not (a.scheme == b.scheme == "https"
                 and a.username is None and b.username is None
                 and a.password is None and b.password is None
-                and any(a.netloc in g and b.netloc in g for g in HOST_GROUPS)
-                and a.path.rstrip("/") == b.path.rstrip("/")
-                and a.query == b.query)
+                and any(a.netloc in g and b.netloc in g for g in HOST_GROUPS)):
+            return False
+        if a.path.rstrip("/") == b.path.rstrip("/") and a.query == b.query:
+            return True
+        first, second = music_route(a), music_route(b)
+        return first is not None and first == second
     except (ValueError, TypeError, AttributeError):
         return False
+
+
+def redirect_diagnostic(actual):
+    """Expose official route structure without arbitrary query values or credentials."""
+    try:
+        url = urlsplit(actual)
+        host = url.netloc if any(url.netloc in g for g in HOST_GROUPS) else "other-host"
+        path = url.path.rstrip("/") or "/"
+        # Only public legal/entry routes, never arbitrary account paths.
+        allowed_path = re.fullmatch(r"/(?:legal(?:/[a-z_]{1,48})?|terms(?:/[a-z_]{1,48})?|privacy|login|auth|ru/rules)?",path)
+        if not allowed_path:
+            path = "other-path"
+        query = parse_qs(url.query,keep_blank_values=True,max_num_fields=12)
+        known = sorted(k for k in query if k in {"act","id","doc","page","section","lang","to","redirect","redirect_uri","w"})
+        selectors = []
+        for key in ("act","id","doc","page","section","w"):
+            if key in query and len(query[key]) == 1 and query[key][0] in MUSIC_DOCUMENTS | {"legal","show","music","music_privacy","terms","privacy","legal/music_license","legal/vkmusic_privacy"}:
+                selectors.append(key+"="+query[key][0])
+        return f"host={host}; path={path}; query-keys={','.join(known) or 'none'}; selectors={','.join(selectors) or 'none'}; other-query-keys={len(query)-len(known)}"
+    except (ValueError, TypeError, AttributeError):
+        return "invalid-url"
 
 
 def command(port, method, path, data=None, timeout=8):
@@ -171,6 +217,7 @@ def wait_document(port, session, url, extract, asynchronous=False):
                 time.sleep(1)
                 continue
             if not same_document(url, final):
+                print("Legal browser redirect: "+redirect_diagnostic(final))
                 raise BrowserUnavailable("legal-browser-document-redirect")
             html = command(port, "GET", session + "/source", timeout=5)
         except BrowserUnavailable as exc:
@@ -192,7 +239,9 @@ def wait_document(port, session, url, extract, asynchronous=False):
                 raise BrowserUnavailable("legal-browser-challenge") from None
             last = None
         else:
-            if not same_document(url, command(port, "GET", session + "/url", timeout=5)):
+            final = command(port, "GET", session + "/url", timeout=5)
+            if not same_document(url, final):
+                print("Legal browser redirect after extraction: "+redirect_diagnostic(final))
                 raise BrowserUnavailable("legal-browser-document-redirect")
             if not asynchronous or last == result:
                 return result

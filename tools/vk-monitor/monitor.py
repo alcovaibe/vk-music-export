@@ -113,6 +113,7 @@ def read_source(source):
         if not url.startswith("https://"):
             raise Unavailable("insecure-redirect")
         if source["kind"] == "legal" and not legal_browser.same_document(source["url"],url):
+            print(f"{source['id']}: legal HTTP redirect: "+legal_browser.redirect_diagnostic(url))
             raise Unavailable("legal-document-redirect")
         if len(body) > LIMIT:
             raise Unavailable("response-too-large")
