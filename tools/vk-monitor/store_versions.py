@@ -329,6 +329,11 @@ def galaxy_catalog(source):
     print(f"Galaxy diagnostic: errCode={code}; countryCode={actual}")
     if actual not in {country, source.get("region", country)}:
         raise StoreUnavailable("store-region-unverified")
+    # Observed in live CI for both official packages. Samsung does not publish
+    # their meanings for this web API. Record the denial, not app absence.
+    if code in {"9901", "9904"}:
+        return {"listing": "unresolved", "catalog_error": code,
+                "catalog_message_sha256": metadata.text_hash(message)}
     explicit = {
         "not found", "no content", "app not found", "content not found",
         "application not found", "this app is not available in your country",

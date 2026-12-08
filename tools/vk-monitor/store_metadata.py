@@ -78,6 +78,11 @@ def valid_snapshot(value, catalog=False):
     if not isinstance(value, dict):
         return False
     if catalog:
+        if value.get("listing") == "unresolved":
+            return (set(value) == {"listing", "catalog_error", "catalog_message_sha256"}
+                    and value["catalog_error"] in ("9901", "9904")
+                    and isinstance(value["catalog_message_sha256"], str)
+                    and bool(HASH.fullmatch(value["catalog_message_sha256"])))
         if value.get("listing") == "not-listed":
             return set(value) == {"listing"}
         if value.get("listing") != "listed":
@@ -120,6 +125,12 @@ def comparable(previous, observed):
 
 
 def describe(old, new):
+    if new.get("listing") == "unresolved":
+        return ("APP_CATALOG_UNRESOLVED\nSamsung public response code: " + new["catalog_error"]
+                + "\nThe response was recognized but listing availability and version are not established.")
+    if old.get("listing") == "unresolved":
+        return ("APP_CATALOG_RESOLVED\nObserved listing status: " + new.get("listing", "unknown")
+                + "\nObserved version: " + new.get("version", "unknown"))
     if old.get("listing") != new.get("listing"):
         return ("APP_LISTING_RETURNED" if new.get("listing") == "listed" else "APP_NOT_LISTED") + "\nRegion-specific catalog observation; not proof of global removal."
     a, b = old.get("version_code"), new.get("version_code")

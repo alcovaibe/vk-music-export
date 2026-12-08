@@ -181,8 +181,16 @@ def transition(previous, snapshot, failure, now, source=None):
         previous = {**previous, "baseline": baseline}
         state["baseline"] = baseline
     if "baseline" not in previous:
-        state["baseline"] = snapshot
-        state.pop("candidate", None)
+        if source and source["kind"] == "store_catalog" and snapshot.get("listing") == "unresolved":
+            if previous.get("candidate") == snapshot:
+                state["baseline"] = snapshot
+                state.pop("candidate", None)
+                events.append(("change", store_metadata.describe({}, snapshot)))
+            else:
+                state["candidate"] = snapshot
+        else:
+            state["baseline"] = snapshot
+            state.pop("candidate", None)
     elif previous["baseline"] == snapshot:
         state.pop("candidate", None)
     elif previous.get("candidate") == snapshot:
@@ -333,13 +341,16 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
         # Experimental region selection is not verified. Do not generate region
         # availability incidents or claims based on an undocumented selector.
         if source.get("scope", "").startswith("experimental-"):
-            print(f"{name}: experimental {failure or 'observed'}; no region assertion")
+            print(f"{name}: experimental {failure or (snapshot.get('listing', 'observed') if snapshot else 'unknown')}; no region assertion")
             state["sources"][name] = {"checked_at": now, **({"failure": failure} if failure else {"last_success": now, "baseline": snapshot})}
             continue
         updated, events = transition(previous, snapshot, failure, now, source)
         observed = ("version=" + snapshot["version"] if snapshot and "version" in snapshot else "observed")
         if snapshot and "listing" in snapshot:
             observed = snapshot["listing"] + (" " + observed if "version" in snapshot else "")
+            if snapshot["listing"] == "unresolved":
+                observed += " catalog_error=" + snapshot["catalog_error"]
+                print(f"::warning::{name}: public catalog response recognized; app availability unverified")
         if snapshot and source["kind"] in {"store", "store_catalog"}:
             observed += "; metadata=" + ",".join(sorted(snapshot.keys() & store_metadata.FIELDS))
         print(f"{name}: {failure or observed}; events={len(events)}")

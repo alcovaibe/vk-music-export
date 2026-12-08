@@ -132,3 +132,45 @@ class MetadataTests(unittest.TestCase):
         with patch("store_versions.request",return_value=b'{"countryCode":"RUS","errCode":"100","errMsg":"unavailable"}'):
             with self.assertRaisesRegex(stores.StoreUnavailable,"store-region-unverified"):
                 stores.fetch_catalog(source)
+
+
+    def test_observed_galaxy_denial_not_absence(self):
+        source = {"kind":"store_catalog","store":"galaxy-store","package":"com.uma.musicvk",
+                  "country_code":"EST","region":"EE"}
+        for code in ("9901", "9904"):
+            body = json.dumps({"countryCode":"EST","errCode":code,"errMsg":"unverified response"})
+            with patch("store_versions.request",return_value=body) as request:
+                result = stores.fetch_catalog(source)
+                self.assertEqual(result["listing"],"unresolved")
+                self.assertEqual(result["catalog_error"],code)
+                request.assert_called_once()
+            state_store.snapshot(result,"store_catalog")
+            self.assertNotIn("unverified response",str(result))
+            state, events = monitor.transition({},result,None,1,source)
+            self.assertEqual(events,[])
+            self.assertNotIn("baseline",state)
+            state, events = monitor.transition(state,result,None,2,source)
+            self.assertIn("APP_CATALOG_UNRESOLVED",events[0][1])
+            self.assertEqual(state["baseline"],result)
+            state, events = monitor.transition(state,{"listing":"listed","version":"8.54"},None,3,source)
+            self.assertEqual(events,[])
+            state, events = monitor.transition(state,{"listing":"listed","version":"8.54"},None,4,source)
+            self.assertIn("APP_CATALOG_RESOLVED",events[0][1])
+            self.assertNotIn("APP_LISTING_RETURNED",events[0][1])
+
+    def test_unresolved_catalog_validation(self):
+        result = {"listing":"unresolved","catalog_error":"9904","catalog_message_sha256":"a"*64}
+        state_store.snapshot(result,"store_catalog")
+        for invalid in ({**result,"catalog_error":"500"}, {**result,"version":"9"},
+                        {**result,"catalog_message_sha256":"untrusted"},
+                        {"listing":"unresolved"}):
+            with self.assertRaises(ValueError):
+                state_store.snapshot(invalid,"store_catalog")
+        with self.assertRaises(ValueError):
+            state_store.snapshot(result,"store")
+
+    def test_known_denial_requires_requested_region(self):
+        source = {"store":"galaxy-store","package":"com.uma.musicvk","country_code":"EST","region":"EE"}
+        with patch("store_versions.request",return_value=b'{"countryCode":"RUS","errCode":"9904","errMsg":"denial"}'):
+            with self.assertRaisesRegex(stores.StoreUnavailable,"store-region-unverified"):
+                stores.fetch_catalog(source)
