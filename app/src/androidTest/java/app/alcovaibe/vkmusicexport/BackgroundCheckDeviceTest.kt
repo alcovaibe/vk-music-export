@@ -147,8 +147,8 @@ class BackgroundCheckDeviceTest {
             try {
                 notifications.cancel(DuplicateCheckRuntime.NOTIFICATION_ID)
                 assertEquals(JobScheduler.RESULT_SUCCESS,withContext(Dispatchers.Main){scheduler.schedule(info)})
-                withTimeout(20000){while(notifications.activeNotifications.none{it.id==DuplicateCheckRuntime.NOTIFICATION_ID})delay(50)}
-                withTimeout(20000){while(scheduler.getPendingJob(DuplicateCheckRuntime.JOB_ID)!=null||DuplicateCheckRuntime.active.get())delay(50)}
+                awaitUidt(20000,DuplicateCheckRuntime.JOB_ID){while(notifications.activeNotifications.none{it.id==DuplicateCheckRuntime.NOTIFICATION_ID})delay(50)}
+                awaitUidt(20000,DuplicateCheckRuntime.JOB_ID){while(scheduler.getPendingJob(DuplicateCheckRuntime.JOB_ID)!=null||DuplicateCheckRuntime.active.get())delay(50)}
             }finally{scheduler.cancel(DuplicateCheckRuntime.JOB_ID);notifications.cancel(DuplicateCheckRuntime.NOTIFICATION_ID)}
         }
     }

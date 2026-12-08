@@ -250,6 +250,10 @@ jobs:
         run: |
           ./gradlew --stop
           free -m
+      - name: Select directly verified DNS for Android 14 emulator
+        id: emulator_dns
+        if: matrix.api-level == 34
+        run: python3 tools/emulator_network.py dns >> "$GITHUB_OUTPUT"
       - name: Verify interface on Android
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
@@ -263,6 +267,9 @@ jobs:
           disk-size: 8G
           pre-emulator-launch-script: grep -E '^target=android-${{ matrix.api-level }}([.]0)?$' "$ANDROID_AVD_HOME/test.ini"
           disable-animations: true
+          emulator-options: >-
+            -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+            ${{ steps.emulator_dns.outputs.servers && format('-dns-server {0}', steps.emulator_dns.outputs.servers) || '' }}
           script: bash tools/interface-check.sh ${{ matrix.api-level }}
       - name: Upload interface screenshots and reports
         if: always()
