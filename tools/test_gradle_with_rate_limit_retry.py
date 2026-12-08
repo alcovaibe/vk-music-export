@@ -1,10 +1,11 @@
 import io
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from gradle_with_rate_limit_retry import retryable, run_gradle
+from gradle_with_rate_limit_retry import retryable, run_gradle, stream_gradle
 
 
 RATE_LIMIT = """Could not resolve all files for configuration ':app:releaseRuntimeClasspath'.
@@ -18,8 +19,32 @@ RATE_LIMIT = """Could not resolve all files for configuration ':app:releaseRunti
 class GradleRateLimitRetryTest(unittest.TestCase):
     def setUp(self):
         self.output = patch("sys.stdout", new_callable=io.StringIO)
-        self.output.start()
+        self.captured = self.output.start()
         self.addCleanup(self.output.stop)
+
+    def test_streaming_preserves_output_and_exit_code(self):
+        command = [sys.executable, "-u", "-c",
+                   "import sys; print('first'); print('second', file=sys.stderr); sys.exit(7)"]
+        result = stream_gradle(command)
+        self.assertEqual(7, result.returncode)
+        self.assertEqual("first\nsecond\n", result.stdout)
+        self.assertEqual(result.stdout, self.captured.getvalue())
+
+    def test_streaming_flushes_before_reading_next_line(self):
+        def lines():
+            yield "first\n"
+            self.assertEqual("first\n", self.captured.getvalue())
+            yield "second\n"
+
+        process = Mock()
+        process.stdout = lines()
+        process.wait.return_value = 0
+        context = Mock()
+        context.__enter__ = Mock(return_value=process)
+        context.__exit__ = Mock(return_value=False)
+        with patch("gradle_with_rate_limit_retry.subprocess.Popen", return_value=context):
+            result = stream_gradle(["./gradlew"])
+        self.assertEqual("first\nsecond\n", result.stdout)
 
     def test_retries_only_confirmed_central_dependency_rate_limit(self):
         self.assertTrue(retryable(RATE_LIMIT))
@@ -33,6 +58,30 @@ class GradleRateLimitRetryTest(unittest.TestCase):
         ]:
             with self.subTest(output=output):
                 self.assertFalse(retryable(output))
+
+    def test_stack_trace_line_numbers_are_not_http_authorization_failures(self):
+        output = RATE_LIMIT + "\n" + (
+            "\tat org.gradle.Cache.resolve(Cache.java:401)\n"
+            "\tat org.gradle.Cache.resolve(Cache.java:403)\n"
+            "org.gradle.internal.locking.LockOutOfDateException: Did not resolve locked module\n"
+        )
+        self.assertTrue(retryable(output))
+        for denied in ("HTTP 401", "Received status code 403 from server",
+                       "HTTP status code: 401", "response code=403", "Forbidden"):
+            with self.subTest(denied=denied):
+                self.assertFalse(retryable(output + denied))
+
+    def test_instrumentation_worker_cache_includes_metadata_before_fanout(self):
+        root = Path(__file__).resolve().parent.parent
+        workflow = (root / ".github/workflows/android.yml").read_text()
+        build = (root / "app/build.gradle.kts").read_text()
+        seed = workflow.index(":app:assembleDebugAndroidTest :app:warmInstrumentationWorkerDependencies")
+        archive = workflow.index("tar --exclude='*.lock' --exclude='gc.properties'")
+        self.assertLess(seed, archive)
+        self.assertIn("modules-2/metadata-*", workflow)
+        self.assertIn("--offline --dependency-verification strict --console=plain :app:warmInstrumentationWorkerDependencies", workflow)
+        self.assertIn('getByName("unified-test-platform-gradle-work-action")', build)
+        self.assertIn("worker.resolve()", build)
 
     def test_retries_same_strict_command_once_after_staggered_delay(self):
         run = Mock(side_effect=[

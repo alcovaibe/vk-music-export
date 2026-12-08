@@ -62,7 +62,12 @@ fi
 if [[ "$result" == 0 ]]; then
   # A successful focused run cannot stand in for the mandatory complete report.
   rm -rf app/build/outputs/androidTest-results/connected app/build/reports/androidTests/connected
-  python3 tools/gradle_with_rate_limit_retry.py --dependency-verification strict connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=app.alcovaibe.vkmusicexport.UpdateDeliveryDeviceTest,app.alcovaibe.vkmusicexport.PlaybackRestartDeviceTest -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx1536m -Dfile.encoding=UTF-8' --stacktrace
+  echo "Starting full instrumentation suite on API $expected_api."
+  # Leave time for diagnostics instead of allowing the outer job timeout to kill Gradle.
+  suite_timeout=15m
+  if [[ "$expected_api" == 29 ]]; then suite_timeout=30m; fi
+  if [[ "$expected_api" == 33 ]]; then suite_timeout=20m; fi
+  timeout --signal=TERM --kill-after=30s "$suite_timeout" python3 tools/gradle_with_rate_limit_retry.py --dependency-verification strict connectedDebugAndroidTest --console=plain --info -Pandroid.testInstrumentationRunnerArguments.notClass=app.alcovaibe.vkmusicexport.UpdateDeliveryDeviceTest,app.alcovaibe.vkmusicexport.PlaybackRestartDeviceTest -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx1536m -Dfile.encoding=UTF-8' --stacktrace
   result=$?
 fi
 kill "$benchmark_logcat_pid" 2>/dev/null || true
@@ -84,7 +89,10 @@ if [[ "$result" == 0 ]]; then
   result=$?
 fi
 if [[ "$result" != 0 ]]; then
+  echo "API $expected_api interface check exited with status $result." >&2
   free -m > interface-diagnostics/host-memory-after.txt
+  timeout 15 adb devices -l > interface-diagnostics/adb-devices.txt 2>&1 || true
+  timeout 15 adb logcat -d -t 3000 > interface-diagnostics/logcat-tail.txt 2>&1 || true
   timeout 15 adb logcat -d -b crash > interface-diagnostics/crash.txt || true
   timeout 15 adb shell dumpsys meminfo > interface-diagnostics/device-memory.txt || true
   # A fresh disposable AVD can show a framework ANR above the app. Keep the

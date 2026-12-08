@@ -22,7 +22,8 @@ BLOCKERS = re.compile(
     r"dependency verification failed|checksum (?:verification |validation )?failed|"
     r"expected (?:a )?(?:sha\d+|checksum)|signature verification failed|"
     r"PKIX|SSLHandshakeException|certificate_unknown|"
-    r"\b(?:401|403)\b|Unauthorized|Forbidden|Compilation error|"
+    r"(?:\bHTTP(?: status(?: code)?)?|\bstatus code|\bresponse code)\s*[:=]?\s*(?:401|403)\b|"
+    r"Unauthorized|Forbidden|Compilation error|"
     r"Script compilation error|There were failing tests",
     re.IGNORECASE,
 )
@@ -38,15 +39,30 @@ def retryable(output):
     return len(failed_tasks) == 1
 
 
-def run_gradle(args, run=subprocess.run, sleep=time.sleep, jitter=random.uniform):
+def stream_gradle(command):
+    """Emit each line immediately while retaining it for the strict retry classifier."""
+    output = []
+    with subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, text=True, bufsize=1,
+                          errors="replace") as process:
+        for line in process.stdout:
+            print(line, end="", flush=True)
+            output.append(line)
+        return subprocess.CompletedProcess(command, process.wait(), "".join(output))
+
+
+def run_gradle(args, run=None, sleep=time.sleep, jitter=random.uniform):
     if not args:
         print("Usage: gradle_with_rate_limit_retry.py <gradle arguments>", file=sys.stderr)
         return 2
     command = ["./gradlew", *args]
     for attempt in range(2):
-        result = run(command, cwd=ROOT, stdout=subprocess.PIPE,
-                     stderr=subprocess.STDOUT, text=True)
-        print(result.stdout, end="", flush=True)
+        if run is None:
+            result = stream_gradle(command)
+        else:
+            result = run(command, cwd=ROOT, stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT, text=True)
+            print(result.stdout, end="", flush=True)
         if result.returncode == 0:
             return 0
         if result.returncode < 0:

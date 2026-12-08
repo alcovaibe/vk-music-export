@@ -93,13 +93,19 @@ jobs:
             done
             exit 1
           }
+      - name: Seed locked instrumentation dependencies before emulator fan-out
+        timeout-minutes: 7
+        run: python3 tools/gradle_with_rate_limit_retry.py --dependency-verification strict --console=plain :app:assembleDebugAndroidTest :app:warmInstrumentationWorkerDependencies --stacktrace
       - name: Snapshot verified Gradle dependency cache for this run
         shell: bash
         run: |
           ./gradlew --stop
           cache_home="${GRADLE_USER_HOME:-$HOME/.gradle}"
           test -d "$cache_home/caches/modules-2/files-2.1"
-          tar -C "$cache_home/caches" -cf "$RUNNER_TEMP/gradle-dependency-cache.tar" modules-2/files-2.1
+          compgen -G "$cache_home/caches/modules-2/metadata-*" > /dev/null
+          # Gradle needs both artifacts and repository-resolution metadata.
+          # Do not transfer mutable cache locks or garbage-collection markers.
+          tar --exclude='*.lock' --exclude='gc.properties' -C "$cache_home/caches" -cf "$RUNNER_TEMP/gradle-dependency-cache.tar" modules-2
       - name: Share verified Gradle dependency cache with matrix jobs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -148,7 +154,9 @@ jobs:
     needs: [changes, build]
     if: ${{ needs.changes.outputs.run_android == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # API 29 needs extra headroom for the legacy upgrade and full device suite.
+    # API 33 also runs a focused playback regression before the full suite.
+    timeout-minutes: ${{ matrix.api-level == 29 && 45 || matrix.api-level == 33 && 40 || 30 }}
     strategy:
       fail-fast: false
       matrix:
@@ -214,6 +222,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/gradle-shared"
           tar --no-same-owner -xf "$RUNNER_TEMP/gradle-shared-download/gradle-dependency-cache.tar" -C "$RUNNER_TEMP/gradle-shared"
           test -d "$RUNNER_TEMP/gradle-shared/modules-2/files-2.1"
+          compgen -G "$RUNNER_TEMP/gradle-shared/modules-2/metadata-*" > /dev/null
           echo "GRADLE_RO_DEP_CACHE=$RUNNER_TEMP/gradle-shared" >> "$GITHUB_ENV"
       - run: sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0'
       - name: Enable KVM
@@ -228,6 +237,9 @@ jobs:
       - name: Resolve Gradle configuration before compilation
         timeout-minutes: 5
         run: python3 tools/gradle_preflight.py
+      - name: Verify cached instrumentation worker without network
+        timeout-minutes: 3
+        run: ./gradlew --offline --dependency-verification strict --console=plain :app:warmInstrumentationWorkerDependencies --stacktrace
       - name: Compile interface APKs before booting the emulator
         run: python3 tools/gradle_with_rate_limit_retry.py --dependency-verification strict assembleDebug assembleDebugAndroidTest -Pkotlin.compiler.execution.strategy=in-process --stacktrace
       - name: Build API 29–33 compatible debug upgrade pair
@@ -355,6 +367,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/gradle-shared"
           tar --no-same-owner -xf "$RUNNER_TEMP/gradle-shared-download/gradle-dependency-cache.tar" -C "$RUNNER_TEMP/gradle-shared"
           test -d "$RUNNER_TEMP/gradle-shared/modules-2/files-2.1"
+          compgen -G "$RUNNER_TEMP/gradle-shared/modules-2/metadata-*" > /dev/null
           echo "GRADLE_RO_DEP_CACHE=$RUNNER_TEMP/gradle-shared" >> "$GITHUB_ENV"
       - run: sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0'
       - name: Compile dedicated non-debuggable minified playback test
@@ -418,6 +431,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/gradle-shared"
           tar --no-same-owner -xf "$RUNNER_TEMP/gradle-shared-download/gradle-dependency-cache.tar" -C "$RUNNER_TEMP/gradle-shared"
           test -d "$RUNNER_TEMP/gradle-shared/modules-2/files-2.1"
+          compgen -G "$RUNNER_TEMP/gradle-shared/modules-2/metadata-*" > /dev/null
           echo "GRADLE_RO_DEP_CACHE=$RUNNER_TEMP/gradle-shared" >> "$GITHUB_ENV"
       - run: sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0'
       - name: Verify candidate public APK, signature and actual manifest
