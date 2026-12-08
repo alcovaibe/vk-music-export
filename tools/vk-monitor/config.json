@@ -50,7 +50,7 @@
   {
     "id": "vk-api-docs",
     "kind": "html",
-    "url": "https://dev.vk.com/ru/reference",
+    "url": "https://dev.vk.ru/ru/reference",
     "minutes": 360,
     "severity": "medium",
     "component": "VK API documentation"
@@ -58,7 +58,7 @@
   {
     "id": "vk-rules",
     "kind": "html",
-    "url": "https://dev.vk.com/ru/rules",
+    "url": "https://dev.vk.ru/ru/rules",
     "minutes": 1440,
     "severity": "high",
     "component": "Platform rules"

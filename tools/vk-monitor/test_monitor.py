@@ -60,6 +60,32 @@ class MonitorTests(unittest.TestCase):
         with self.assertRaises(monitor.Unavailable):
             monitor.normalize("api", b'{"error":{"error_code":14}}')
 
+    def test_access_denied_is_observed_not_authorized(self):
+        old = monitor.normalize("api", b'{"error":{"error_code":5,"error_msg":"private"}}')
+        new = monitor.normalize("api", b'{"error":{"error_code":15,"error_msg":"denied"}}')
+        self.assertEqual(new["error_code"], 15)
+        import state_store
+        state_store.snapshot(new, "api")
+        state, _ = monitor.transition({}, old, None, 1)
+        state, events = monitor.transition(state, new, None, 2)
+        self.assertEqual(events, [])
+        state, events = monitor.transition(state, new, None, 3)
+        self.assertEqual(events[0][0], "change")
+        self.assertEqual(state["baseline"], new)
+
+    def test_documentation_redirect_allowlist(self):
+        from urllib.request import Request
+        handler = monitor.HTTPSRedirect(("dev.vk.com", "dev.vk.ru"))
+        request = Request("https://dev.vk.com/ru/reference")
+        result = handler.redirect_request(request, None, 302, "Found", {}, "https://dev.vk.ru/ru/reference")
+        self.assertEqual(result.full_url, "https://dev.vk.ru/ru/reference")
+        for url in ("http://dev.vk.ru/ru/reference", "https://dev.vk.ru.evil.example/",
+                    "https://user@dev.vk.ru/", "https://dev.vk.ru:8443/", "https://vk.ru/"):
+            with self.subTest(url=url), self.assertRaisesRegex(monitor.Unavailable, "unsafe-redirect"):
+                handler.redirect_request(request, None, 302, "Found", {}, url)
+        with self.assertRaises(monitor.Unavailable):
+            monitor.HTTPSRedirect().redirect_request(request, None, 302, "Found", {}, "https://dev.vk.ru/")
+
     def test_html_ignores_scripts(self):
         text = b"<p>" + b"documentation " * 20 + b"</p>"
         self.assertEqual(monitor.normalize("html", text + b"<script>one</script>"),

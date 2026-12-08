@@ -36,7 +36,7 @@ def snapshot(v, kind):
             invalid()
     elif kind == "api":
         if (set(v) != {"error_code", "error_fields"} or type(v["error_code"]) is not int
-                or v["error_code"] != 5 or not isinstance(v["error_fields"], list)
+                or v["error_code"] not in {5, 15} or not isinstance(v["error_fields"], list)
                 or len(v["error_fields"]) > 64 or not all(isinstance(k, str) and SAFE_KEY.fullmatch(k) for k in v["error_fields"])):
             invalid()
     elif kind in {"schema", "tags"}:

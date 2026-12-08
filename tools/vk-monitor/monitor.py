@@ -33,11 +33,16 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 class HTTPSRedirect(HTTPRedirectHandler):
+    def __init__(self, allowed_hosts=()):
+        super().__init__()
+        self.allowed_hosts = frozenset(allowed_hosts)
+
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         from urllib.parse import urlsplit
         old, new = urlsplit(req.full_url), urlsplit(newurl)
-        # Only same-host HTTPS redirects: never forward probes to a new origin.
-        if new.scheme != "https" or new.netloc != old.netloc:
+        # Exact official hosts only; no wildcard, credentials or alternate ports.
+        if (new.scheme != "https" or new.username is not None or new.password is not None
+                or new.netloc not in ({old.netloc} | self.allowed_hosts)):
             raise Unavailable("unsafe-redirect")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -74,7 +79,8 @@ def read_source(source):
     try:
         # Reachability treats redirects as an edge response, not a successful login.
         # Other sources can follow ordinary HTTPS redirects without credentials.
-        opener = build_opener(NoRedirect()) if source["kind"] == "reachability" else build_opener(HTTPSRedirect())
+        opener = build_opener(NoRedirect()) if source["kind"] == "reachability" else build_opener(HTTPSRedirect(
+            ("dev.vk.com", "dev.vk.ru") if source["id"] in {"vk-api-docs", "vk-rules"} else ()))
         url, body = net.read(opener, request, LIMIT, source["kind"] == "reachability")
         if source["kind"] == "reachability":
             return None
@@ -112,7 +118,7 @@ def normalize(kind, body):
             code = data["error"]["error_code"]
             if type(code) is not int:
                 raise ValueError()
-            if code != 5:
+            if code not in {5, 15}:
                 raise Unavailable("unexpected-api-error-" + str(code))
             fields = sorted(data["error"])
             if len(fields) > 64 or not all(state_store.SAFE_KEY.fullmatch(k) for k in fields):
