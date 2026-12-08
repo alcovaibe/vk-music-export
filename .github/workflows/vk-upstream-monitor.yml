@@ -18,11 +18,22 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tools/vk-monitor -p 'test_*.py'
+  store-live-probe:
+    needs: tests
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Observe public store versions (read only)
+        run: python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/store-probe.json" --force --dry-run --stores-only
   monitor:
     needs: tests
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     concurrency:
       group: vk-upstream-monitor-state
       cancel-in-progress: false

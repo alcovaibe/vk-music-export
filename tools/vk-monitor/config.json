@@ -62,5 +62,67 @@
     "minutes": 1440,
     "severity": "high",
     "component": "Platform rules"
+  },
+  {
+    "id": "vk-rustore",
+    "kind": "store",
+    "store": "rustore",
+    "package": "com.vkontakte.android",
+    "url": "https://www.rustore.ru/catalog/app/com.vkontakte.android",
+    "minutes": 60,
+    "severity": "medium",
+    "component": "VK Android official client"
+  },
+  {
+    "id": "vk-appgallery",
+    "kind": "store",
+    "store": "appgallery",
+    "package": "com.vkontakte.android",
+    "listing_id": "C101104117",
+    "url": "https://appgallery.huawei.com/app/C101104117",
+    "minutes": 60,
+    "severity": "medium",
+    "component": "VK Android official client"
+  },
+  {
+    "id": "vk-galaxy-store",
+    "kind": "store",
+    "store": "galaxy-store",
+    "package": "com.vkontakte.android",
+    "url": "https://galaxystore.samsung.com/detail/com.vkontakte.android?cntyCd=RUS",
+    "minutes": 60,
+    "severity": "medium",
+    "component": "VK Android official client"
+  },
+  {
+    "id": "vk-music-rustore",
+    "kind": "store",
+    "store": "rustore",
+    "package": "com.uma.musicvk",
+    "url": "https://www.rustore.ru/catalog/app/com.uma.musicvk",
+    "minutes": 60,
+    "severity": "medium",
+    "component": "VK Music Android official client"
+  },
+  {
+    "id": "vk-music-appgallery",
+    "kind": "store",
+    "store": "appgallery",
+    "package": "com.uma.musicvk",
+    "listing_id": "C101133225",
+    "url": "https://appgallery.huawei.com/app/C101133225",
+    "minutes": 60,
+    "severity": "medium",
+    "component": "VK Music Android official client"
+  },
+  {
+    "id": "vk-music-galaxy-store",
+    "kind": "store",
+    "store": "galaxy-store",
+    "package": "com.uma.musicvk",
+    "url": "https://galaxystore.samsung.com/detail/com.uma.musicvk?cntyCd=RUS",
+    "minutes": 60,
+    "severity": "medium",
+    "component": "VK Music Android official client"
   }
 ]

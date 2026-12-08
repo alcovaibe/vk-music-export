@@ -6,7 +6,7 @@ Independent GitHub Actions public-signal monitoring. No APK modifications, user 
 
 The workflow starts at minute 13 and 43 UTC each hour. Source intervals are in [config.json](../tools/vk-monitor/config.json). Public signals: VK API unauthenticated error envelope (expected error 5), login and VK ID edge reachability, relevant public schema files, SDK tags and public documentation/rules text fingerprints. SDK tags do not establish the version of the mobile app distributed by VK. HTML fingerprints can be noisy; access restrictions, bot challenges and timeouts are not proof that VK changed its protocol.
 
-First successful observation initializes a baseline. Two identical successive changed observations confirm a change; two matching failures open an availability incident. Pending observations are rechecked on the next scheduled run. An availability incident is closed automatically after a successful observation. Change issues remain open for developer review. Existing bot issues are reused; duplicate event comments are suppressed. No raw HTML, API bodies or credentials are retained. The state branch is created as an orphan, contains only state.json and stores public hashes, error categories, timestamps and schema file names. Do not edit it manually.
+First successful observation initializes a baseline. Two identical successive changed observations confirm a change; two matching failures open an availability incident. Pending observations are rechecked on the next scheduled run. An availability incident is closed automatically after a successful observation. Change issues remain open for developer review. Existing bot issues are reused; duplicate event comments are suppressed. No raw HTML, API bodies or credentials are retained. The state branch is created as an orphan, contains only state.json and stores public hashes, error categories, timestamps, schema file names and public app versions. Do not edit it manually.
 
 ## Enable and receive alerts
 
@@ -15,7 +15,7 @@ First successful observation initializes a baseline. Two identical successive ch
 3. Review subsequent workflow runs and issues with the prefix [VK Monitor]. Availability alerts describe the runner's public observation, not confirmed service-wide failure.
 4. Use the linked source and component to investigate. Close a change issue after manual review. Do not automatically modify the application in response.
 
-GitHub Actions schedules are best effort and may be disabled after 60 days of inactivity in a public repo. Issues and contents write permission is required only on trusted main schedule/manual jobs. PR jobs run offline tests with read permissions. No external paid services or stored VK secrets are required. No artifacts are uploaded.
+GitHub Actions schedules are best effort and may be disabled after 60 days of inactivity in a public repo. Issues and contents write permission is required only on trusted main schedule/manual jobs. PR jobs run offline tests and a separate read-only public storefront diagnostic for same-repository PRs. No external paid services or stored VK secrets are required. No artifacts are uploaded.
 
 ## Local verification
 
@@ -24,4 +24,19 @@ Optional public read-only dry run: `python3 tools/vk-monitor/monitor.py --state 
 
 ## Limitations and future extension
 
-The public API error check is not a full login or music contract test; public schema does not describe every internal method. The existing PublicDeviceAuthProbeTest remains a separate opt-in check and is not enabled automatically. Authenticated read-only contract tests require a separately agreed authorized test setup; never store user access tokens or account data in this public state branch. No Telegram bot is configured. This first version watches SDK tags, not mobile distribution release feeds.
+The public API error check is not a full login or music contract test; public schema does not describe every internal method. The existing PublicDeviceAuthProbeTest remains a separate opt-in check and is not enabled automatically. Authenticated read-only contract tests require a separately agreed authorized test setup; never store user access tokens or account data in this public state branch. No Telegram bot is configured.
+
+## Official Android app releases
+
+Six independent checks, every 60 minutes (pending changes rechecked on the next 30-minute run). Each observed change reports the previous and current version, including rollbacks; the first verified version is only a baseline. Each store has its own state and issue title.
+
+| App | RuStore | AppGallery | Galaxy Store |
+| --- | --- | --- | --- |
+| VK (com.vkontakte.android) | [Listing](https://www.rustore.ru/catalog/app/com.vkontakte.android) | [C101104117](https://appgallery.huawei.com/app/C101104117) | [Listing](https://galaxystore.samsung.com/detail/com.vkontakte.android?cntyCd=RUS) |
+| VK Music (com.uma.musicvk) | [Listing](https://www.rustore.ru/catalog/app/com.uma.musicvk) | [C101133225](https://appgallery.huawei.com/app/C101133225) | [Listing](https://galaxystore.samsung.com/detail/com.uma.musicvk?cntyCd=RUS) |
+
+RuStore reads SoftwareApplication.softwareVersion from the public catalog JSON-LD. Huawei uses the anonymous public web storefront session and validates listing ID and package. Samsung uses the public web detail endpoint, requests RUS catalog and checks package identifiers when exposed. The latter two interfaces are undocumented and best effort; locale or country parameters do not guarantee region availability. No proxy, login, CAPTCHA bypass, APK download or seller token. A blocked, malformed, missing or ambiguous version is a source availability incident, not a release. Versions are not ordered numerically across stores. Same-version binary replacements are not detected.
+
+Reference for storefront interface formats: [AppGallery and RuStore web lookup](https://github.com/ziqq/flutter_in_store_app_version_checker) and [Galaxy Store web version field](https://gist.github.com/jzallas/c176c161c9fc3fc9702eb8ea71f0ac47). These are interface references, not runtime dependencies.
+
+Read-only live diagnostic: `python3 tools/vk-monitor/monitor.py --state /tmp/vk-monitor-test.json --force --dry-run --stores-only`. Review the six log lines individually; diagnostic job success means the script completed, not that every store returned a version.

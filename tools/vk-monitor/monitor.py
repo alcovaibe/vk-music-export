@@ -11,6 +11,8 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
+import store_versions
+
 ROOT = Path(__file__).parent
 LIMIT = 8 * 1024 * 1024
 PREFIX = "[VK Monitor]"
@@ -157,7 +159,9 @@ def transition(previous, snapshot, failure, now):
         old = previous["baseline"]
         changed = sorted(k for k in old.keys() | snapshot.keys() if old.get(k) != snapshot.get(k))
         detail = "Baseline fingerprint: " + digest(old) + "\nNew fingerprint: " + digest(snapshot)
-        if changed:
+        if set(old) == {"version"} and set(snapshot) == {"version"}:
+            detail = f"Previous version: {old['version']}\nObserved version: {snapshot['version']}"
+        elif changed:
             detail += "\nChanged keys (maximum 40): " + ", ".join(changed[:40])
         events.append(("change", detail))
         state["baseline"] = snapshot
@@ -213,7 +217,7 @@ def notify(repo, source, kind, detail):
             gh_api(item, "PATCH", {"state": "closed", "state_reason": "completed"})
 
 
-def run(state_path, force, dry_run):
+def run(state_path, force, dry_run, stores_only=False):
     sources = json.loads((ROOT / "config.json").read_text())
     old = json.loads(state_path.read_text()) if state_path.exists() else {}
     if not isinstance(old, dict):
@@ -222,6 +226,8 @@ def run(state_path, force, dry_run):
     now = int(time.time())
     repo = os.environ.get("GITHUB_REPOSITORY")
     for source in sources:
+        if stores_only and source["kind"] != "store":
+            continue
         name = source["id"]
         previous = old.get(name, {})
         # Poll cadence tolerates minor schedule jitter; candidates are checked
@@ -231,12 +237,14 @@ def run(state_path, force, dry_run):
         if not force and now - previous.get("checked_at", 0) < (interval - 5) * 60:
             continue
         try:
-            snapshot = normalize(source["kind"], read_source(source))
+            snapshot = (store_versions.fetch_version(source) if source["kind"] == "store"
+                        else normalize(source["kind"], read_source(source)))
             failure = None
-        except Unavailable as exc:
+        except (Unavailable, store_versions.StoreUnavailable) as exc:
             snapshot, failure = None, str(exc)
         updated, events = transition(previous, snapshot, failure, now)
-        print(f"{name}: {failure or 'observed'}; events={len(events)}")
+        observed = ("version=" + snapshot["version"] if snapshot and "version" in snapshot else "observed")
+        print(f"{name}: {failure or observed}; events={len(events)}")
         for kind, detail in events:
             if dry_run:
                 print(f"  {kind}: {detail}")
@@ -252,5 +260,8 @@ if __name__ == "__main__":
     cli.add_argument("--state", type=Path, required=True)
     cli.add_argument("--force", action="store_true")
     cli.add_argument("--dry-run", action="store_true")
+    cli.add_argument("--stores-only", action="store_true")
     args = cli.parse_args()
-    run(args.state, args.force, args.dry_run)
+    if args.stores_only and not args.dry_run:
+        cli.error("--stores-only requires --dry-run")
+    run(args.state, args.force, args.dry_run, args.stores_only)

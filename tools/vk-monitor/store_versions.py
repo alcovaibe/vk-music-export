@@ -1,0 +1,174 @@
+"""Read-only public listing version adapters; no APKs, accounts or paid APIs."""
+import json
+import re
+import time
+import uuid
+from html.parser import HTMLParser
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode, urlsplit
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+
+LIMIT = 8 * 1024 * 1024
+UA = "VK-Music-Export-Upstream-Monitor/1.0"
+
+
+class StoreUnavailable(Exception):
+    """Fixed diagnostic category, safe to retain publicly."""
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def request(url, headers=None, method="GET"):
+    req = Request(url, method=method, headers={"User-Agent": UA,
+                  "Accept-Language": "ru-RU,ru;q=0.9", **(headers or {})})
+    try:
+        # Do not forward anonymous session headers to a redirected host.
+        opener = build_opener(NoRedirect())
+        with opener.open(req, timeout=15) as response:
+            data = response.read(LIMIT + 1)
+        if len(data) > LIMIT:
+            raise StoreUnavailable("response-too-large")
+        return data
+    except HTTPError as exc:
+        raise StoreUnavailable("http-" + str(exc.code)) from None
+    except (URLError, OSError, TimeoutError):
+        raise StoreUnavailable("network") from None
+
+
+def decode(data):
+    try:
+        return json.loads(data)
+    except (ValueError, UnicodeError, RecursionError):
+        raise StoreUnavailable("store-invalid-json") from None
+
+
+def objects(value):
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, dict):
+            yield item
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
+
+
+def version(value):
+    if not isinstance(value, str) or not re.fullmatch(
+            r"[0-9][0-9A-Za-z._+-]{0,63}", value.strip()):
+        raise StoreUnavailable("store-version-unavailable")
+    return value.strip()
+
+
+def unique_version(values):
+    if len(values) != 1:
+        raise StoreUnavailable("store-listing-unverifiable")
+    return {"version": version(values.pop())}
+
+
+class StructuredData(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.capture = False
+        self.buffer = []
+        self.blocks = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "script" and dict(attrs).get("type", "").lower() == "application/ld+json":
+            self.capture = True
+            self.buffer = []
+
+    def handle_data(self, data):
+        if self.capture:
+            self.buffer.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self.capture:
+            self.capture = False
+            self.blocks.append("".join(self.buffer))
+
+
+def rustore_version(body, package):
+    parser = StructuredData()
+    parser.feed(body.decode("utf-8", errors="replace"))
+    values = set()
+    for block in parser.blocks:
+        try:
+            data = decode(block)
+        except StoreUnavailable:
+            continue
+        for item in objects(data):
+            kind = item.get("@type")
+            if kind != "SoftwareApplication" and not (
+                    isinstance(kind, list) and "SoftwareApplication" in kind):
+                continue
+            # The request is already scoped to the exact package; reject any
+            # explicit catalog URL that identifies a different package.
+            url = item.get("url")
+            if isinstance(url, str) and "/catalog/app/" in urlsplit(url).path:
+                if urlsplit(url).path.rstrip("/").split("/")[-1] != package:
+                    continue
+            name = item.get("name", "")
+            if not isinstance(name, str) or not (
+                    "вконтакте" in name.lower() if package == "com.vkontakte.android"
+                    else "музыка" in name.lower() or "music" in name.lower()):
+                continue
+            if item.get("softwareVersion") is not None:
+                values.add(version(item["softwareVersion"]))
+    return unique_version(values)
+
+
+def huawei_version(body, package, listing_id):
+    data = decode(body)
+    if not isinstance(data, dict) or str(data.get("rtnCode")) != "0":
+        raise StoreUnavailable("store-listing-unavailable")
+    values = {version(item["versionName"]) for item in objects(data)
+              if item.get("appid") == listing_id and item.get("package") == package
+              and item.get("versionName") is not None}
+    return unique_version(values)
+
+
+def samsung_version(body, package):
+    data = decode(body)
+    main = data.get("DetailMain") if isinstance(data, dict) else None
+    if not isinstance(main, dict):
+        raise StoreUnavailable("store-listing-unavailable")
+    for key in ("packageName", "guid"):
+        if main.get(key) and main[key] != package:
+            raise StoreUnavailable("store-package-mismatch")
+    deeplink = main.get("deeplinkUrl")
+    if isinstance(deeplink, str) and "ProductDetail/" in deeplink:
+        actual = deeplink.split("ProductDetail/", 1)[1].split("?", 1)[0].strip("/")
+        if actual != package:
+            raise StoreUnavailable("store-package-mismatch")
+    return {"version": version(main.get("contentBinaryVersion"))}
+
+
+def fetch_version(source):
+    package = source["package"]
+    store = source["store"]
+    if store == "rustore":
+        return rustore_version(request(source["url"], {"Accept": "text/html"}), package)
+    if store == "galaxy-store":
+        # Public storefront endpoint; Russian catalog, no seller credentials.
+        url = "https://galaxystore.samsung.com/api/detail/" + package + "?cntyCd=RUS"
+        return samsung_version(request(url, {"Accept": "application/json"}), package)
+    if store == "appgallery":
+        # Anonymous web-client session, issued by the storefront itself.
+        # No persistent identity, account credential or challenge bypass.
+        host = "https://web-dre.hispace.dbankcloud.com"
+        headers = {"Identity-Id": str(uuid.uuid4()), "Accept": "application/json"}
+        code = decode(request(host + "/edge/webedge/getInterfaceCode", headers, "POST"))
+        if not isinstance(code, str) or not code or len(code) > 1024 or not code.isascii() or not code.isprintable():
+            raise StoreUnavailable("store-session-unavailable")
+        headers["Interface-Code"] = code + "_" + str(int(time.time() * 1000))
+        url = host + "/edge/uowap/index?" + urlencode({
+            "method": "internal.getTabDetail", "serviceType": "20",
+            "reqPageNum": "1", "uri": "app|" + source["listing_id"],
+            "maxResults": "25", "zone": "", "locale": "ru_RU",
+        })
+        return huawei_version(request(url, headers), package, source["listing_id"])
+    raise ValueError("Unsupported store")
