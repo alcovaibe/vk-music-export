@@ -45,7 +45,7 @@ internal fun AboutAppPage(onBack: ()->Unit) {
                         }
                         HorizontalDivider(Modifier.padding(horizontal=16.dp))
                         TextButton(onClick={legalPage="privacy"},modifier=Modifier.fillMaxWidth().heightIn(min=56.dp).testTag("open_privacy")) {
-                            Text("Данные и доступ",Modifier.fillMaxWidth().padding(horizontal=8.dp))
+                            Text("Политика Конфиденциальности",Modifier.fillMaxWidth().padding(horizontal=8.dp))
                         }
                     }
                 }
