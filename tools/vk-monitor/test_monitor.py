@@ -39,7 +39,7 @@ class MonitorTests(unittest.TestCase):
     def test_distinct_failure_classes(self):
         state, _ = monitor.transition({}, None, "network", 1)
         state, events = monitor.transition(state, None, "http-403", 2)
-        self.assertEqual(events, [])
+        self.assertEqual(events, [("availability", "http-403")])
 
     def test_schema_filters(self):
         sha = "a" * 40
@@ -73,7 +73,7 @@ class MonitorTests(unittest.TestCase):
         gh.side_effect = [[[]], {}]
         source = {"id": "test", "severity": "high", "url": "https://example.com",
                   "component": "Test"}
-        monitor.notify("owner/repo", source, "change", "changed")
+        monitor.notify("owner/repo", source, "change", "changed", "a" * 64)
         self.assertEqual(gh.call_args.args[1], "POST")
         self.assertEqual(gh.call_args.args[2]["title"], "[VK Monitor] test: change")
 

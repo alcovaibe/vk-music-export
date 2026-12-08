@@ -22,18 +22,18 @@ jobs:
     needs: tests
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Observe public store versions (read only)
-        run: python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/store-probe.json" --force --dry-run --stores-only --require-all
+      - name: Observe all public sources (read only)
+        run: python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/store-probe.json" --force --dry-run --require-all
   monitor:
     needs: tests
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     concurrency:
       group: vk-upstream-monitor-state
       cancel-in-progress: false
@@ -42,32 +42,30 @@ jobs:
       issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Load state, probe and publish
-        env:
-          GH_TOKEN: ${{ github.token }}
+        with:
+          persist-credentials: false
+      - name: Load state
+        run: bash tools/vk-monitor/state_branch.sh load
+      - name: Collect public signals without write credentials
         shell: bash
         run: |
-          set -euo pipefail
-          state="$RUNNER_TEMP/vk-monitor-state.json"
-          ref=refs/heads/vk-monitor-state
-          parent=""
-          if git ls-remote --exit-code origin "$ref" >/dev/null; then
-            git fetch --no-tags origin "$ref"
-            parent=$(git rev-parse FETCH_HEAD)
-            git show "$parent:state.json" > "$state"
-          else
-            rc=$?
-            test "$rc" -eq 2
-          fi
           args=()
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then args+=(--force); fi
-          python3 tools/vk-monitor/monitor.py --state "$state" "${args[@]}"
-          blob=$(git hash-object -w "$state")
-          tree=$(printf '100644 blob %s\tstate.json\n' "$blob" | git mktree)
-          if [[ -n "$parent" && "$(git rev-parse "$parent^{tree}")" == "$tree" ]]; then exit 0; fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          parents=()
-          if [[ -n "$parent" ]]; then parents+=(-p "$parent"); fi
-          commit=$(git commit-tree "$tree" "${parents[@]}" -m "Update VK monitor state")
-          git push origin "$commit:$ref"
+          python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/vk-monitor-state.json" "${args[@]}"
+      - name: Persist pending events before sending
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/vk-monitor/state_branch.sh save
+      - name: Deliver pending GitHub Issues
+        id: deliver
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/vk-monitor-state.json" --deliver
+      - name: Persist delivery results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/vk-monitor/state_branch.sh save
+      - name: Report incomplete delivery
+        if: steps.deliver.outcome == 'failure'
+        run: exit 1

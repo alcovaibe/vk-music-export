@@ -12,6 +12,9 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 import store_versions
+import state_store
+import net
+from http.client import HTTPException
 
 ROOT = Path(__file__).parent
 LIMIT = 8 * 1024 * 1024
@@ -27,6 +30,16 @@ class Unavailable(Exception):
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
+
+
+class HTTPSRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        from urllib.parse import urlsplit
+        old, new = urlsplit(req.full_url), urlsplit(newurl)
+        # Only same-host HTTPS redirects: never forward probes to a new origin.
+        if new.scheme != "https" or new.netloc != old.netloc:
+            raise Unavailable("unsafe-redirect")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 class PageText(HTMLParser):
@@ -61,21 +74,20 @@ def read_source(source):
     try:
         # Reachability treats redirects as an edge response, not a successful login.
         # Other sources can follow ordinary HTTPS redirects without credentials.
-        opener = build_opener(NoRedirect()) if source["kind"] == "reachability" else build_opener()
-        with opener.open(request, timeout=15) as response:
-            if source["kind"] == "reachability":
-                return None
-            if not response.url.startswith("https://"):
-                raise Unavailable("insecure-redirect")
-            body = response.read(LIMIT + 1)
-            if len(body) > LIMIT:
-                raise Unavailable("response-too-large")
-            return body
+        opener = build_opener(NoRedirect()) if source["kind"] == "reachability" else build_opener(HTTPSRedirect())
+        url, body = net.read(opener, request, LIMIT, source["kind"] == "reachability")
+        if source["kind"] == "reachability":
+            return None
+        if not url.startswith("https://"):
+            raise Unavailable("insecure-redirect")
+        if len(body) > LIMIT:
+            raise Unavailable("response-too-large")
+        return body
     except HTTPError as exc:
         if source["kind"] == "reachability" and 300 <= exc.code < 400:
             return None
         raise Unavailable("http-" + str(exc.code)) from None
-    except (URLError, TimeoutError, OSError):
+    except (URLError, TimeoutError, OSError, HTTPException):
         raise Unavailable("network") from None
 
 
@@ -102,7 +114,10 @@ def normalize(kind, body):
                 raise ValueError()
             if code != 5:
                 raise Unavailable("unexpected-api-error-" + str(code))
-            return {"error_code": code, "error_fields": sorted(data["error"])}
+            fields = sorted(data["error"])
+            if len(fields) > 64 or not all(state_store.SAFE_KEY.fullmatch(k) for k in fields):
+                raise ValueError()
+            return {"error_code": code, "error_fields": fields}
         if kind == "schema":
             if data.get("truncated"):
                 raise ValueError()
@@ -128,24 +143,25 @@ def normalize(kind, body):
                 # Never place arbitrary upstream tag text in issue Markdown.
                 result[digest(name)] = sha
             return result
-    except (ValueError, KeyError, TypeError, AttributeError):
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
         raise Unavailable("unexpected-response") from None
     raise ValueError("Unknown source type")
 
 
 def transition(previous, snapshot, failure, now):
-    """Two matching observations confirm changes/failures; keep last good baseline."""
+    """Two matching changes or consecutive failures; keep last good baseline."""
     state = dict(previous)
     state["checked_at"] = now
     events = []
     if failure:
         state.pop("candidate", None)
-        count = previous.get("failure_count", 0) + 1 if previous.get("failure") == failure else 1
+        count = previous.get("failure_count", 0) + 1
         state.update(failure=failure, failure_count=count)
-        if count >= 2 and previous.get("incident") != failure:
+        if count >= 2 and not previous.get("incident"):
             state["incident"] = failure
             events.append(("availability", failure))
         return state, events
+    state["last_success"] = now
     state.pop("failure", None)
     state.pop("failure_count", None)
     if state.pop("incident", None):
@@ -182,19 +198,19 @@ def gh_api(endpoint, method="GET", payload=None, paginate=False):
     return json.loads(result.stdout)
 
 
-def notify(repo, source, kind, detail):
+def notify(repo, source, kind, detail, event_id):
     # Stable incident title + exact bot author prevent duplicate issues on reruns.
     topic = "availability" if kind == "recovery" else kind
     title = f"{PREFIX} {source['id']}: {topic}"
     endpoint = f"repos/{repo}/issues"
-    pages = gh_api(endpoint + "?state=open&per_page=100", paginate=True)
+    pages = gh_api(endpoint + "?state=all&per_page=100", paginate=True)
     matches = [i for page in pages for i in page if "pull_request" not in i
                and i["title"] == title and i["user"]["login"] == "github-actions[bot]"]
-    issue = matches[0] if matches else None
+    issue = next((i for i in matches if i.get("state", "open") == "open"), None)
     if kind == "recovery" and issue is None:
         return
     run = f"https://github.com/{repo}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
-    marker = "<!-- vk-monitor:" + digest([kind, detail]) + " -->"
+    marker = "<!-- vk-monitor:" + event_id + " -->"
     body = (f"Severity: {source['severity']}\n\nSource: {source['url']}\n\n"
             f"Component: {source['component']}\n\n"
             f"Signal: {kind}\n\n"
@@ -202,37 +218,52 @@ def notify(repo, source, kind, detail):
             + f"\n\n[Workflow run]({run})\n\n"
             "Public probe only. Not proof of a VK-wide outage, successful login, "
             "or music access. Review manually.\n\n" + marker)
+    # Search historical bot issues too: the POST could have succeeded before
+    # a transport failure, or a developer could have closed the issue.
+    for existing in matches:
+        item = endpoint + "/" + str(existing["number"])
+        comments = gh_api(item + "/comments?per_page=100", paginate=True)
+        seen = marker in (existing.get("body") or "") or any(
+            marker in (comment.get("body") or "") for page in comments for comment in page
+            if comment["user"]["login"] == "github-actions[bot]"
+        )
+        if seen:
+            if kind == "recovery" and existing.get("state", "open") == "open":
+                gh_api(item, "PATCH", {"state": "closed", "state_reason": "completed"})
+            return
     if issue is None:
         gh_api(endpoint, "POST", {"title": title, "body": body})
     else:
         item = endpoint + "/" + str(issue["number"])
-        comments = gh_api(item + "/comments?per_page=100", paginate=True)
-        seen = marker in (issue.get("body") or "") or any(
-            marker in (comment.get("body") or "") for page in comments for comment in page
-            if comment["user"]["login"] == "github-actions[bot]"
-        )
-        if not seen:
-            gh_api(item + "/comments", "POST", {"body": body})
+        gh_api(item + "/comments", "POST", {"body": body})
         if kind == "recovery":
             gh_api(item, "PATCH", {"state": "closed", "state_reason": "completed"})
 
 
-def run(state_path, force, dry_run, stores_only=False):
+def load_config():
     sources = json.loads((ROOT / "config.json").read_text())
-    old = json.loads(state_path.read_text()) if state_path.exists() else {}
-    if not isinstance(old, dict):
-        raise ValueError("Invalid state")
-    state = dict(old)
-    now = int(time.time())
-    repo = os.environ.get("GITHUB_REPOSITORY")
+    ids = set()
+    for source in sources:
+        name = source["id"]
+        if (not state_store.SAFE_ID.fullmatch(name) or name in ids
+                or type(source["minutes"]) is not int or source["minutes"] < 30
+                or source["kind"] not in {"store", "reachability", "html", "api", "schema", "tags"}
+                or not source["url"].startswith("https://")):
+            raise ValueError("Invalid monitor configuration")
+        ids.add(name)
+    return sources
+
+
+def run(state_path, force, dry_run, stores_only=False):
+    sources = load_config()
+    state = state_store.load(state_path, sources)
     all_available = True
     for source in sources:
         if stores_only and source["kind"] != "store":
             continue
         name = source["id"]
-        previous = old.get(name, {})
-        # Poll cadence tolerates minor schedule jitter; candidates are checked
-        # on the next scheduled run rather than waiting a full source interval.
+        previous = state["sources"].get(name, {})
+        now = int(time.time())
         pending = "candidate" in previous or previous.get("failure_count") == 1
         interval = 30 if pending else source["minutes"]
         if not force and now - previous.get("checked_at", 0) < (interval - 5) * 60:
@@ -240,9 +271,16 @@ def run(state_path, force, dry_run, stores_only=False):
         try:
             snapshot = (store_versions.fetch_version(source) if source["kind"] == "store"
                         else normalize(source["kind"], read_source(source)))
+            state_store.snapshot(snapshot, source["kind"])
             failure = None
         except (Unavailable, store_versions.StoreUnavailable) as exc:
             snapshot, failure = None, str(exc)
+        except Exception as exc:
+            # One malformed source must not prevent other probes. Do not print
+            # exception messages or response bodies; expose a fixed category.
+            snapshot, failure = None, "probe-internal-error"
+            print(f"{name}: internal probe exception {type(exc).__name__}")
+        if failure:
             all_available = False
         updated, events = transition(previous, snapshot, failure, now)
         observed = ("version=" + snapshot["version"] if snapshot and "version" in snapshot else "observed")
@@ -251,11 +289,40 @@ def run(state_path, force, dry_run, stores_only=False):
             if dry_run:
                 print(f"  {kind}: {detail}")
             else:
-                notify(repo, source, kind, detail)
-        state[name] = updated
+                sequence = updated.get("sequence", 0) + 1
+                updated["sequence"] = sequence
+                state["pending"].append({"id": digest([name, sequence, now, kind, detail]),
+                                         "source": name, "kind": kind, "detail": detail,
+                                         "observed_at": now})
+        state["sources"][name] = updated
     if not dry_run:
-        state_path.write_text(json.dumps(state, sort_keys=True, indent=2) + "\n")
+        state_store.save(state_path, state, sources)
     return all_available
+
+
+def deliver(state_path):
+    sources = load_config()
+    state = state_store.load(state_path, sources)
+    by_id = {s["id"]: s for s in sources}
+    repo = os.environ["GITHUB_REPOSITORY"]
+    remaining = []
+    blocked = set()
+    for event in state["pending"]:
+        name = event["source"]
+        if name in blocked:
+            remaining.append(event)
+            continue
+        try:
+            notify(repo, by_id[name], event["kind"], event["detail"], event["id"])
+        except Exception as exc:
+            # Keep order for one source but deliver unrelated events.
+            print(f"{name}: issue delivery failed ({type(exc).__name__})")
+            blocked.add(name)
+            remaining.append(event)
+    state["pending"] = remaining
+    state_store.save(state_path, state, sources)
+    print(f"Pending issue events: {len(remaining)}")
+    return not remaining
 
 
 if __name__ == "__main__":
@@ -265,11 +332,18 @@ if __name__ == "__main__":
     cli.add_argument("--dry-run", action="store_true")
     cli.add_argument("--stores-only", action="store_true")
     cli.add_argument("--require-all", action="store_true", help="Fail a read-only probe if any source fails")
+    cli.add_argument("--deliver", action="store_true", help="Deliver persisted pending events, no probing")
     args = cli.parse_args()
-    if args.require_all and not (args.stores_only and args.dry_run and args.force):
-        cli.error("--require-all requires --stores-only --dry-run --force")
-    if args.stores_only and not args.dry_run:
-        cli.error("--stores-only requires --dry-run")
-    available = run(args.state, args.force, args.dry_run, args.stores_only)
-    if args.require_all and not available:
-        raise SystemExit("One or more storefront versions could not be verified")
+    if args.deliver:
+        if args.force or args.dry_run or args.stores_only or args.require_all:
+            cli.error("--deliver cannot be combined with probe flags")
+        if not deliver(args.state):
+            raise SystemExit("Some issue events remain queued")
+    else:
+        if args.require_all and not (args.dry_run and args.force):
+            cli.error("--require-all requires --dry-run --force")
+        if args.stores_only and not args.dry_run:
+            cli.error("--stores-only requires --dry-run")
+        available = run(args.state, args.force, args.dry_run, args.stores_only)
+        if args.require_all and not available:
+            raise SystemExit("One or more public sources could not be verified")

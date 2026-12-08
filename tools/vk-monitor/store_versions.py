@@ -3,6 +3,8 @@ import json
 import re
 import time
 import uuid
+from http.client import HTTPException
+import net
 from html.parser import HTMLParser
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit, urljoin
@@ -29,14 +31,13 @@ def request(url, headers=None, method="GET"):
     try:
         # Do not forward anonymous session headers to a redirected host.
         opener = build_opener(NoRedirect())
-        with opener.open(req, timeout=15) as response:
-            data = response.read(LIMIT + 1)
+        _, data = net.read(opener, req, LIMIT)
         if len(data) > LIMIT:
             raise StoreUnavailable("response-too-large")
         return data
     except HTTPError as exc:
         raise StoreUnavailable("http-" + str(exc.code)) from None
-    except (URLError, OSError, TimeoutError):
+    except (URLError, OSError, TimeoutError, HTTPException):
         raise StoreUnavailable("network") from None
 
 
@@ -79,7 +80,7 @@ class StructuredData(HTMLParser):
         self.blocks = []
 
     def handle_starttag(self, tag, attrs):
-        if tag == "script" and dict(attrs).get("type", "").lower() == "application/ld+json":
+        if tag == "script" and (dict(attrs).get("type") or "").lower() == "application/ld+json":
             self.capture = True
             self.buffer = []
 
