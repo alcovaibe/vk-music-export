@@ -76,6 +76,33 @@ class MetadataTests(unittest.TestCase):
 
     def test_regional_sources(self):
         sources = [s for s in monitor.load_config() if s["kind"] == "store_catalog"]
-        self.assertEqual(len(sources),8)
-        self.assertEqual(len({(s["store"],s["package"],s["region"]) for s in sources}),8)
+        self.assertEqual(len(sources),120)
+        self.assertEqual(len({(s["store"],s["package"],s["region"]) for s in sources}),120)
 
+
+
+    def test_regional_coverage_and_shards(self):
+        sources = monitor.load_config()
+        regions = {"AM","AZ","BY","EE","GE","KZ","KG","LV","LT","MD","TJ","TM","UA","UZ"}
+        extended = [s for s in sources if "regional_shard" in s]
+        self.assertEqual(len(extended),112)
+        for store in ("apple","google-play","galaxy-store","appgallery"):
+            subset = [s for s in extended if s["store"] == store]
+            self.assertEqual({s["region"] for s in subset},regions)
+            self.assertEqual(len(subset),28)
+        self.assertEqual(sum(len(monitor.select_sources(sources,{},True,regional_shard=i)) for i in range(8)),112)
+        self.assertTrue(all(len(monitor.select_sources(sources,{},True,regional_shard=i))==14 for i in range(8)))
+        self.assertEqual(len(monitor.select_sources(sources,{"sources":{}},True,regional_budget=8)),52)
+        self.assertEqual(len(monitor.select_sources(sources,{},True,core_only=True)),44)
+
+    def test_galaxy_country_parameter(self):
+        source = {"store":"galaxy-store","package":"com.uma.musicvk","country_code":"KAZ","metadata":True}
+        with patch("store_versions.request",return_value=b'{"DetailMain":{"contentBinaryVersion":"8.54","guid":"com.uma.musicvk"}}') as request:
+            self.assertEqual(stores.fetch_catalog(source),{"listing":"listed","version":"8.54"})
+            self.assertTrue(request.call_args.args[0].endswith("cntyCd=KAZ"))
+
+    def test_huawei_zone_parameter(self):
+        source = {"store":"appgallery","package":"com.uma.musicvk","listing_id":"C101133225","zone":"BY"}
+        with patch("store_versions.request",side_effect=[b'"code"',b'{"rtnCode":0,"data":[{"appid":"C101133225","package":"com.uma.musicvk","versionName":"8.54"}]}']) as request:
+            self.assertEqual(stores.fetch_catalog(source),{"listing":"listed","version":"8.54"})
+            self.assertIn("zone=BY",request.call_args.args[0])

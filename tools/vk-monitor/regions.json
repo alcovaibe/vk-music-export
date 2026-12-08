@@ -1,0 +1,120 @@
+{
+  "countries": [
+    "AM",
+    "AZ",
+    "BY",
+    "EE",
+    "GE",
+    "KZ",
+    "KG",
+    "LV",
+    "LT",
+    "MD",
+    "TJ",
+    "TM",
+    "UA",
+    "UZ"
+  ],
+  "stores": {
+    "google-play": {
+      "scope": "requested-country",
+      "countries": [
+        "AM",
+        "AZ",
+        "BY",
+        "EE",
+        "GE",
+        "KZ",
+        "KG",
+        "LV",
+        "LT",
+        "MD",
+        "TJ",
+        "TM",
+        "UA",
+        "UZ"
+      ]
+    },
+    "apple": {
+      "scope": "requested-country",
+      "countries": [
+        "AM",
+        "AZ",
+        "BY",
+        "EE",
+        "GE",
+        "KZ",
+        "KG",
+        "LV",
+        "LT",
+        "MD",
+        "TJ",
+        "TM",
+        "UA",
+        "UZ"
+      ]
+    },
+    "galaxy-store": {
+      "scope": "requested-country",
+      "countries": [
+        "BY",
+        "EE",
+        "KZ",
+        "LV",
+        "LT",
+        "UA"
+      ],
+      "experimental_countries": [
+        "AM",
+        "AZ",
+        "GE",
+        "KG",
+        "MD",
+        "TJ",
+        "TM",
+        "UZ"
+      ],
+      "note": "Samsung publishes the other eight through Global A. Individual public web country codes are experimental."
+    },
+    "appgallery": {
+      "scope": "experimental-zone",
+      "countries": [
+        "AM",
+        "AZ",
+        "BY",
+        "EE",
+        "GE",
+        "KZ",
+        "KG",
+        "LV",
+        "LT",
+        "MD",
+        "TJ",
+        "TM",
+        "UA",
+        "UZ"
+      ],
+      "note": "Country/region distribution is supported, but public web zone semantics and server-side region selection are unverified. No claim of availability from these observations."
+    },
+    "rustore": {
+      "scope": "unverified-public-regional-selector",
+      "countries": [
+        "AM",
+        "AZ",
+        "BY",
+        "EE",
+        "GE",
+        "KZ",
+        "KG",
+        "LV",
+        "LT",
+        "MD",
+        "TJ",
+        "TM",
+        "UA",
+        "UZ"
+      ],
+      "note": "Country-specific publication supported since 2026-06-15. No verified anonymous per-country public lookup found; existing public catalog observations retained, no fabricated country copies."
+    }
+  }
+}

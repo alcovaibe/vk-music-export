@@ -233,6 +233,7 @@ def notify(repo, source, kind, detail, event_id):
     marker = "<!-- vk-monitor:" + event_id + " -->"
     body = (f"Severity: {source['severity']}\n\nSource: {source['url']}\n\n"
             f"Component: {source['component']}\n\n"
+            f"Requested region: {source.get('region', 'not specified')} ({source.get('scope', 'public signal')})\n\n"
             f"Signal: {kind}\n\n"
             + "\n".join("    " + line for line in detail.splitlines())
             + f"\n\n[Workflow run]({run})\n\n"
@@ -274,11 +275,32 @@ def load_config():
     return sources
 
 
-def run(state_path, force, dry_run, stores_only=False):
+def select_sources(sources, state, force, core_only=False, regional_shard=None, regional_budget=None):
+    core = [s for s in sources if "regional_shard" not in s]
+    regional = [s for s in sources if "regional_shard" in s]
+    if core_only:
+        return core
+    if regional_shard is not None:
+        return [s for s in regional if s["regional_shard"] == regional_shard]
+    if regional_budget is None:
+        return core + regional
+    now = int(time.time())
+    def last(s):
+        return state["sources"].get(s["id"], {}).get("checked_at", 0)
+    def due(s):
+        previous = state["sources"].get(s["id"], {})
+        interval = 30 if "candidate" in previous or previous.get("failure_count") == 1 else s["minutes"]
+        return force or now - last(s) >= (interval - 5) * 60
+    # Oldest first, including unobserved sources; cap network work per scheduled run.
+    return core + sorted((s for s in regional if due(s)), key=lambda s: (last(s), s["id"]))[:regional_budget]
+
+
+def run(state_path, force, dry_run, stores_only=False, core_only=False, regional_shard=None, regional_budget=None):
     sources = load_config()
     state = state_store.load(state_path, sources)
     all_available = True
-    for source in sources:
+    selected = select_sources(sources, state, force, core_only, regional_shard, regional_budget)
+    for source in selected:
         if stores_only and source["kind"] not in {"store", "store_catalog"}:
             continue
         name = source["id"]
@@ -301,8 +323,14 @@ def run(state_path, force, dry_run, stores_only=False):
             # exception messages or response bodies; expose a fixed category.
             snapshot, failure = None, "probe-internal-error"
             print(f"{name}: internal probe exception {type(exc).__name__}")
-        if failure:
+        if failure and not source.get("scope", "").startswith("experimental-"):
             all_available = False
+        # Experimental region selection is not verified. Do not generate region
+        # availability incidents or claims based on an undocumented selector.
+        if source.get("scope", "").startswith("experimental-"):
+            print(f"{name}: experimental {failure or 'observed'}; no region assertion")
+            state["sources"][name] = {"checked_at": now, **({"failure": failure} if failure else {"last_success": now, "baseline": snapshot})}
+            continue
         updated, events = transition(previous, snapshot, failure, now, source)
         observed = ("version=" + snapshot["version"] if snapshot and "version" in snapshot else "observed")
         if snapshot and "listing" in snapshot:
@@ -357,10 +385,13 @@ if __name__ == "__main__":
     cli.add_argument("--dry-run", action="store_true")
     cli.add_argument("--stores-only", action="store_true")
     cli.add_argument("--require-all", action="store_true", help="Fail a read-only probe if any source fails")
+    cli.add_argument("--core-only", action="store_true", help="Exclude extended regional probes")
+    cli.add_argument("--regional-shard", type=int, choices=range(8), help="Probe one regional CI shard")
+    cli.add_argument("--regional-budget", type=int, choices=range(1, 17), help="Limit extended regional probes in a production run")
     cli.add_argument("--deliver", action="store_true", help="Deliver persisted pending events, no probing")
     args = cli.parse_args()
     if args.deliver:
-        if args.force or args.dry_run or args.stores_only or args.require_all:
+        if args.force or args.dry_run or args.stores_only or args.require_all or args.core_only or args.regional_shard is not None or args.regional_budget is not None:
             cli.error("--deliver cannot be combined with probe flags")
         if not deliver(args.state):
             raise SystemExit("Some issue events remain queued")
@@ -369,6 +400,10 @@ if __name__ == "__main__":
             cli.error("--require-all requires --dry-run --force")
         if args.stores_only and not args.dry_run:
             cli.error("--stores-only requires --dry-run")
-        available = run(args.state, args.force, args.dry_run, args.stores_only)
+        if args.core_only and args.regional_shard is not None:
+            cli.error("Choose core or regional shard")
+        if args.regional_shard is not None and not args.dry_run:
+            cli.error("--regional-shard requires --dry-run")
+        available = run(args.state, args.force, args.dry_run, args.stores_only, args.core_only, args.regional_shard, args.regional_budget)
         if args.require_all and not available:
             raise SystemExit("One or more public sources could not be verified")

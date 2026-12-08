@@ -270,7 +270,7 @@ def fetch_version(source):
         return fetch_rustore(source)
     if store == "galaxy-store":
         # Public storefront endpoint; Russian catalog, no seller credentials.
-        url = "https://galaxystore.samsung.com/api/detail/" + package + "?cntyCd=RUS"
+        url = "https://galaxystore.samsung.com/api/detail/" + package + "?cntyCd=" + source.get("country_code", "RUS")
         return samsung_version(request(url, {"Accept": "application/json"}), package, source.get("metadata", False))
     if store == "appgallery":
         # Anonymous web-client session, issued by the storefront itself.
@@ -284,7 +284,7 @@ def fetch_version(source):
         url = host + "/edge/uowap/index?" + urlencode({
             "method": "internal.getTabDetail", "serviceType": "20",
             "reqPageNum": "1", "uri": "app|" + source["listing_id"],
-            "maxResults": "25", "zone": "", "locale": "ru_RU",
+            "maxResults": "25", "zone": source.get("zone", ""), "locale": source.get("locale", "ru_RU"),
         })
         return huawei_version(request(url, headers), package, source["listing_id"], source.get("metadata", False))
     raise ValueError("Unsupported store")
@@ -292,6 +292,9 @@ def fetch_version(source):
 
 def fetch_catalog(source):
     try:
+        if source["store"] in {"galaxy-store", "appgallery"}:
+            # A returned listing is a public request observation, not verified country eligibility.
+            return {"listing": "listed", **fetch_version({**source, "metadata": True})}
         if source["store"] == "apple":
             return metadata.apple_lookup(request(source["url"], {"Accept":"application/json"}), source["app_id"])
         if source["store"] == "google-play":
