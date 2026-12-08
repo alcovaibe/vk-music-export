@@ -5,7 +5,7 @@ from pathlib import Path, PurePosixPath
 import subprocess
 import tarfile
 import tempfile
-import time
+from time import sleep
 
 ATTEMPTS = 4
 
@@ -54,7 +54,7 @@ def snapshot(caches, destination):
                 raise RuntimeError("Gradle cache archive failed: " + result.stderr.strip())
             print(f"Gradle cache changed during snapshot; retry {attempt+2}/{ATTEMPTS}")
             candidate.unlink(missing_ok=True)
-            time.sleep(2 ** (attempt + 1))
+            sleep(2 ** (attempt + 1))
 
 
 if __name__ == "__main__":

@@ -34,7 +34,7 @@ class CacheSnapshotTests(unittest.TestCase):
             if len(calls) == 1:
                 return failure
             return original(*args, **kwargs)
-        with patch("snapshot_gradle_cache.subprocess.run", side_effect=run), patch("snapshot_gradle_cache.time.sleep") as sleep:
+        with patch("snapshot_gradle_cache.subprocess.run", side_effect=run), patch("snapshot_gradle_cache.sleep") as sleep:
             cache.snapshot(self.caches, self.output)
         self.assertEqual(len(calls), 2)
         sleep.assert_called_once_with(2)
@@ -50,7 +50,7 @@ class CacheSnapshotTests(unittest.TestCase):
 
     def test_repeated_mutation_never_published(self):
         failure = subprocess.CompletedProcess([], 1, "", "tar: modules-2: file changed as we read it")
-        with patch("snapshot_gradle_cache.subprocess.run", return_value=failure) as run, patch("snapshot_gradle_cache.time.sleep"):
+        with patch("snapshot_gradle_cache.subprocess.run", return_value=failure) as run, patch("snapshot_gradle_cache.sleep"):
             with self.assertRaises(RuntimeError):
                 cache.snapshot(self.caches, self.output)
             self.assertEqual(run.call_count, cache.ATTEMPTS)
