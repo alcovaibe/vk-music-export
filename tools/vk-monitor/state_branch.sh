@@ -19,8 +19,9 @@ case "$1" in
     ;;
   save)
     parent=$(cat "$parent_file")
-    blob=$(git hash-object -w "$state")
-    tree=$(printf '100644 blob %s\tstate.json\n' "$blob" | git mktree)
+    args=()
+    if [[ "${2:-}" == final ]]; then args+=(--final); fi
+    tree=$(python3 tools/vk-monitor/ops_cli.py tree --state "$state" --parent "$parent" "${args[@]}")
     if [[ -n "$parent" && "$(git rev-parse "$parent^{tree}")" == "$tree" ]]; then exit 0; fi
     git config user.name 'github-actions[bot]'
     git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

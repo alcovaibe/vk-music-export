@@ -20,7 +20,7 @@ def utc_day(now):
 
 
 def blank():
-    return {"runs": [], "days": {}, "history": [], "heartbeat": 0, "delivered_at": 0, "pending": 0}
+    return {"runs": [], "days": {}, "history": [], "heartbeat": 0, "first_heartbeat": 0, "delivered_at": 0, "pending": 0}
 
 
 def integer(x):
@@ -30,7 +30,7 @@ def integer(x):
 def valid(value, ids):
     if not isinstance(value, dict) or set(value) != set(blank()):
         return False
-    if not all(integer(value[k]) for k in ("heartbeat", "delivered_at", "pending")):
+    if not all(integer(value[k]) for k in ("heartbeat", "first_heartbeat", "delivered_at", "pending")):
         return False
     def counts(v):
         return isinstance(v, dict) and set(v) == set(COUNTERS) and all(integer(x) for x in v.values())
@@ -56,7 +56,8 @@ def interval(source, record):
         return 30
     if record.get("failure_count", 0) >= 2:
         return min(base, 360)
-    if "world_shard" in source and record.get("baseline", {}).get("listing") == "not-listed":
+    if ("world_shard" in source and record.get("baseline", {}).get("listing") == "not-listed"
+            and record.get("stable_since", 0) and record.get("checked_at", 0)-record["stable_since"] >= 7*86400):
         # Conservative backoff only after a stable baseline, never for a candidate.
         return 4320
     return base
@@ -92,6 +93,8 @@ def choose(sources, records, budget, now, force=False):
 def record_run(state, started, ended, counts, new_events):
     op = state.setdefault("ops", blank())
     op["heartbeat"] = ended
+    if not op["first_heartbeat"]:
+        op["first_heartbeat"] = ended
     op["pending"] = len(state["pending"])
     op["runs"] = (op["runs"] + [{"at": ended, "counts": counts}])[-MAX_RUNS:]
     day = utc_day(ended)
@@ -141,7 +144,7 @@ def report(state, sources, now):
                 for k in COUNTERS:
                     sums[k] += counts[k]
         periods[str(days)] = sums
-    return {"generated_at":now,"heartbeat":op["heartbeat"],"delivered_at":op["delivered_at"],
+    return {"generated_at":now,"heartbeat":op["heartbeat"],"first_heartbeat":op["first_heartbeat"],"delivered_at":op["delivered_at"],
             "total":len(sources),"summary":dict(summary),"pending":len(state["pending"]),
             "periods":periods,"sources":rows,"history":op["history"],"runs":op["runs"]}
 
@@ -156,6 +159,8 @@ def health(report, now):
         return "critical", "notification queue near capacity"
     if report["pending"] and now-report["delivered_at"] >= 10800:
         return "warning", "pending notification delivery stale"
+    if report["summary"].get("unobserved",0) and report["first_heartbeat"] and now-report["first_heartbeat"] >= 72*3600:
+        return "warning", "sources still unobserved after initial 72 hours"
     if report["summary"].get("overdue",0):
         return "warning", "one or more sources overdue"
     return "healthy", "monitor heartbeat and checked source freshness normal"

@@ -8,6 +8,20 @@ on:
   schedule:
     - cron: '13,43 * * * *'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Monitor mode (manual scans are bounded batches)
+        type: choice
+        default: all
+        options: [all, api, sdk, stores, google-play, region, source, diagnostics, backup, restore]
+      target:
+        description: Region ISO2, source ID, or backup UTC date for restore
+        type: string
+        required: false
+      restore_sha256:
+        description: Exact SHA-256 from backup index, required for restore
+        type: string
+        required: false
 permissions:
   contents: read
 jobs:
@@ -80,24 +94,36 @@ jobs:
         run: bash tools/vk-monitor/state_branch.sh load
       - name: Collect public signals without write credentials
         shell: bash
+        env:
+          MODE: ${{ inputs.mode }}
+          TARGET: ${{ inputs.target }}
+          RESTORE_SHA: ${{ inputs.restore_sha256 }}
         run: |
-          args=()
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then args+=(--force); fi
-          python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/vk-monitor-state.json" "${args[@]}" --regional-budget 12 --world-budget 12
+          state="$RUNNER_TEMP/vk-monitor-state.json"
+          case "${MODE:-scheduled}" in
+            diagnostics) python3 tools/vk-monitor/ops_cli.py diagnostics --state "$state" ;;
+            backup) test -f "$state" ;;
+            restore) python3 tools/vk-monitor/ops_cli.py restore --state "$state" --parent "$(cat "$RUNNER_TEMP/vk-monitor-parent")" --date "$TARGET" --sha256 "$RESTORE_SHA" ;;
+            scheduled) python3 tools/vk-monitor/monitor.py --state "$state" --regional-budget 12 --world-budget 12 ;;
+            *) python3 tools/vk-monitor/monitor.py --state "$state" --force --mode "$MODE" --target "$TARGET" ;;
+          esac
       - name: Persist pending events before sending
+        if: inputs.mode != 'diagnostics'
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash tools/vk-monitor/state_branch.sh save
       - name: Deliver pending GitHub Issues
+        if: inputs.mode != 'diagnostics' && inputs.mode != 'backup'
         id: deliver
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/vk-monitor-state.json" --deliver
       - name: Persist delivery results
+        if: inputs.mode != 'diagnostics'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash tools/vk-monitor/state_branch.sh save
+        run: bash tools/vk-monitor/state_branch.sh save final
       - name: Report incomplete delivery
         if: steps.deliver.outcome == 'failure'
         run: exit 1

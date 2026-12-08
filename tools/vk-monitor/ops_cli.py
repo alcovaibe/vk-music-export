@@ -1,0 +1,228 @@
+"""Atomic Git tree publishing, verified backups and an independent watchdog."""
+import argparse
+import datetime as dt
+import gzip
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import time
+
+import monitor
+import operations as ops
+import state_store
+
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
+SHA = re.compile(r"[a-f0-9]{64}\Z")
+COMMIT = re.compile(r"[a-f0-9]{40}\Z")
+
+
+def git(*args, data=None, env=None):
+    return subprocess.run(["git",*args],input=data,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+                          check=True,timeout=60,env=env).stdout
+
+
+def encoded(value):
+    return (json.dumps(value,ensure_ascii=True,sort_keys=True,indent=2)+"\n").encode()
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def read_manifest(parent):
+    if not parent:
+        return {}
+    if not COMMIT.fullmatch(parent):
+        raise ValueError("Invalid parent")
+    names = git("ls-tree","-r","--name-only",parent).decode().splitlines()
+    if "backups/index.json" not in names:
+        if any(n.startswith("backups/") for n in names):
+            raise ValueError("Missing backup index")
+        return {}
+    raw = json.loads(git("show",parent+":backups/index.json"))
+    if not isinstance(raw,dict) or len(raw)>54:
+        raise ValueError("Invalid backup index")
+    for day,meta in raw.items():
+        if not DATE.fullmatch(day) or dt.date.fromisoformat(day).isoformat()!=day or not isinstance(meta,dict) or set(meta)!={"sha256","bytes"} or not SHA.fullmatch(meta["sha256"]) or not ops.integer(meta["bytes"]) or meta["bytes"]>state_store.MAX_BYTES:
+            raise ValueError("Invalid backup index entry")
+        if "backups/"+day+".json.gz" not in names:
+            raise ValueError("Missing backup file")
+    return raw
+
+
+def retained(dates):
+    days = sorted(set(dates),reverse=True)
+    daily = set(days[:30])
+    weekly, monthly = {}, {}
+    for day in days:
+        date = dt.date.fromisoformat(day)
+        year,week,_ = date.isocalendar()
+        weekly.setdefault((year,week),day)
+        monthly.setdefault((date.year,date.month),day)
+    return daily | set(list(weekly.values())[:12]) | set(list(monthly.values())[:12])
+
+
+def decompress_verified(blob, meta):
+    with gzip.GzipFile(fileobj=io.BytesIO(blob)) as stream:
+        raw = stream.read(state_store.MAX_BYTES+1)
+    if len(raw)>state_store.MAX_BYTES or len(raw)!=meta["bytes"] or sha(raw)!=meta["sha256"]:
+        raise ValueError("Backup integrity mismatch")
+    return raw
+
+
+def backup_bytes(parent, day, expected):
+    manifest = read_manifest(parent)
+    if day not in manifest or not SHA.fullmatch(expected) or manifest[day]["sha256"] != expected:
+        raise ValueError("Backup date or SHA-256 mismatch")
+    return decompress_verified(git("show",parent+":backups/"+day+".json.gz"),manifest[day])
+
+
+def timestamp(value):
+    return dt.datetime.fromtimestamp(value,dt.timezone.utc).isoformat() if value else "—"
+
+
+def markdown(report, manifest, state_bytes):
+    level,reason = ops.health(report,report["generated_at"])
+    lines=["# VK Upstream Monitor — status","",
+           "Generated: "+timestamp(report["generated_at"]),
+           "Heartbeat: "+timestamp(report["heartbeat"]),
+           "Delivery completed: "+timestamp(report["delivered_at"]),
+           f"**{level.upper()}** — {reason}","",
+           f"Sources: {report['total']} · Pending: {report['pending']} · State bytes: {state_bytes}","",
+           "## Source status","","| State | Count |","|---|---:|"]
+    lines += [f"| {k} | {v} |" for k,v in sorted(report["summary"].items())]
+    lines += ["","## Operational counters (UTC calendar windows)","","| Days | Probes | Failures | HTTP attempts | Retries | Changes | Incidents | Recoveries | Collection seconds |",
+              "|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for days in ("1","7","30"):
+        c=report["periods"][days]
+        lines.append("| "+days+" | "+" | ".join(str(c[k]) for k in ops.COUNTERS)+" |")
+    lines += ["","## Source inventory","","| Source | Region | Status | Listing | Version | Checked UTC | Last success UTC | Next due UTC | Error |",
+              "|---|---|---|---|---|---|---|---|---|"]
+    for r in report["sources"]:
+        lines.append("| "+" | ".join([r["id"],r["region"],r["status"]+(" / overdue" if r["overdue"] else ""),r["listing"],r["version"],timestamp(r["checked_at"]),timestamp(r["last_success"]),timestamp(r["next_due"]),r["failure"]])+" |")
+    lines += ["","## Backups","","| UTC date | SHA-256 | Bytes |","|---|---|---:|"]
+    for day,meta in sorted(manifest.items(),reverse=True):
+        lines.append(f"| {day} | {meta['sha256']} | {meta['bytes']} |")
+    lines += ["","Machine-readable status, history and recent runs: [status.json](status.json).",
+              "Observed catalog status is not proof of installation eligibility.",
+              "Backup retention applies to the current branch tree; Git history may retain earlier objects.",""]
+    return "\n".join(lines).encode()
+
+
+def build_tree(path,parent,final=False,now=None):
+    now=int(time.time()) if now is None else now
+    sources=monitor.load_config()
+    state=state_store.load(path,sources)
+    raw=path.read_bytes()
+    manifest=read_manifest(parent)
+    additions={"state.json":raw}
+    previous=set(manifest)
+    if final:
+        day=ops.utc_day(now)
+        if day not in manifest:
+            manifest[day]={"sha256":sha(raw),"bytes":len(raw)}
+            blob=gzip.compress(raw,mtime=0)
+            decompress_verified(blob,manifest[day])
+            additions["backups/"+day+".json.gz"]=blob
+        keep=retained(manifest)
+        manifest={k:v for k,v in manifest.items() if k in keep}
+    removals=["backups/"+day+".json.gz" for day in previous-set(manifest)]
+    additions["backups/index.json"]=encoded(manifest)
+    status=ops.report(state,sources,now)
+    status["state_bytes"]=len(raw)
+    status["backups"]=manifest
+    additions["status.json"]=encoded(status)
+    additions["README.md"]=markdown(status,manifest,len(raw))
+    with tempfile.TemporaryDirectory() as temp:
+        env={**os.environ,"GIT_INDEX_FILE":str(Path(temp)/"index")}
+        git("read-tree",parent if parent else "--empty",env=env)
+        rows=[]
+        for name,data in additions.items():
+            ident=git("hash-object","-w","--stdin",data=data,env=env).decode().strip()
+            rows.append(f"100644 {ident}\t{name}\n")
+        rows += [f"0 {'0'*40}\t{name}\n" for name in removals]
+        git("update-index","--index-info",data="".join(rows).encode(),env=env)
+        return git("write-tree",env=env).decode().strip()
+
+
+def restore(path,parent,day,expected):
+    sources=monitor.load_config()
+    if not path.exists():
+        raise ValueError("Missing current state; use offline recovery")
+    current=state_store.load(path,sources)
+    if current["pending"]:
+        raise ValueError("Deliver current pending events before restoring")
+    raw=backup_bytes(parent,day,expected)
+    backup=state_store.validate(json.loads(raw),sources)
+    if backup["pending"]:
+        raise ValueError("Choose a backup with an empty notification queue")
+    for name,r in backup["sources"].items():
+        old=current["sources"].get(name,{})
+        r.pop("candidate",None)
+        r["sequence"]=max(r.get("sequence",0),old.get("sequence",0))
+        if old.get("retry_at",0)>r.get("retry_at",0):
+            r["retry_at"]=old["retry_at"]
+    # Preserve sequence counters even for sources added after the backup.
+    for name,r in current["sources"].items():
+        if name not in backup["sources"]:
+            backup["sources"][name]={"sequence":r.get("sequence",0)}
+            if r.get("retry_at"):
+                backup["sources"][name]["retry_at"]=r["retry_at"]
+    if "ops" in current:
+        backup["ops"]=current["ops"]
+    state_store.save(path,backup,sources)
+
+
+def watchdog(path,repo,now=None):
+    now=int(time.time()) if now is None else now
+    try:
+        if not path.exists():
+            level,reason="warning","state branch not initialized"
+        else:
+            report=ops.report(state_store.load(path,monitor.load_config()),monitor.load_config(),now)
+            level,reason=ops.health(report,now)
+    except (ValueError,OSError,TypeError):
+        level,reason="critical","state failed integrity validation"
+    title="[VK Monitor] watchdog: infrastructure"
+    endpoint=f"repos/{repo}/issues"
+    pages=monitor.gh_api(endpoint+"?state=open&per_page=100",paginate=True)
+    existing=next((i for p in pages for i in p if i.get("title")==title and "pull_request" not in i and i["user"]["login"]=="github-actions[bot]"),None)
+    marker="<!-- vk-watchdog:"+level+":"+hashlib.sha256(reason.encode()).hexdigest()+" -->"
+    body=f"Status: {level}\n\nReason: {reason}\n\n{marker}"
+    if level=="healthy":
+        if existing:
+            item=endpoint+"/"+str(existing["number"])
+            monitor.gh_api(item,"PATCH",{"state":"closed","state_reason":"completed"})
+    elif not existing:
+        monitor.gh_api(endpoint,"POST",{"title":title,"body":body})
+    else:
+        item=endpoint+"/"+str(existing["number"])
+        if marker not in (existing.get("body") or ""):
+            monitor.gh_api(item,"PATCH",{"body":body})
+    print(f"Watchdog: {level}: {reason}")
+    return level
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("command",choices=("tree","diagnostics","restore","watchdog"))
+    p.add_argument("--state",type=Path,required=True)
+    p.add_argument("--parent",default="")
+    p.add_argument("--final",action="store_true")
+    p.add_argument("--date",default="")
+    p.add_argument("--sha256",default="")
+    a=p.parse_args()
+    if a.command=="tree":
+        print(build_tree(a.state,a.parent,a.final))
+    elif a.command=="diagnostics":
+        print(json.dumps(ops.report(state_store.load(a.state,monitor.load_config()),monitor.load_config(),int(time.time())),indent=2))
+    elif a.command=="restore":
+        restore(a.state,a.parent,a.date,a.sha256)
+    else:
+        if watchdog(a.state,os.environ["GITHUB_REPOSITORY"])=="critical":
+            raise SystemExit(1)

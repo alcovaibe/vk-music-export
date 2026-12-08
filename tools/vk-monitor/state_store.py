@@ -63,9 +63,9 @@ def validate(state, sources):
     for name, record in records.items():
         if name not in kinds or not isinstance(record, dict):
             invalid()
-        if set(record) - {"checked_at", "last_success", "baseline", "candidate", "failure", "failure_count", "incident", "sequence", "retry_at"}:
+        if set(record) - {"checked_at", "last_success", "baseline", "candidate", "failure", "failure_count", "incident", "sequence", "retry_at", "stable_since"}:
             invalid()
-        for key in ("checked_at", "last_success", "failure_count", "sequence", "retry_at"):
+        for key in ("checked_at", "last_success", "failure_count", "sequence", "retry_at", "stable_since"):
             if key in record and not integer(record[key]):
                 invalid()
         for key in ("failure", "incident"):

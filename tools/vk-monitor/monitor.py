@@ -447,6 +447,8 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
                 state["pending"].append({"id": digest([name, sequence, now, kind, detail]),
                                          "source": name, "kind": kind, "detail": detail,
                                          "observed_at": now})
+        if not failure and updated.get("baseline") is not None:
+            updated["stable_since"] = previous.get("stable_since", now) if updated.get("baseline") == previous.get("baseline") else now
         state["sources"][name] = updated
     if not dry_run:
         ended = int(time.time())
@@ -498,7 +500,8 @@ def deliver(state_path):
     done = set()
     # Group only the oldest outstanding event per source in each wave.
     # A failed source cannot deliver a later event ahead of its earlier one.
-    while True:
+    batches = 0
+    while batches < 16:
         heads = {}
         for e in state["pending"]:
             if e["id"] not in done and e["source"] not in blocked:
@@ -511,6 +514,9 @@ def deliver(state_path):
             groups.setdefault(key if key else ("single",e["id"]),[]).append(e)
         for key, batch in groups.items():
             for offset in range(0,len(batch),40):
+                if batches >= 16:
+                    break
+                batches += 1
                 chunk = batch[offset:offset+40]
                 try:
                     if key[0] == "single":
