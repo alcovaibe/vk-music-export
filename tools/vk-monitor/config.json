@@ -124,5 +124,196 @@
     "minutes": 60,
     "severity": "medium",
     "component": "VK Music Android official client"
+  },
+  {
+    "id": "vk-method-friends-get",
+    "kind": "api_read",
+    "url": "https://api.vk.com/method/friends.get?v=5.199",
+    "minutes": 120,
+    "severity": "high",
+    "component": "VkAudioClient.kt, NativeProtocol.kt",
+    "method": "friends.get"
+  },
+  {
+    "id": "vk-method-audio-get",
+    "kind": "api_read",
+    "url": "https://api.vk.com/method/audio.get?v=5.199",
+    "minutes": 120,
+    "severity": "high",
+    "component": "VkAudioClient.kt, NativeProtocol.kt",
+    "method": "audio.get"
+  },
+  {
+    "id": "vk-method-audio-getbyid",
+    "kind": "api_read",
+    "url": "https://api.vk.com/method/audio.getById?v=5.199",
+    "minutes": 120,
+    "severity": "high",
+    "component": "VkAudioClient.kt, NativeProtocol.kt",
+    "method": "audio.getById"
+  },
+  {
+    "id": "vk-method-audio-search",
+    "kind": "api_read",
+    "url": "https://api.vk.com/method/audio.search?v=5.199",
+    "minutes": 120,
+    "severity": "high",
+    "component": "VkAudioClient.kt, NativeProtocol.kt",
+    "method": "audio.search"
+  },
+  {
+    "id": "vk-method-audio-getplaylists",
+    "kind": "api_read",
+    "url": "https://api.vk.com/method/audio.getPlaylists?v=5.199",
+    "minutes": 120,
+    "severity": "high",
+    "component": "VkAudioClient.kt, NativeProtocol.kt",
+    "method": "audio.getPlaylists"
+  },
+  {
+    "id": "vk-method-audio-getplaylistbyid",
+    "kind": "api_read",
+    "url": "https://api.vk.com/method/audio.getPlaylistById?v=5.199",
+    "minutes": 120,
+    "severity": "high",
+    "component": "VkAudioClient.kt, NativeProtocol.kt",
+    "method": "audio.getPlaylistById"
+  },
+  {
+    "id": "vk-method-audio-getaudiosbyartist",
+    "kind": "api_read",
+    "url": "https://api.vk.com/method/audio.getAudiosByArtist?v=5.199",
+    "minutes": 120,
+    "severity": "high",
+    "component": "VkAudioClient.kt, NativeProtocol.kt",
+    "method": "audio.getAudiosByArtist"
+  },
+  {
+    "id": "vk-method-audio-getfollowedartists",
+    "kind": "api_read",
+    "url": "https://api.vk.com/method/audio.getFollowedArtists?v=5.199",
+    "minutes": 120,
+    "severity": "high",
+    "component": "VkAudioClient.kt, NativeProtocol.kt",
+    "method": "audio.getFollowedArtists"
+  },
+  {
+    "id": "vk-method-catalog-getaudio",
+    "kind": "api_read",
+    "url": "https://api.vk.com/method/catalog.getAudio?v=5.199",
+    "minutes": 120,
+    "severity": "high",
+    "component": "VkAudioClient.kt, NativeProtocol.kt",
+    "method": "catalog.getAudio"
+  },
+  {
+    "id": "vk-method-catalog-getaudioartist",
+    "kind": "api_read",
+    "url": "https://api.vk.com/method/catalog.getAudioArtist?v=5.199",
+    "minutes": 120,
+    "severity": "high",
+    "component": "VkAudioClient.kt, NativeProtocol.kt",
+    "method": "catalog.getAudioArtist"
+  },
+  {
+    "id": "vk-method-catalog-getsection",
+    "kind": "api_read",
+    "url": "https://api.vk.com/method/catalog.getSection?v=5.199",
+    "minutes": 120,
+    "severity": "high",
+    "component": "VkAudioClient.kt, NativeProtocol.kt",
+    "method": "catalog.getSection"
+  },
+  {
+    "id": "vk-method-catalog-getblockitems",
+    "kind": "api_read",
+    "url": "https://api.vk.com/method/catalog.getBlockItems?v=5.199",
+    "minutes": 120,
+    "severity": "high",
+    "component": "VkAudioClient.kt, NativeProtocol.kt",
+    "method": "catalog.getBlockItems"
+  },
+  {
+    "id": "vk-contract-users",
+    "kind": "contract_schema",
+    "url": "https://raw.githubusercontent.com/VKCOM/vk-api-schema/master/users/methods.json",
+    "minutes": 180,
+    "severity": "high",
+    "component": "VkAudioClient.kt, NativeProtocol.kt",
+    "namespace": "users"
+  },
+  {
+    "id": "vk-contract-friends",
+    "kind": "contract_schema",
+    "url": "https://raw.githubusercontent.com/VKCOM/vk-api-schema/master/friends/methods.json",
+    "minutes": 180,
+    "severity": "high",
+    "component": "VkAudioClient.kt, NativeProtocol.kt",
+    "namespace": "friends"
+  },
+  {
+    "id": "vk-contract-auth",
+    "kind": "contract_schema",
+    "url": "https://raw.githubusercontent.com/VKCOM/vk-api-schema/master/auth/methods.json",
+    "minutes": 180,
+    "severity": "high",
+    "component": "DeviceAuth.kt, MusicAuthCoordinator.kt",
+    "namespace": "auth"
+  },
+  {
+    "id": "vk-id-web-sdk",
+    "kind": "tags",
+    "url": "https://api.github.com/repos/VKCOM/vkid-web-sdk/tags?per_page=10",
+    "minutes": 120,
+    "severity": "medium",
+    "component": "DeviceAuth.kt, MusicAuthCoordinator.kt (indirect)"
+  },
+  {
+    "id": "vk-id-web-tree",
+    "kind": "sdk_tree",
+    "url": "https://api.github.com/repos/VKCOM/vkid-web-sdk/git/trees/master?recursive=1",
+    "minutes": 360,
+    "severity": "medium",
+    "component": "DeviceAuth.kt, MusicAuthCoordinator.kt (indirect)"
+  },
+  {
+    "id": "vk-id-web-releases",
+    "kind": "sdk_releases",
+    "url": "https://api.github.com/repos/VKCOM/vkid-web-sdk/releases?per_page=20",
+    "minutes": 360,
+    "severity": "medium",
+    "component": "DeviceAuth.kt, MusicAuthCoordinator.kt (indirect)"
+  },
+  {
+    "id": "vk-id-android-tree",
+    "kind": "sdk_tree",
+    "url": "https://api.github.com/repos/VKCOM/vkid-android-sdk/git/trees/master?recursive=1",
+    "minutes": 360,
+    "severity": "medium",
+    "component": "DeviceAuth.kt, MusicAuthCoordinator.kt (indirect)"
+  },
+  {
+    "id": "vk-id-android-releases",
+    "kind": "sdk_releases",
+    "url": "https://api.github.com/repos/VKCOM/vkid-android-sdk/releases?per_page=20",
+    "minutes": 360,
+    "severity": "medium",
+    "component": "DeviceAuth.kt, MusicAuthCoordinator.kt (indirect)"
+  },
+  {
+    "id": "vk-android-tree",
+    "kind": "sdk_tree",
+    "url": "https://api.github.com/repos/VKCOM/vk-android-sdk/git/trees/master?recursive=1",
+    "minutes": 360,
+    "severity": "medium",
+    "component": "DeviceAuth.kt, MusicAuthCoordinator.kt (indirect)"
+  },
+  {
+    "id": "vk-android-releases",
+    "kind": "sdk_releases",
+    "url": "https://api.github.com/repos/VKCOM/vk-android-sdk/releases?per_page=20",
+    "minutes": 360,
+    "severity": "medium",
+    "component": "DeviceAuth.kt, MusicAuthCoordinator.kt (indirect)"
   }
 ]

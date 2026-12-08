@@ -14,6 +14,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler
 import store_versions
 import state_store
 import net
+import contracts
 from http.client import HTTPException
 
 ROOT = Path(__file__).parent
@@ -74,7 +75,7 @@ def digest(value):
 def read_source(source):
     request = Request(source["url"], headers={
         "User-Agent": "VK-Music-Export-Upstream-Monitor/1.0",
-        "Accept": "application/json" if source["kind"] in {"api", "schema", "tags"} else "text/html",
+        "Accept": "application/json" if source["kind"] in {"api", "schema", "tags", "api_read", "contract_schema", "sdk_tree", "sdk_releases"} else "text/html",
     })
     try:
         # Reachability treats redirects as an edge response, not a successful login.
@@ -97,7 +98,7 @@ def read_source(source):
         raise Unavailable("network") from None
 
 
-def normalize(kind, body):
+def normalize(kind, body, source=None):
     if kind == "reachability":
         return {"edge": "reachable"}
     if kind == "html":
@@ -112,6 +113,8 @@ def normalize(kind, body):
         return {"text_sha256": digest(value)}
     try:
         data = json.loads(body)
+        if kind in {"api_read", "contract_schema", "sdk_tree", "sdk_releases"}:
+            return contracts.normalize(kind, data, source or {})
         if kind == "api":
             # Expected public signal is an API error without credentials.
             # Do not mistake this for an authorized music/login test.
@@ -154,7 +157,7 @@ def normalize(kind, body):
     raise ValueError("Unknown source type")
 
 
-def transition(previous, snapshot, failure, now):
+def transition(previous, snapshot, failure, now, source=None):
     """Two matching changes or consecutive failures; keep last good baseline."""
     state = dict(previous)
     state["checked_at"] = now
@@ -185,6 +188,10 @@ def transition(previous, snapshot, failure, now):
             detail = f"Previous version: {old['version']}\nObserved version: {snapshot['version']}"
         elif changed:
             detail += "\nChanged keys (maximum 40): " + ", ".join(changed[:40])
+        if source:
+            classification = contracts.classify(source, old, snapshot)
+            if classification:
+                detail = classification + "\n" + detail
         events.append(("change", detail))
         state["baseline"] = snapshot
         state.pop("candidate", None)
@@ -253,7 +260,7 @@ def load_config():
         name = source["id"]
         if (not state_store.SAFE_ID.fullmatch(name) or name in ids
                 or type(source["minutes"]) is not int or source["minutes"] < 30
-                or source["kind"] not in {"store", "reachability", "html", "api", "schema", "tags"}
+                or source["kind"] not in {"store", "reachability", "html", "api", "schema", "tags", "api_read", "contract_schema", "sdk_tree", "sdk_releases"}
                 or not source["url"].startswith("https://")):
             raise ValueError("Invalid monitor configuration")
         ids.add(name)
@@ -276,7 +283,7 @@ def run(state_path, force, dry_run, stores_only=False):
             continue
         try:
             snapshot = (store_versions.fetch_version(source) if source["kind"] == "store"
-                        else normalize(source["kind"], read_source(source)))
+                        else normalize(source["kind"], read_source(source), source))
             state_store.snapshot(snapshot, source["kind"])
             failure = None
         except (Unavailable, store_versions.StoreUnavailable) as exc:
@@ -288,7 +295,7 @@ def run(state_path, force, dry_run, stores_only=False):
             print(f"{name}: internal probe exception {type(exc).__name__}")
         if failure:
             all_available = False
-        updated, events = transition(previous, snapshot, failure, now)
+        updated, events = transition(previous, snapshot, failure, now, source)
         observed = ("version=" + snapshot["version"] if snapshot and "version" in snapshot else "observed")
         print(f"{name}: {failure or observed}; events={len(events)}")
         for kind, detail in events:

@@ -34,12 +34,16 @@ def snapshot(v, kind):
     elif kind == "html":
         if set(v) != {"text_sha256"} or not isinstance(v["text_sha256"], str) or not SAFE_HASH.fullmatch(v["text_sha256"]):
             invalid()
-    elif kind == "api":
+    elif kind in {"api", "api_read"}:
         if (set(v) != {"error_code", "error_fields"} or type(v["error_code"]) is not int
-                or v["error_code"] not in {5, 15} or not isinstance(v["error_fields"], list)
+                or v["error_code"] not in ({5, 15} if kind == "api" else {3, 5, 7, 8, 15, 27, 28, 100}) or not isinstance(v["error_fields"], list)
                 or len(v["error_fields"]) > 64 or not all(isinstance(k, str) and SAFE_KEY.fullmatch(k) for k in v["error_fields"])):
             invalid()
-    elif kind in {"schema", "tags"}:
+    elif kind in {"contract_schema", "sdk_releases"}:
+        if not all(isinstance(k, str) and SAFE_KEY.fullmatch(k) and isinstance(x, str)
+                   and SAFE_HASH.fullmatch(x) for k, x in v.items()):
+            invalid()
+    elif kind in {"schema", "tags", "sdk_tree"}:
         if not all(isinstance(k, str) and SAFE_KEY.fullmatch(k) and isinstance(x, str)
                    and re.fullmatch(r"[a-f0-9]{40}", x) for k, x in v.items()):
             invalid()
