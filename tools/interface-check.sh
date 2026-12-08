@@ -11,6 +11,11 @@ echo "Verified emulator API: $actual_api."
 mkdir -p interface-diagnostics
 free -m > interface-diagnostics/host-memory.txt
 adb shell df -h /data
+# The API 29 AOSP image can omit the ART growth limit even with AVD heap-size.
+# Repair only the disposable emulator, before PackageManager readiness and tests.
+if [[ "$expected_api" == 29 ]]; then
+  python3 tools/emulator_heap.py || exit $?
+fi
 # Preserve actual runtime memory class as well as the configured AVD heap.
 adb shell getprop dalvik.vm.heapgrowthlimit > interface-diagnostics/heap-growth-limit.txt || true
 adb shell getprop dalvik.vm.heapsize > interface-diagnostics/heap-size.txt || true
