@@ -251,26 +251,6 @@ def samsung_version(body, package, enrich=False):
     data = decode(body)
     main = data.get("DetailMain") if isinstance(data, dict) else None
     if not isinstance(main, dict):
-        # Shape-only diagnostic for the undocumented public web API. Never
-        # print arbitrary response values, seller information, or body text.
-        if isinstance(data, dict):
-            keys = sorted(k for k in data if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,40}", k))[:30]
-            codes = []
-            for key in ("code", "resultCode", "errorCode", "status", "statusCode"):
-                value = data.get(key)
-                if type(value) is int and -100000 <= value <= 100000:
-                    codes.append(f"{key}={value}")
-                elif isinstance(value, str) and re.fullmatch(r"-?[0-9]{1,6}", value):
-                    codes.append(f"{key}={value}")
-            known = {"not found", "no content", "no data", "app not found", "not available",
-                     "content not found", "application not found", "success", "fail",
-                     "this app is not available in your country", "this app is not available in your country or region"}
-            messages = [str(data.get(k, "")).strip().lower().rstrip(".")
-                        for k in ("message", "resultMessage", "errorMessage", "errorMsg", "msg")]
-            recognized = sorted(set(messages) & known)
-            print("Galaxy diagnostic: keys=" + ",".join(keys) + "; codes=" + ",".join(codes)
-                  + "; known-message=" + ",".join(recognized)
-                  + "; DetailMain=" + type(main).__name__)
         raise StoreUnavailable("store-listing-unavailable")
     for key in ("packageName", "guid"):
         if main.get(key) and main[key] != package:
@@ -310,9 +290,81 @@ def fetch_version(source):
     raise ValueError("Unsupported store")
 
 
+
+# Public control identifiers, no accounts or content downloads. Only used for
+# ambiguous error envelopes, and cached within one process.
+GALAXY_POSITIVE = "com.sec.android.app.sbrowser"
+GALAXY_NEGATIVE = "org.example.vkmonitor.nonexistent"
+_galaxy_controls = {}
+
+
+def galaxy_url(package, country):
+    return "https://galaxystore.samsung.com/api/detail/" + package + "?cntyCd=" + country
+
+
+def galaxy_error(data):
+    if not isinstance(data, dict) or isinstance(data.get("DetailMain"), dict):
+        return None
+    code, msg, country = data.get("errCode"), data.get("errMsg"), data.get("countryCode")
+    if type(code) is int:
+        code = str(code)
+    if (not isinstance(code, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,48}", code)
+            or not isinstance(msg, str) or not msg.strip() or len(msg) > 500
+            or not isinstance(country, str) or not re.fullmatch(r"[A-Z]{2,3}", country)):
+        return None
+    return code, " ".join(msg.lower().split()).rstrip(".!"), country
+
+
+def galaxy_catalog(source):
+    package = source["package"]
+    country = source["country_code"]
+    body = request(galaxy_url(package, country), {"Accept":"application/json"})
+    data = decode(body)
+    error = galaxy_error(data)
+    if error is None:
+        return {"listing":"listed", **samsung_version(body, package, True)}
+    code, message, actual = error
+    # Error code and country are bounded public machine fields, never log
+    # free-form error messages. Match only narrowly defined public phrases.
+    print(f"Galaxy diagnostic: errCode={code}; countryCode={actual}")
+    if actual not in {country, source.get("region", country)}:
+        raise StoreUnavailable("store-region-unverified")
+    explicit = {
+        "not found", "no content", "app not found", "content not found",
+        "application not found", "this app is not available in your country",
+        "this app is not available in your country or region",
+        "this content is not available in your country",
+        "this content is not available in your country or region",
+        "the app is not available in your country",
+        "the app is not available in your country or region",
+    }
+    # Even a recognizable public not-found message is cross-checked against
+    # a known listing in the same requested catalog to avoid catalog-wide errors.
+    # Experimental regions remain diagnostic-only and do not spend extra calls.
+    if source.get("scope", "").startswith("experimental-"):
+        raise StoreUnavailable("store-listing-unavailable")
+    if country not in _galaxy_controls:
+        positive = request(galaxy_url(GALAXY_POSITIVE, country), {"Accept":"application/json"})
+        samsung_version(positive, GALAXY_POSITIVE)
+        positive_data = decode(positive)
+        echoed = positive_data.get("countryCode") or positive_data.get("DetailMain", {}).get("countryCode")
+        if echoed is not None and echoed not in {country, source.get("region", country)}:
+            raise StoreUnavailable("store-region-unverified")
+        negative = galaxy_error(decode(request(galaxy_url(GALAXY_NEGATIVE, country), {"Accept":"application/json"})))
+        if negative is None or negative[2] != actual:
+            raise StoreUnavailable("store-negative-control-unverified")
+        _galaxy_controls[country] = negative
+    negative = _galaxy_controls[country]
+    if error == negative or (message in explicit and code == negative[0]):
+        return {"listing":"not-listed"}
+    raise StoreUnavailable("store-listing-unavailable")
+
+
 def fetch_catalog(source):
     try:
-        if source["store"] in {"galaxy-store", "appgallery"}:
+        if source["store"] == "galaxy-store":
+            return galaxy_catalog(source)
+        if source["store"] == "appgallery":
             # A returned listing is a public request observation, not verified country eligibility.
             return {"listing": "listed", **fetch_version({**source, "metadata": True})}
         if source["store"] == "apple":

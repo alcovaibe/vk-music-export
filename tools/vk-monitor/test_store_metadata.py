@@ -90,9 +90,9 @@ class MetadataTests(unittest.TestCase):
             subset = [s for s in extended if s["store"] == store]
             self.assertEqual({s["region"] for s in subset},regions)
             self.assertEqual(len(subset),28)
-        self.assertEqual(sum(len(monitor.select_sources(sources,{},True,regional_shard=i)) for i in range(8)),112)
-        self.assertTrue(all(len(monitor.select_sources(sources,{},True,regional_shard=i))==14 for i in range(8)))
-        self.assertEqual(len(monitor.select_sources(sources,{"sources":{}},True,regional_budget=8)),52)
+        self.assertEqual(sum(len(monitor.select_sources(sources,{},True,regional_shard=i)) for i in range(4)),112)
+        self.assertTrue(all(len(monitor.select_sources(sources,{},True,regional_shard=i))==28 for i in range(4)))
+        self.assertEqual(len(monitor.select_sources(sources,{"sources":{}},True,regional_budget=12)),56)
         self.assertEqual(len(monitor.select_sources(sources,{},True,core_only=True)),44)
 
     def test_galaxy_country_parameter(self):
@@ -106,3 +106,29 @@ class MetadataTests(unittest.TestCase):
         with patch("store_versions.request",side_effect=[b'"code"',b'{"rtnCode":0,"data":[{"appid":"C101133225","package":"com.uma.musicvk","versionName":"8.54"}]}']) as request:
             self.assertEqual(stores.fetch_catalog(source),{"listing":"listed","version":"8.54"})
             self.assertIn("zone=BY",request.call_args.args[0])
+
+
+    def test_galaxy_error_negative_control(self):
+        source = {"store":"galaxy-store","package":"com.uma.musicvk","country_code":"EST","region":"EE"}
+        err = b'{"countryCode":"EST","errCode":"100","errMsg":"unavailable","errTime":"now"}'
+        positive = b'{"countryCode":"EST","DetailMain":{"contentBinaryVersion":"25.0","guid":"com.sec.android.app.sbrowser"}}'
+        neg = b'{"countryCode":"EST","errCode":"100","errMsg":"unavailable","errTime":"later"}'
+        with patch.dict(stores._galaxy_controls,{},clear=True), patch("store_versions.request",side_effect=[err,positive,neg,err]) as request:
+            self.assertEqual(stores.fetch_catalog(source),{"listing":"not-listed"})
+            self.assertEqual(stores.fetch_catalog(source),{"listing":"not-listed"})
+            self.assertEqual(request.call_count,4)
+
+    def test_galaxy_error_not_masked(self):
+        source = {"store":"galaxy-store","package":"com.uma.musicvk","country_code":"EST","region":"EE"}
+        err = b'{"countryCode":"EST","errCode":"500","errMsg":"server error"}'
+        positive = b'{"countryCode":"EST","DetailMain":{"contentBinaryVersion":"25.0","guid":"com.sec.android.app.sbrowser"}}'
+        neg = b'{"countryCode":"EST","errCode":"100","errMsg":"unavailable"}'
+        with patch.dict(stores._galaxy_controls,{},clear=True), patch("store_versions.request",side_effect=[err,positive,neg]):
+            with self.assertRaises(stores.StoreUnavailable):
+                stores.fetch_catalog(source)
+        with patch.dict(stores._galaxy_controls,{},clear=True), patch("store_versions.request",side_effect=[err,err]):
+            with self.assertRaises(stores.StoreUnavailable):
+                stores.fetch_catalog(source)
+        with patch("store_versions.request",return_value=b'{"countryCode":"RUS","errCode":"100","errMsg":"unavailable"}'):
+            with self.assertRaisesRegex(stores.StoreUnavailable,"store-region-unverified"):
+                stores.fetch_catalog(source)

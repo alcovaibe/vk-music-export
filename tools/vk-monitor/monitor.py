@@ -292,7 +292,12 @@ def select_sources(sources, state, force, core_only=False, regional_shard=None, 
         interval = 30 if "candidate" in previous or previous.get("failure_count") == 1 else s["minutes"]
         return force or now - last(s) >= (interval - 5) * 60
     # Oldest first, including unobserved sources; cap network work per scheduled run.
-    return core + sorted((s for s in regional if due(s)), key=lambda s: (last(s), s["id"]))[:regional_budget]
+    # Pending confirmation takes priority, then overdue age relative to cadence.
+    def priority(s):
+        previous = state["sources"].get(s["id"], {})
+        pending = "candidate" in previous or previous.get("failure_count") == 1
+        return (not pending, last(s) or 0, s["id"])
+    return core + sorted((s for s in regional if due(s)), key=priority)[:regional_budget]
 
 
 def run(state_path, force, dry_run, stores_only=False, core_only=False, regional_shard=None, regional_budget=None):
@@ -386,7 +391,7 @@ if __name__ == "__main__":
     cli.add_argument("--stores-only", action="store_true")
     cli.add_argument("--require-all", action="store_true", help="Fail a read-only probe if any source fails")
     cli.add_argument("--core-only", action="store_true", help="Exclude extended regional probes")
-    cli.add_argument("--regional-shard", type=int, choices=range(8), help="Probe one regional CI shard")
+    cli.add_argument("--regional-shard", type=int, choices=range(4), help="Probe one regional CI shard")
     cli.add_argument("--regional-budget", type=int, choices=range(1, 17), help="Limit extended regional probes in a production run")
     cli.add_argument("--deliver", action="store_true", help="Deliver persisted pending events, no probing")
     args = cli.parse_args()
