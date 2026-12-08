@@ -54,18 +54,36 @@ class PageText(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.hidden = 0
         self.parts = []
+        self.title_parts = []
+        self.in_title = False
+        self.doc_links = set()
+        self.challenge_form = False
 
     def handle_starttag(self, tag, attrs):
+        from urllib.parse import urlsplit
+        attrs = dict(attrs)
+        if tag == "title":
+            self.in_title = True
+        if tag == "a":
+            link = urlsplit(attrs.get("href") or "")
+            if (not link.netloc or link.netloc in {"dev.vk.ru", "dev.vk.com"}) and (link.path.startswith(("/ru/method/", "/ru/api/", "/ru/reference/"))):
+                self.doc_links.add(link.path)
+        if tag == "form" and re.search(r"captcha|challenge", attrs.get("action") or "", re.I):
+            self.challenge_form = True
         if tag in {"script", "style", "noscript", "template", "svg"}:
             self.hidden += 1
 
     def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
         if tag in {"script", "style", "noscript", "template", "svg"}:
             self.hidden = max(0, self.hidden - 1)
 
     def handle_data(self, data):
         if not self.hidden:
             self.parts.append(data)
+            if self.in_title:
+                self.title_parts.append(data)
 
 
 def digest(value):
@@ -106,10 +124,24 @@ def normalize(kind, body, source=None):
         parser = PageText()
         parser.feed(body.decode("utf-8", errors="replace"))
         value = " ".join(" ".join(parser.parts).split())
-        if len(value) < 150 or re.search(
-            r"captcha|checking your browser|access denied|just a moment|проверка браузера",
-            value, re.I
-        ):
+        # Documentation itself can legitimately mention CAPTCHA and API
+        # access-denied errors. A challenge in a title/form is stronger evidence.
+        challenge = r"captcha|checking your browser|access denied|just a moment|проверка браузера"
+        title = " ".join(parser.title_parts)
+        mentions_challenge = bool(re.search(challenge, value, re.I))
+        doc_context = (source and source.get("id") == "vk-api-docs"
+                       and len(parser.doc_links) >= 3 and len(value) >= 500
+                       and bool(re.search(r"\bAPI\b|документаци[яию]|методы", value, re.I)))
+        reason = None
+        if parser.challenge_form or re.search(challenge, title, re.I):
+            reason = "challenge"
+        elif len(value) < 150:
+            reason = "short"
+        elif mentions_challenge and not doc_context:
+            reason = "challenge-text"
+        if reason:
+            # No response body or page title in the log.
+            print(f"HTML diagnostic: {reason}; text-length={len(value)}; doc-links={len(parser.doc_links)}")
             raise Unavailable("page-unverifiable")
         return {"text_sha256": digest(value)}
     try:
@@ -241,7 +273,8 @@ def notify(repo, source, kind, detail, event_id):
     marker = "<!-- vk-monitor:" + event_id + " -->"
     body = (f"Severity: {source['severity']}\n\nSource: {source['url']}\n\n"
             f"Component: {source['component']}\n\n"
-            f"Requested region: {source.get('region', 'not specified')} ({source.get('scope', 'public signal')})\n\n"
+            + (f"Official app link: {source['official_link']}\n\n" if source.get("official_link") else "")
+            + f"Requested region: {source.get('region', 'not specified')} ({source.get('scope', 'public signal')})\n\n"
             f"Signal: {kind}\n\n"
             + "\n".join("    " + line for line in detail.splitlines())
             + f"\n\n[Workflow run]({run})\n\n"
@@ -308,6 +341,23 @@ def select_sources(sources, state, force, core_only=False, regional_shard=None, 
     return core + sorted((s for s in regional if due(s)), key=priority)[:regional_budget]
 
 
+def observe_source(source):
+    if source["kind"] == "store":
+        return store_versions.fetch_version(source)
+    if source["kind"] == "store_catalog":
+        return store_versions.fetch_catalog(source)
+    # A HTTP 200 response may contain a transient interstitial or incomplete
+    # page. Retry only this validation error, once, on the same official URL.
+    for attempt in range(2):
+        try:
+            return normalize(source["kind"], read_source(source), source)
+        except Unavailable as exc:
+            if source["kind"] != "html" or str(exc) != "page-unverifiable" or attempt:
+                raise
+            print(f"{source['id']}: HTML validation failed; retrying once")
+            time.sleep(3)
+
+
 def run(state_path, force, dry_run, stores_only=False, core_only=False, regional_shard=None, regional_budget=None):
     sources = load_config()
     state = state_store.load(state_path, sources)
@@ -324,9 +374,7 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
         if not force and now - previous.get("checked_at", 0) < (interval - 5) * 60:
             continue
         try:
-            snapshot = (store_versions.fetch_version(source) if source["kind"] == "store"
-                        else store_versions.fetch_catalog(source) if source["kind"] == "store_catalog"
-                        else normalize(source["kind"], read_source(source), source))
+            snapshot = observe_source(source)
             state_store.snapshot(snapshot, source["kind"])
             failure = None
         except (Unavailable, store_versions.StoreUnavailable) as exc:

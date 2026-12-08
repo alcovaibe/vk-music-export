@@ -93,6 +93,37 @@ class MonitorTests(unittest.TestCase):
         with self.assertRaises(monitor.Unavailable):
             monitor.normalize("html", b"captcha")
 
+    def test_api_docs_can_mention_error_codes(self):
+        body = (b"<title>VK API reference</title><p>" + b"API methods and captcha access denied documentation " * 20
+                + b"</p><a href=\"/ru/method/users.get\">Users</a><a href=\"/ru/method/friends.get\">Friends</a>"
+                + b"<a href=\"/ru/api/overview\">Overview</a>")
+        source = {"id":"vk-api-docs","kind":"html"}
+        self.assertIn("text_sha256", monitor.normalize("html", body, source))
+        with self.assertRaises(monitor.Unavailable):
+            monitor.normalize("html", body.replace(b"VK API reference", b"Access denied"), source)
+        with self.assertRaises(monitor.Unavailable):
+            monitor.normalize("html", body + b"<form action=\"/captcha\"></form>", source)
+
+    @patch("monitor.time.sleep")
+    @patch("monitor.read_source")
+    def test_html_retry_only_on_invalid_content(self, read, sleep):
+        source = {"id":"vk-api-docs","kind":"html"}
+        good = b"<p>" + b"documentation " * 20 + b"</p>"
+        read.side_effect = [b"captcha", good]
+        self.assertEqual(monitor.observe_source(source), monitor.normalize("html", good))
+        self.assertEqual(read.call_count, 2)
+        sleep.assert_called_once_with(3)
+        read.reset_mock()
+        read.side_effect = [b"captcha", b"captcha"]
+        with self.assertRaisesRegex(monitor.Unavailable, "page-unverifiable"):
+            monitor.observe_source(source)
+        self.assertEqual(read.call_count, 2)
+        read.reset_mock()
+        read.side_effect = monitor.Unavailable("unsafe-redirect")
+        with self.assertRaisesRegex(monitor.Unavailable, "unsafe-redirect"):
+            monitor.observe_source(source)
+        self.assertEqual(read.call_count, 1)
+
     @patch("monitor.gh_api")
     @patch.dict("os.environ", {"GITHUB_RUN_ID": "123"})
     def test_notification_creation(self, gh):
