@@ -43,6 +43,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Observe core public sources (read only)
+        env:
+          VK_MONITOR_READ_TOKEN: ${{ github.token }}
         run: python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/store-probe.json" --force --dry-run --require-all --core-only
   regional-live-probe:
     needs: tests

@@ -94,12 +94,26 @@ def digest(value):
                                      separators=(",", ":")).encode()).hexdigest()
 
 
+def github_probe_token(url):
+    from urllib.parse import urlsplit
+    parsed = urlsplit(url)
+    if (parsed.scheme == "https" and parsed.netloc == "api.github.com"
+            and parsed.path.startswith("/repos/VKCOM/")
+            and os.environ.get("GITHUB_EVENT_NAME") == "pull_request"):
+        return os.environ.get("VK_MONITOR_READ_TOKEN", "")
+    return ""
+
+
 def read_source(source):
     request = Request(source["url"], headers={
         "User-Agent": "VK-Music-Export-Upstream-Monitor/1.0",
         "Accept-Language": "ru-RU,ru;q=0.9" if source["kind"] == "legal" else "en",
         "Accept": "application/json" if source["kind"] in {"api", "schema", "tags", "api_read", "contract_schema", "sdk_tree", "sdk_releases"} else "text/html",
     })
+    token = github_probe_token(source["url"])
+    if token:
+        # urllib never forwards an unredirected header to a new request.
+        request.add_unredirected_header("Authorization", "Bearer " + token)
     try:
         # Reachability treats redirects as an edge response, not a successful login.
         # Other sources can follow ordinary HTTPS redirects without credentials.
@@ -121,6 +135,9 @@ def read_source(source):
     except HTTPError as exc:
         if source["kind"] == "reachability" and 300 <= exc.code < 400:
             return None
+        if net.github_rate_limit(exc):
+            print(f"{source['id']}: confirmed GitHub rate limit; cooldown until {net.github_cooldown(exc)} UTC epoch")
+            raise Unavailable("github-rate-limited") from None
         raise Unavailable("http-" + str(exc.code)) from None
     except (URLError, TimeoutError, OSError, HTTPException):
         raise Unavailable("network") from None

@@ -8142,5 +8142,17 @@
     "legal_alternate_urls": [
       "https://vk.ru/legal/vkmusic_privacy"
     ]
+  },
+  {
+    "id": "vk-music-legal-terms",
+    "kind": "legal",
+    "url": "https://vk.com/terms/music",
+    "legal_document": "music-terms",
+    "minutes": 360,
+    "severity": "high",
+    "component": "VK Music terms of use (RuStore listing)",
+    "legal_browser": true,
+    "legal_browser_async": true,
+    "legal_alternate_urls": []
   }
 ]

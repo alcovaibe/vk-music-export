@@ -69,7 +69,7 @@ def redirect_diagnostic(actual):
         host = url.netloc if any(url.netloc in g for g in HOST_GROUPS) else "other-host"
         path = url.path.rstrip("/") or "/"
         # Only public legal/entry routes, never arbitrary account paths.
-        allowed_path = re.fullmatch(r"/(?:legal(?:/[a-z_]{1,48})?|terms(?:/[a-z_]{1,48})?|privacy|login|auth|ru/rules)?",path)
+        allowed_path = re.fullmatch(r"/(?:legal(?:/[a-z_]{1,48})?|terms(?:/[a-z_]{1,48})?|privacy|login(?:\.php)?|auth(?:\.php)?|join|captcha|challenge|away\.php|blank\.php|blocked|not_available|ru/rules)?",path)
         if not allowed_path:
             path = "other-path"
         query = parse_qs(url.query,keep_blank_values=True,max_num_fields=12)

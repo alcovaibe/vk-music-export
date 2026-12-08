@@ -14,6 +14,7 @@ IDENTITY = {
     "api-rules": r"правила\s+(?:использования\s+)?(?:публичного\s+)?api|правила\s+платформы|api\s+(?:terms|rules)|platform\s+(?:terms|rules)",
     "terms": r"пользовательск\w+\s+соглашени\w+|правила\s+пользования|лицензионн\w+\s+соглашени\w+|условия\s+использования|terms\s+of\s+(?:use|service)|user\s+agreement",
     "privacy": r"политика\s+конфиденциальности|политика\s+обработки\s+персональных\s+данных|правила\s+защиты\s+информации|privacy\s+policy",
+    "music-terms": r"пользовательск\w+\s+соглашени\w+|правила\s+пользования|лицензионн\w+\s+соглашени\w+|условия\s+использования|terms\s+of\s+(?:use|service)|user\s+agreement|license\s+agreement",
     "music-license": r"лицензионн\w+\s+соглашени\w+|условия\s+использования|license\s+agreement|terms\s+of\s+use",
 }
 TOPICS = {
@@ -140,7 +141,7 @@ def extract(body, document):
                 or not re.search(r"вконтакте|\bvk\b|в\s+контакте",title+" "+text,re.I)):
             reason = "identity"
             continue
-        if document=="music-license" and not re.search(r"музык|music|фонограмм|аудиозапис",title+" "+text,re.I):
+        if document in {"music-license","music-terms"} and not re.search(r"музык|music|фонограмм|аудиозапис",title+" "+text,re.I):
             reason = "service-identity"
             continue
         if document=="privacy" and not re.search(r"персональн\w*\s+данн|personal\s+data|информаци\w*\s+о\s+пользовател",text,re.I):

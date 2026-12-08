@@ -92,12 +92,12 @@ class LegalTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             state_store.snapshot(a,"legal")
 
-    def test_seven_documents_and_manual_mode(self):
+    def test_eight_documents_and_manual_mode(self):
         sources=monitor.load_config()
-        self.assertEqual(len(sources),628)
+        self.assertEqual(len(sources),629)
         docs=monitor.select_mode(sources,"legal")
-        self.assertEqual(len(docs),7)
-        self.assertEqual(len({s["url"] for s in docs}),7)
+        self.assertEqual(len(docs),8)
+        self.assertEqual(len({s["url"] for s in docs}),8)
         self.assertTrue(all(s["minutes"]==360 for s in docs))
         self.assertFalse(any(s["kind"]=="legal" for s in monitor.select_sources(sources,{},True,core_only=True)))
 
@@ -195,11 +195,12 @@ class LegalTests(unittest.TestCase):
     def test_only_problematic_documents_use_async_alternates(self):
         configured = {s["id"]:s for s in monitor.load_config() if s["kind"]=="legal"}
         selected = {name for name,s in configured.items() if s.get("legal_browser_async")}
-        self.assertEqual(selected,{"vk-legal-terms","vk-music-legal-license","vk-music-legal-privacy"})
+        self.assertEqual(selected,{"vk-legal-terms","vk-music-legal-license","vk-music-legal-privacy","vk-music-legal-terms"})
         for name in selected:
             s = configured[name]
-            self.assertEqual(len(s["legal_alternate_urls"]),1)
-            self.assertTrue(legal_browser.same_document(s["url"],s["legal_alternate_urls"][0]))
+            self.assertLessEqual(len(s["legal_alternate_urls"]),1)
+            for alternate in s["legal_alternate_urls"]:
+                self.assertTrue(legal_browser.same_document(s["url"],alternate))
 
 
     def test_exact_music_route_equivalence(self):
@@ -229,3 +230,16 @@ class LegalTests(unittest.TestCase):
         self.assertNotIn("example.com",value)
         self.assertNotIn("private",value)
         self.assertNotIn("secret",legal_browser.redirect_diagnostic("https://vk.com/account/secret"))
+
+
+    def test_published_music_terms_are_distinct(self):
+        docs={s["id"]:s for s in monitor.select_mode(monitor.load_config(),"legal")}
+        terms=docs["vk-music-legal-terms"]
+        license=docs["vk-music-legal-license"]
+        self.assertEqual(terms["url"],"https://vk.com/terms/music")
+        self.assertEqual(terms["legal_document"],"music-terms")
+        self.assertFalse(legal_browser.same_document(license["url"],terms["url"]))
+        body=fixture(title="Условия использования VK Музыка")
+        self.assertTrue(legal.valid(legal.extract(body,"music-terms")))
+        with self.assertRaises(ValueError):
+            legal.extract(fixture(title="Условия использования VK"),"music-terms")
