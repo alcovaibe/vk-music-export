@@ -13,7 +13,7 @@ on:
         description: Monitor mode (manual scans are bounded batches)
         type: choice
         default: all
-        options: [all, api, sdk, stores, google-play, region, source, diagnostics, backup, restore]
+        options: [all, api, sdk, stores, google-play, region, source, legal, diagnostics, backup, restore]
       target:
         description: Region ISO2, source ID, or backup UTC date for restore
         type: string
@@ -75,6 +75,17 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/world-probe.json" --force --dry-run --world-shard ${{ matrix.shard }} --require-all
+  legal-live-probe:
+    needs: tests
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify public legal documents (read only)
+        run: python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/legal-probe.json" --force --dry-run --mode legal --require-all
   monitor:
     needs: tests
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')

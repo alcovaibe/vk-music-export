@@ -136,7 +136,7 @@ def report(state, sources, now):
                      "checked_at":checked,"last_success":r.get("last_success",0),
                      "next_due":max(checked+interval(s,r)*60,r.get("retry_at",0)) if checked else 0,
                      "overdue":overdue,"failure":r.get("failure",""),"incident":r.get("incident",""),
-                     "candidate":bool(r.get("candidate"))})
+                     "candidate":bool(r.get("candidate")),"legal_sha256":b.get("document_sha256",""),"legal_blocks":len(b.get("blocks",[]))})
     today = dt.date.fromisoformat(utc_day(now))
     periods = {}
     for days in (1,7,30):

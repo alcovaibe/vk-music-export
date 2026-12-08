@@ -17,6 +17,7 @@ import state_store
 import net
 import contracts
 import operations
+import legal_documents
 from http.client import HTTPException
 
 ROOT = Path(__file__).parent
@@ -95,13 +96,16 @@ def digest(value):
 def read_source(source):
     request = Request(source["url"], headers={
         "User-Agent": "VK-Music-Export-Upstream-Monitor/1.0",
+        "Accept-Language": "ru-RU,ru;q=0.9" if source["kind"] == "legal" else "en",
         "Accept": "application/json" if source["kind"] in {"api", "schema", "tags", "api_read", "contract_schema", "sdk_tree", "sdk_releases"} else "text/html",
     })
     try:
         # Reachability treats redirects as an edge response, not a successful login.
         # Other sources can follow ordinary HTTPS redirects without credentials.
         opener = build_opener(NoRedirect()) if source["kind"] == "reachability" else build_opener(HTTPSRedirect(
-            ("dev.vk.com", "dev.vk.ru") if source["id"] in {"vk-api-docs", "vk-rules"} else ()))
+            ("dev.vk.com", "dev.vk.ru") if source["id"] in {"vk-api-docs", "vk-rules"} else
+            ("vk.com", "vk.ru", "m.vk.com", "m.vk.ru") if source["kind"] == "legal" and source["url"].startswith("https://vk.com/") else
+            ("id.vk.com", "id.vk.ru") if source["kind"] == "legal" and source["url"].startswith("https://id.vk.com/") else ()))
         url, body = net.read(opener, request, LIMIT, source["kind"] == "reachability")
         if source["kind"] == "reachability":
             return None
@@ -121,6 +125,11 @@ def read_source(source):
 def normalize(kind, body, source=None):
     if kind == "reachability":
         return {"edge": "reachable"}
+    if kind == "legal":
+        try:
+            return legal_documents.extract(body, source["legal_document"])
+        except (ValueError, UnicodeError, RecursionError):
+            raise Unavailable("legal-document-unverifiable") from None
     if kind == "html":
         parser = PageText()
         parser.feed(body.decode("utf-8", errors="replace"))
@@ -214,7 +223,19 @@ def transition(previous, snapshot, failure, now, source=None):
         baseline, snapshot = store_metadata.comparable(previous["baseline"], snapshot)
         previous = {**previous, "baseline": baseline}
         state["baseline"] = baseline
+    # Old whole-page hash from pre-stage-5 API rules is not comparable.
+    if source and source["kind"] == "legal" and "text_sha256" in previous.get("baseline",{}):
+        previous = {k:v for k,v in previous.items() if k not in {"baseline","candidate"}}
+        state.pop("baseline",None)
+        state.pop("candidate",None)
     if "baseline" not in previous:
+        if source and source["kind"] == "legal":
+            if previous.get("candidate") == snapshot:
+                state["baseline"] = snapshot
+                state.pop("candidate",None)
+            else:
+                state["candidate"] = snapshot
+            return state,events
         if source and source["kind"] == "store_catalog" and snapshot.get("listing") == "unresolved":
             if previous.get("candidate") == snapshot:
                 state["baseline"] = snapshot
@@ -237,6 +258,8 @@ def transition(previous, snapshot, failure, now, source=None):
             detail += "\nChanged keys (maximum 40): " + ", ".join(changed[:40])
         if source and source["kind"] in {"store", "store_catalog"}:
             detail = store_metadata.describe(old, snapshot)
+        elif source and source["kind"] == "legal":
+            detail = legal_documents.describe(old,snapshot)
         elif source:
             classification = contracts.classify(source, old, snapshot)
             if classification:
@@ -311,9 +334,11 @@ def load_config():
         name = source["id"]
         if (not state_store.SAFE_ID.fullmatch(name) or name in ids
                 or type(source["minutes"]) is not int or source["minutes"] < 30
-                or source["kind"] not in {"store", "reachability", "html", "api", "schema", "tags", "api_read", "contract_schema", "sdk_tree", "sdk_releases", "store_catalog"}
+                or source["kind"] not in {"store", "reachability", "html", "api", "schema", "tags", "api_read", "contract_schema", "sdk_tree", "sdk_releases", "store_catalog", "legal"}
                 or not source["url"].startswith("https://")):
             raise ValueError("Invalid monitor configuration")
+        if source["kind"] == "legal" and source.get("legal_document") not in legal_documents.IDENTITY:
+            raise ValueError("Invalid legal document type")
         ids.add(name)
     return sources
 
@@ -325,7 +350,7 @@ def select_sources(sources, state, force, core_only=False, regional_shard=None, 
     if world_shard is not None:
         return [s for s in world if s["world_shard"] == world_shard]
     if core_only:
-        return core
+        return [s for s in core if s["kind"] != "legal"]
     if regional_shard is not None:
         return [s for s in regional if s["regional_shard"] == regional_shard]
     if regional_budget is None:
@@ -338,6 +363,8 @@ def select_sources(sources, state, force, core_only=False, regional_shard=None, 
 def select_mode(sources, mode, target=""):
     if mode == "all":
         return sources
+    if mode == "legal":
+        return [s for s in sources if s["kind"] == "legal"]
     if mode == "api":
         return [s for s in sources if s["kind"] in {"api","api_read","schema","contract_schema"} or s["id"] == "vk-api-docs"]
     if mode == "sdk":
@@ -370,7 +397,7 @@ def observe_source(source):
         try:
             return normalize(source["kind"], read_source(source), source)
         except Unavailable as exc:
-            if source["kind"] != "html" or str(exc) != "page-unverifiable" or attempt:
+            if (source["kind"],str(exc)) not in {("html","page-unverifiable"),("legal","legal-document-unverifiable")} or attempt:
                 raise
             print(f"{source['id']}: HTML validation failed; retrying once")
             time.sleep(3)
@@ -389,6 +416,8 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
         selected = select_mode(sources, mode, target)
         # Even manual all/store runs are bounded, oldest first; no forced 622-request burst.
         selected = operations.choose(selected, state["sources"], 36, started, force)
+    internal_failure = False
+    checked = 0
     for source in selected:
         if not dry_run and len(state["pending"]) >= state_store.MAX_PENDING - 2:
             print("Queue near capacity; stop collection, preserve pending delivery")
@@ -401,6 +430,7 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
         if not operations.due(source, previous, now, force):
             continue
         counts["probes"] += 1
+        checked += 1
         net.RETRY_AT = 0
         try:
             snapshot = observe_source(source)
@@ -412,6 +442,7 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
             # One malformed source must not prevent other probes. Do not print
             # exception messages or response bodies; expose a fixed category.
             snapshot, failure = None, "probe-internal-error"
+            internal_failure = True
             print(f"{name}: internal probe exception {type(exc).__name__}")
         if net.RETRY_AT > now:
             # Respect a store-wide cooldown for other requests to the same
@@ -444,6 +475,8 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
             if snapshot["listing"] == "unresolved":
                 observed += " catalog_error=" + snapshot["catalog_error"]
                 print(f"::warning::{name}: public catalog response recognized; app availability unverified")
+        if snapshot and source["kind"] == "legal":
+            observed = f"document-verified; blocks={len(snapshot['blocks'])}; sha256={snapshot['document_sha256']}"
         if snapshot and source["kind"] in {"store", "store_catalog"}:
             observed += "; metadata=" + ",".join(sorted(snapshot.keys() & store_metadata.FIELDS))
         print(f"{name}: {failure or observed}; events={len(events)}")
@@ -465,6 +498,10 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
         counts.update(requests=net.REQUESTS, retries=net.RETRIES, seconds=max(0, ended-started))
         operations.record_run(state, started, ended, counts, [e for e in state["pending"] if e["id"] not in initial_ids], scheduled=mode == "scheduled")
         state_store.save(state_path, state, sources)
+    if dry_run and mode == "legal":
+        print(f"Legal coverage: {checked-counts['failures']}/{len(selected)} verified; {counts['failures']} failed; {len(selected)-checked} skipped")
+        if internal_failure:
+            raise SystemExit("Internal legal probe error")
     return all_available
 
 
@@ -561,7 +598,7 @@ if __name__ == "__main__":
     cli.add_argument("--regional-budget", type=int, choices=range(1, 17), help="Limit extended regional probes in a production run")
     cli.add_argument("--world-shard", type=int, choices=range(16))
     cli.add_argument("--world-budget", type=int, choices=range(1, 25))
-    cli.add_argument("--mode", choices=("scheduled","all","api","sdk","stores","google-play","region","source"), default="scheduled")
+    cli.add_argument("--mode", choices=("scheduled","all","api","sdk","stores","google-play","region","source","legal"), default="scheduled")
     cli.add_argument("--target", default="")
     cli.add_argument("--deliver", action="store_true", help="Deliver persisted pending events, no probing")
     args = cli.parse_args()

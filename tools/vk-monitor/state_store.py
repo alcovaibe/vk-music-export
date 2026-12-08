@@ -5,6 +5,7 @@ import re
 import tempfile
 import store_metadata
 import operations
+import legal_documents
 
 VERSION = 1
 MAX_BYTES = 8 * 1024 * 1024
@@ -32,6 +33,12 @@ def snapshot(v, kind):
             invalid()
     elif kind == "reachability":
         if v != {"edge": "reachable"}:
+            invalid()
+    elif kind == "legal":
+        # Allow legacy API-rules page fingerprints for migration; never treat them as verified legal text.
+        if set(v) == {"text_sha256"} and isinstance(v["text_sha256"],str) and SAFE_HASH.fullmatch(v["text_sha256"]):
+            return
+        if not legal_documents.valid(v):
             invalid()
     elif kind == "html":
         if set(v) != {"text_sha256"} or not isinstance(v["text_sha256"], str) or not SAFE_HASH.fullmatch(v["text_sha256"]):

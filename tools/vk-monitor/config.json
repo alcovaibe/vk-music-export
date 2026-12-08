@@ -57,11 +57,12 @@
   },
   {
     "id": "vk-rules",
-    "kind": "html",
+    "kind": "legal",
     "url": "https://dev.vk.ru/ru/rules",
-    "minutes": 1440,
+    "minutes": 360,
     "severity": "high",
-    "component": "Platform rules"
+    "component": "Platform rules",
+    "legal_document": "api-rules"
   },
   {
     "id": "vk-rustore",
@@ -8069,5 +8070,59 @@
     "minutes": 2880,
     "severity": "medium",
     "component": "VK Music official client"
+  },
+  {
+    "id": "vk-legal-terms",
+    "kind": "legal",
+    "url": "https://vk.com/terms",
+    "legal_document": "terms",
+    "minutes": 360,
+    "severity": "high",
+    "component": "VK terms of use"
+  },
+  {
+    "id": "vk-legal-privacy",
+    "kind": "legal",
+    "url": "https://vk.com/privacy",
+    "legal_document": "privacy",
+    "minutes": 360,
+    "severity": "high",
+    "component": "VK privacy policy"
+  },
+  {
+    "id": "vk-id-legal-terms",
+    "kind": "legal",
+    "url": "https://id.vk.com/terms",
+    "legal_document": "terms",
+    "minutes": 360,
+    "severity": "high",
+    "component": "VK ID ecosystem agreement"
+  },
+  {
+    "id": "vk-id-legal-privacy",
+    "kind": "legal",
+    "url": "https://id.vk.com/privacy",
+    "legal_document": "privacy",
+    "minutes": 360,
+    "severity": "high",
+    "component": "VK ID ecosystem privacy policy"
+  },
+  {
+    "id": "vk-music-legal-license",
+    "kind": "legal",
+    "url": "https://vk.com/legal/music_license",
+    "legal_document": "music-license",
+    "minutes": 360,
+    "severity": "high",
+    "component": "VK Music license"
+  },
+  {
+    "id": "vk-music-legal-privacy",
+    "kind": "legal",
+    "url": "https://vk.com/legal/vkmusic_privacy",
+    "legal_document": "privacy",
+    "minutes": 360,
+    "severity": "high",
+    "component": "VK Music privacy policy"
   }
 ]
