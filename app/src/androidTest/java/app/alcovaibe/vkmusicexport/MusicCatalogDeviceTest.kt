@@ -155,7 +155,7 @@ class MusicCatalogViewModelDeviceTest {
                 "stage=${model.state.value.stage}, error=${model.state.value.error}, "+
                 "message=${model.state.value.message}",
                 model.downloadsOpen.value)
-            withTimeout(25000){while(AudioExportRuntime.state.value.status!="PAUSED"||AudioExportRuntime.active.get())delay(50)}
+            awaitUidt(25000,AudioExportRuntime.JOB_ID){while(AudioExportRuntime.state.value.status!="PAUSED"||AudioExportRuntime.active.get())delay(50)}
             assertEquals(listOf(101L,102L),fetched);assertEquals(2,AudioExportRuntime.state.value.total)
             assertEquals(MusicError.ACCESS,AudioExportRuntime.state.value.error)
             assertEquals(0,AudioExportRuntime.state.value.failed);assertEquals(2,AudioExportRuntime.state.value.pending)

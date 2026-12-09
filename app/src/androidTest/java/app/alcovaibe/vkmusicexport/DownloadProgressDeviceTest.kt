@@ -108,7 +108,7 @@ class DownloadProgressEntryDeviceTest {
             ui.waitUntil(10000){model.downloadsOpen.value&&!model.state.value.busy}
             ui.onNodeWithTag("downloads_screen").assertIsDisplayed()
             androidx.test.espresso.Espresso.pressBack()
-            withTimeout(20000){while(AudioExportRuntime.state.value.status!="PAUSED"||AudioExportRuntime.active.get())delay(50)}
+            awaitUidt(20000,AudioExportRuntime.JOB_ID){while(AudioExportRuntime.state.value.status!="PAUSED"||AudioExportRuntime.active.get())delay(50)}
             assertEquals(MusicError.ACCESS,AudioExportRuntime.state.value.error)
             assertEquals(0,AudioExportRuntime.state.value.failed);assertEquals(1,AudioExportRuntime.state.value.pending)
             assertFalse(model.downloadsOpen.value)

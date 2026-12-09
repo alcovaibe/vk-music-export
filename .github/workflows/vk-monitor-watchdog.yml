@@ -1,0 +1,48 @@
+name: VK monitor watchdog
+on:
+  pull_request:
+    paths:
+      - 'tools/vk-monitor/**'
+      - '.github/workflows/vk-monitor-watchdog.yml'
+  schedule:
+    - cron: '27 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  watchdog-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tools/vk-monitor -p 'test_operations.py'
+  watchdog:
+    needs: watchdog-tests
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    concurrency:
+      group: vk-monitor-watchdog
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: load
+        run: bash tools/vk-monitor/state_branch.sh load
+        continue-on-error: true
+      - name: Validate state and heartbeat
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LOAD_OUTCOME: ${{ steps.load.outcome }}
+        run: |
+          args=()
+          if [[ "$LOAD_OUTCOME" == failure ]]; then args+=(--load-failed); fi
+          parent=""
+          if [[ -f "$RUNNER_TEMP/vk-monitor-parent" ]]; then parent=$(cat "$RUNNER_TEMP/vk-monitor-parent"); fi
+          python3 tools/vk-monitor/ops_cli.py watchdog --state "$RUNNER_TEMP/vk-monitor-state.json" --parent "$parent" "${args[@]}"

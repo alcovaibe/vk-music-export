@@ -1,0 +1,188 @@
+"""Bounded operational history, scheduling and status. Standard library only."""
+import collections
+import datetime as dt
+import hashlib
+import json
+import re
+import time
+
+MAX_HISTORY = 2000
+MAX_DAYS = 366
+MAX_RUNS = 96
+COUNTERS = ("probes", "failures", "requests", "retries", "changes", "incidents", "recoveries", "seconds")
+DAY = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
+ID = re.compile(r"[a-z0-9][a-z0-9-]{0,79}\Z")
+HASH = re.compile(r"[a-f0-9]{64}\Z")
+
+
+def utc_day(now):
+    return dt.datetime.fromtimestamp(now, dt.timezone.utc).date().isoformat()
+
+
+def blank():
+    return {"runs": [], "days": {}, "history": [], "heartbeat": 0, "first_heartbeat": 0, "last_scheduled": 0, "delivered_at": 0, "pending": 0}
+
+
+def integer(x):
+    return type(x) is int and 0 <= x < 2**53
+
+
+def valid(value, ids):
+    if not isinstance(value, dict) or set(value) != set(blank()):
+        return False
+    if not all(integer(value[k]) for k in ("heartbeat", "first_heartbeat", "last_scheduled", "delivered_at", "pending")):
+        return False
+    def counts(v):
+        return isinstance(v, dict) and set(v) == set(COUNTERS) and all(integer(x) for x in v.values())
+    days, runs, history = value["days"], value["runs"], value["history"]
+    if not isinstance(days, dict) or len(days) > MAX_DAYS or not all(DAY.fullmatch(k) and counts(v) for k,v in days.items()):
+        return False
+    if not isinstance(runs, list) or len(runs) > MAX_RUNS:
+        return False
+    if not all(isinstance(r, dict) and set(r) == {"at", "counts"} and integer(r["at"]) and counts(r["counts"]) for r in runs):
+        return False
+    if not isinstance(history, list) or len(history) > MAX_HISTORY:
+        return False
+    return all(isinstance(e, dict) and set(e) == {"id","source","kind","at","detail"}
+               and isinstance(e["id"], str) and HASH.fullmatch(e["id"])
+               and e["source"] in ids and e["kind"] in {"change","availability","recovery"}
+               and integer(e["at"]) and isinstance(e["detail"], str) and len(e["detail"]) <= 400
+               for e in history)
+
+
+def interval(source, record):
+    base = source["minutes"]
+    if "candidate" in record or record.get("failure_count") == 1:
+        return 30
+    if record.get("failure_count", 0) >= 2:
+        return min(base, 360)
+    if ("world_shard" in source and record.get("baseline", {}).get("listing") == "not-listed"
+            and record.get("stable_since", 0) and record.get("checked_at", 0)-record["stable_since"] >= 7*86400):
+        # Conservative backoff only after a stable baseline, never for a candidate.
+        return 4320
+    return base
+
+
+def due(source, record, now, force=False):
+    # A server-requested cooldown cannot be overridden by manual force.
+    if record.get("retry_at", 0) > now:
+        return False
+    return force or now - record.get("checked_at", 0) >= (interval(source, record) - 5) * 60
+
+
+def choose(sources, records, budget, now, force=False):
+    if budget is None:
+        budget = len(sources)
+    if budget <= 0:
+        return []
+    ready = [s for s in sources if due(s, records.get(s["id"], {}), now, force)]
+    def pending(s):
+        r = records.get(s["id"], {})
+        return "candidate" in r or r.get("failure_count") == 1
+    def oldest(s):
+        return (records.get(s["id"], {}).get("checked_at", 0), s["id"])
+    urgent = sorted((s for s in ready if pending(s)), key=oldest)
+    regular = sorted((s for s in ready if not pending(s)), key=oldest)
+    # Reserve at least half the budget for ordinary overdue work when both exist.
+    first = urgent[:max(1, budget // 2)] if regular else urgent[:budget]
+    second = regular[:budget-len(first)]
+    used = {s["id"] for s in first + second}
+    return first + second + [s for s in urgent + regular if s["id"] not in used][:budget-len(first)-len(second)]
+
+
+def record_run(state, started, ended, counts, new_events, scheduled=True):
+    op = state.setdefault("ops", blank())
+    op["heartbeat"] = ended
+    if not op["first_heartbeat"]:
+        op["first_heartbeat"] = ended
+    if scheduled:
+        op["last_scheduled"] = ended
+    op["pending"] = len(state["pending"])
+    op["runs"] = (op["runs"] + [{"at": ended, "counts": counts}])[-MAX_RUNS:]
+    day = utc_day(ended)
+    old = op["days"].setdefault(day, dict.fromkeys(COUNTERS, 0))
+    for k in COUNTERS:
+        old[k] += counts[k]
+    op["days"] = dict(sorted(op["days"].items())[-MAX_DAYS:])
+    known = {e["id"] for e in op["history"]}
+    for e in new_events:
+        if e["id"] not in known:
+            op["history"].append({"id":e["id"],"source":e["source"],"kind":e["kind"],
+                                  "at":e["observed_at"],"detail":e["detail"][:400]})
+            known.add(e["id"])
+    op["history"] = op["history"][-MAX_HISTORY:]
+
+
+def report(state, sources, now):
+    op = state.get("ops", blank())
+    rows = []
+    summary = collections.Counter()
+    for s in sources:
+        r = state["sources"].get(s["id"], {})
+        b = r.get("baseline", {})
+        checked = r.get("checked_at", 0)
+        overdue = bool(checked and now > checked + interval(s,r)*60 + 3600 and now > r.get("retry_at",0))
+        status = ("unobserved" if not checked else "error" if r.get("failure") else
+                  "unresolved" if b.get("listing") == "unresolved" else
+                  "experimental" if s.get("scope","").startswith("experimental-") else
+                  "pending-confirmation" if r.get("candidate") else "observed")
+        summary[status] += 1
+        if overdue:
+            summary["overdue"] += 1
+        if r.get("incident"):
+            summary["incidents"] += 1
+        rows.append({"id":s["id"],"group":s.get("store",s["kind"]),"region":s.get("region",""),
+                     "status":status,"listing":b.get("listing",""),"version":b.get("version",""),
+                     "checked_at":checked,"last_success":r.get("last_success",0),
+                     "next_due":max(checked+interval(s,r)*60,r.get("retry_at",0)) if checked else 0,
+                     "overdue":overdue,"failure":r.get("failure",""),"incident":r.get("incident",""),
+                     "candidate":bool(r.get("candidate")),"legal_sha256":b.get("document_sha256",""),"legal_blocks":len(b.get("blocks",[]))})
+    legal_rows = [r for r in rows if r["group"] == "legal"]
+    legal_coverage = {"total":len(legal_rows), "confirmed":sum(bool(r["legal_sha256"]) for r in legal_rows),
+                      "currently_verified":sum(r["status"]=="observed" and bool(r["legal_sha256"]) for r in legal_rows),
+                      "failed":sum(r["status"]=="error" for r in legal_rows)}
+    today = dt.date.fromisoformat(utc_day(now))
+    periods = {}
+    for days in (1,7,30):
+        since = (today-dt.timedelta(days=days-1)).isoformat()
+        sums = dict.fromkeys(COUNTERS,0)
+        for day,counts in op["days"].items():
+            if since <= day <= today.isoformat():
+                for k in COUNTERS:
+                    sums[k] += counts[k]
+        periods[str(days)] = sums
+    return {"generated_at":now,"heartbeat":op["heartbeat"],"first_heartbeat":op["first_heartbeat"],"last_scheduled":op["last_scheduled"],"delivered_at":op["delivered_at"],
+            "total":len(sources),"summary":dict(summary),"legal_coverage":legal_coverage,"pending":len(state["pending"]),
+            "periods":periods,"sources":rows,"history":op["history"],"runs":op["runs"]}
+
+
+def health(report, now):
+    age = now-report["heartbeat"] if report["heartbeat"] else None
+    if age is None or age >= 10800:
+        return "critical", "heartbeat missing or older than 3 hours"
+    if age >= 5400:
+        return "warning", "heartbeat older than 90 minutes"
+    scheduled_age = now-(report["last_scheduled"] or report["first_heartbeat"] or now)
+    if scheduled_age >= 10800:
+        return "critical", "scheduled collection older than 3 hours"
+    if scheduled_age >= 5400:
+        return "warning", "scheduled collection older than 90 minutes"
+    if any(r.get("failure")=="probe-internal-error" for r in report.get("sources",[])):
+        return "critical", "internal probe exception recorded"
+    if report["pending"] >= 800:
+        return "critical", "notification queue near capacity"
+    if report["pending"] and now-report["delivered_at"] >= 10800:
+        return "warning", "pending notification delivery stale"
+    if report["summary"].get("unobserved",0) and report["first_heartbeat"] and now-report["first_heartbeat"] >= 72*3600:
+        return "warning", "sources still unobserved after initial 72 hours"
+    if report["summary"].get("overdue",0):
+        return "warning", "one or more sources overdue"
+    return "healthy", "monitor heartbeat and checked source freshness normal"
+
+
+def grouping(event, source):
+    category = event["detail"].split("\n",1)[0]
+    if (event["kind"] == "change" and source.get("store") == "google-play"
+            and category in {"APP_LISTING_RETURNED","APP_NOT_LISTED"}):
+        return ("vk-music" if source["package"] == "com.uma.musicvk" else "vk", category.lower())
+    return None

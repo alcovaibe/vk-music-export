@@ -1,0 +1,262 @@
+[
+  {
+    "method": "users.get",
+    "mode": "read",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Profiles and access"
+  },
+  {
+    "method": "friends.get",
+    "mode": "read",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Profiles and access"
+  },
+  {
+    "method": "audio.get",
+    "mode": "read",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Music library and search"
+  },
+  {
+    "method": "audio.getById",
+    "mode": "read",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Music library and search"
+  },
+  {
+    "method": "audio.search",
+    "mode": "read",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Music library and search"
+  },
+  {
+    "method": "audio.getPlaylists",
+    "mode": "read",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Playlists"
+  },
+  {
+    "method": "audio.getPlaylistById",
+    "mode": "read",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Playlists"
+  },
+  {
+    "method": "audio.getAudiosByArtist",
+    "mode": "read",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Artist and catalog"
+  },
+  {
+    "method": "audio.getFollowedArtists",
+    "mode": "read",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Artist and catalog"
+  },
+  {
+    "method": "catalog.getAudio",
+    "mode": "read",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Artist and catalog"
+  },
+  {
+    "method": "catalog.getAudioArtist",
+    "mode": "read",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Artist and catalog"
+  },
+  {
+    "method": "catalog.getSection",
+    "mode": "read",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Artist and catalog"
+  },
+  {
+    "method": "catalog.getBlockItems",
+    "mode": "read",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Artist and catalog"
+  },
+  {
+    "method": "audio.add",
+    "mode": "write",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Library and playlist mutations"
+  },
+  {
+    "method": "audio.delete",
+    "mode": "write",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Library and playlist mutations"
+  },
+  {
+    "method": "audio.followArtist",
+    "mode": "write",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Library and playlist mutations"
+  },
+  {
+    "method": "audio.unfollowArtist",
+    "mode": "write",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Library and playlist mutations"
+  },
+  {
+    "method": "audio.addToPlaylist",
+    "mode": "write",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Library and playlist mutations"
+  },
+  {
+    "method": "audio.removeFromPlaylist",
+    "mode": "write",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Library and playlist mutations"
+  },
+  {
+    "method": "audio.deletePlaylist",
+    "mode": "write",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Library and playlist mutations"
+  },
+  {
+    "method": "execute.savePlaylist",
+    "mode": "write",
+    "version": "5.199",
+    "files": [
+      "VkAudioClient.kt",
+      "NativeProtocol.kt"
+    ],
+    "feature": "Library and playlist mutations"
+  },
+  {
+    "method": "auth.getAnonymToken",
+    "mode": "auth",
+    "version": "5.276",
+    "files": [
+      "DeviceAuth.kt",
+      "MusicAuthCoordinator.kt"
+    ],
+    "feature": "QR authorization"
+  },
+  {
+    "method": "auth.getQrAuthData",
+    "mode": "auth",
+    "version": "5.276",
+    "files": [
+      "DeviceAuth.kt",
+      "MusicAuthCoordinator.kt"
+    ],
+    "feature": "QR authorization"
+  },
+  {
+    "method": "auth.getAuthCode",
+    "mode": "auth",
+    "version": "5.126",
+    "files": [
+      "DeviceAuth.kt",
+      "MusicAuthCoordinator.kt"
+    ],
+    "feature": "QR authorization"
+  },
+  {
+    "method": "auth.checkAuthCode",
+    "mode": "auth",
+    "version": "5.126",
+    "files": [
+      "DeviceAuth.kt",
+      "MusicAuthCoordinator.kt"
+    ],
+    "feature": "QR authorization"
+  },
+  {
+    "method": "auth.validateAuthCode",
+    "mode": "auth",
+    "version": "5.126",
+    "files": [
+      "DeviceAuth.kt",
+      "MusicAuthCoordinator.kt"
+    ],
+    "feature": "QR authorization"
+  }
+]

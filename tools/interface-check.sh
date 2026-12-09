@@ -11,6 +11,11 @@ echo "Verified emulator API: $actual_api."
 mkdir -p interface-diagnostics
 free -m > interface-diagnostics/host-memory.txt
 adb shell df -h /data
+# The API 29 AOSP image can omit the ART growth limit even with AVD heap-size.
+# Repair only the disposable emulator, before PackageManager readiness and tests.
+if [[ "$expected_api" == 29 ]]; then
+  python3 tools/emulator_heap.py || exit $?
+fi
 # Preserve actual runtime memory class as well as the configured AVD heap.
 adb shell getprop dalvik.vm.heapgrowthlimit > interface-diagnostics/heap-growth-limit.txt || true
 adb shell getprop dalvik.vm.heapsize > interface-diagnostics/heap-size.txt || true
@@ -31,6 +36,11 @@ if [[ "$stable" != 3 ]]; then
   adb logcat -d -b crash > interface-diagnostics/crash.txt || true
   echo 'Emulator PackageManager did not become stable before instrumentation.' >&2
   exit 2
+fi
+# API 34 UIDT tests use the real scheduler and require a working network.
+# Do not begin the suite on an emulator with a failed DNS/validation precondition.
+if [[ "$expected_api" == 34 ]]; then
+  python3 tools/emulator_network.py ready || exit $?
 fi
 adb shell wm size 720x1600
 adb shell wm density 294
@@ -95,6 +105,8 @@ if [[ "$result" != 0 ]]; then
   timeout 15 adb logcat -d -t 3000 > interface-diagnostics/logcat-tail.txt 2>&1 || true
   timeout 15 adb logcat -d -b crash > interface-diagnostics/crash.txt || true
   timeout 15 adb shell dumpsys meminfo > interface-diagnostics/device-memory.txt || true
+  timeout 15 adb shell dumpsys connectivity > interface-diagnostics/connectivity-after.txt 2>&1 || true
+  timeout 15 adb shell dumpsys jobscheduler > interface-diagnostics/jobscheduler-after.txt 2>&1 || true
   # A fresh disposable AVD can show a framework ANR above the app. Keep the
   # process/window evidence instead of treating missing focus as an app result.
   timeout 15 adb shell dumpsys window windows | python3 -c 'import sys; print("".join(x for x in sys.stdin if "mCurrentFocus" in x or "mFocusedApp" in x))' || true

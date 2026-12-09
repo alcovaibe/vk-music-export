@@ -55,9 +55,21 @@ class SourceReadDeviceTest {
         val vault=MusicAccessStore(app);val previous=withContext(Dispatchers.IO){vault.read()}
         val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate);val holder=ViewModelStore()
         val api=Api();val starts=AtomicInteger();val clock=AtomicLong(1000)
-        lateinit var model: NativeMusicViewModel;lateinit var friends: FriendMusicController
-        try {
-            withContext(Dispatchers.IO){AudioExportRuntime.initialize(app);AudioExportRuntime.clear(app)}
+        lateinit var model: NativeMusicViewModel
+        var friends: FriendMusicController?=null
+        var ownsQueue=false
+        withTestCleanup(cleanup={
+            try {
+                main{friends?.reset();holder.clear()}
+            } finally {
+                scope.coroutineContext[Job]!!.cancelAndJoin()
+                withContext(Dispatchers.IO){
+                    try{if(ownsQueue)AudioExportRuntime.clear(app)}
+                    finally{if(previous==null)vault.delete()else vault.save(previous)}
+                }
+            }
+        }) {
+            withContext(Dispatchers.IO){AudioExportRuntime.initialize(app);AudioExportRuntime.clear(app);ownsQueue=true}
             main {
                 model=ViewModelProvider(holder,object: ViewModelProvider.Factory {
                     @Suppress("UNCHECKED_CAST")override fun <T: androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T=
@@ -68,10 +80,7 @@ class SourceReadDeviceTest {
             until{model.state.value.initialized}
             main{model.setForeground(true);model.configure("vk1.a."+"SYNTHETIC".repeat(12),"CI/1")}
             until{!model.state.value.busy&&model.state.value.probe!=null&&!model.state.value.catalogVerifying}
-            block(Fixture(model,friends,api,vault,starts,clock,app))
-        }finally {
-            main{friends.reset();holder.clear()};scope.coroutineContext[Job]!!.cancelAndJoin()
-            withContext(Dispatchers.IO){AudioExportRuntime.clear(app);if(previous==null)vault.delete()else vault.save(previous)}
+            block(Fixture(model,checkNotNull(friends),api,vault,starts,clock,app))
         }
     }
     private suspend fun open(f: Fixture){main{f.friends.open(MusicFriend(34,"Observed","Friend"))};until{!f.friends.state.value.busy&&f.friends.state.value.tracksComplete}}

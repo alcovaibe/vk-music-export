@@ -1,0 +1,147 @@
+name: VK upstream monitor
+on:
+  pull_request:
+    paths:
+      - 'tools/vk-monitor/**'
+      - 'app/src/main/java/app/alcovaibe/vkmusicexport/music/**'
+      - '.github/workflows/vk-upstream-monitor.yml'
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Monitor mode (manual scans are bounded batches)
+        type: choice
+        default: all
+        options: [all, api, sdk, stores, google-play, region, source, legal, legal-audit, diagnostics, backup, restore]
+      target:
+        description: Region ISO2, source ID, or backup UTC date for restore
+        type: string
+        required: false
+      restore_sha256:
+        description: Exact SHA-256 from backup index, required for restore
+        type: string
+        required: false
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tools/vk-monitor -p 'test_*.py'
+  store-live-probe:
+    needs: tests
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Observe core public sources (read only)
+        env:
+          VK_MONITOR_READ_TOKEN: ${{ github.token }}
+        run: python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/store-probe.json" --force --dry-run --ci-probe --core-only
+  regional-live-probe:
+    needs: tests
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Observe regional sources (read only)
+        run: python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/region-probe.json" --force --dry-run --regional-shard ${{ matrix.shard }} --ci-probe
+  world-live-probe:
+    needs: tests
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/world-probe.json" --force --dry-run --world-shard ${{ matrix.shard }} --ci-probe
+  legal-live-probe:
+    needs: tests
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'legal-audit')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Report public legal document coverage (read only)
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          policy=--ci-probe
+          if [[ "$MODE" == legal-audit ]]; then policy=--require-all; fi
+          python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/legal-probe.json" --force --dry-run --mode legal "$policy"
+  monitor:
+    needs: tests
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode != 'legal-audit'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    concurrency:
+      group: vk-upstream-monitor-state
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Load state
+        run: bash tools/vk-monitor/state_branch.sh load
+      - name: Collect public signals without write credentials
+        shell: bash
+        env:
+          MODE: ${{ inputs.mode }}
+          TARGET: ${{ inputs.target }}
+          RESTORE_SHA: ${{ inputs.restore_sha256 }}
+        run: |
+          state="$RUNNER_TEMP/vk-monitor-state.json"
+          case "${MODE:-scheduled}" in
+            diagnostics) python3 tools/vk-monitor/ops_cli.py diagnostics --state "$state" ;;
+            backup) test -f "$state" ;;
+            restore) python3 tools/vk-monitor/ops_cli.py restore --state "$state" --parent "$(cat "$RUNNER_TEMP/vk-monitor-parent")" --date "$TARGET" --sha256 "$RESTORE_SHA" ;;
+            scheduled) python3 tools/vk-monitor/monitor.py --state "$state" --regional-budget 12 --world-budget 12 ;;
+            *) python3 tools/vk-monitor/monitor.py --state "$state" --force --mode "$MODE" --target "$TARGET" ;;
+          esac
+      - name: Persist pending events before sending
+        if: inputs.mode != 'diagnostics'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/vk-monitor/state_branch.sh save
+      - name: Deliver pending GitHub Issues
+        if: inputs.mode != 'diagnostics' && inputs.mode != 'backup'
+        id: deliver
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/vk-monitor-state.json" --deliver
+      - name: Persist delivery results
+        if: inputs.mode != 'diagnostics'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/vk-monitor/state_branch.sh save final
+      - name: Report incomplete delivery
+        if: steps.deliver.outcome == 'failure'
+        run: exit 1

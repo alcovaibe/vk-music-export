@@ -331,17 +331,26 @@ class MusicExportDeviceTest {
         val context=target
         ActivityScenario.launch(MainActivity::class.java).use {scenario->
             scenario.onActivity{} // Activity must be visible when scheduling a user-initiated job.
-            withContext(Dispatchers.IO) {
-                AudioExportRuntime.initialize(context)
-                AudioExportRuntime.clear(context)
-                AudioExportRuntime.replace(context,listOf(ExportLayout.task(track(40).copy(restricted=true),listOf("Моя музыка"),1,
-                    ExportSource(12,"library","my"))),account=12)
-                AudioExportRuntime.start(context)
+            var ownsQueue=false
+            withTestCleanup(cleanup={
+                if(ownsQueue) withContext(Dispatchers.IO) {
+                    AudioExportRuntime.pause(context)
+                    withTimeout(20000){while(AudioExportRuntime.active.get())delay(50)}
+                    AudioExportRuntime.clear(context)
+                }
+            }) {
+                withContext(Dispatchers.IO) {
+                    AudioExportRuntime.initialize(context)
+                    AudioExportRuntime.clear(context)
+                    ownsQueue=true
+                    AudioExportRuntime.replace(context,listOf(ExportLayout.task(track(40).copy(restricted=true),listOf("Моя музыка"),1,
+                        ExportSource(12,"library","my"))),account=12)
+                    AudioExportRuntime.start(context)
+                }
+                awaitUidt(20000,AudioExportRuntime.JOB_ID){while(AudioExportRuntime.state.value.status!="PAUSED")delay(100)}
+                assertEquals(MusicError.ACCESS,AudioExportRuntime.state.value.error)
+                assertEquals(0,AudioExportRuntime.state.value.failed);assertEquals(1,AudioExportRuntime.state.value.pending)
             }
-            withTimeout(20000){while(AudioExportRuntime.state.value.status!="PAUSED")delay(100)}
-            assertEquals(MusicError.ACCESS,AudioExportRuntime.state.value.error)
-            assertEquals(0,AudioExportRuntime.state.value.failed);assertEquals(1,AudioExportRuntime.state.value.pending)
-            withContext(Dispatchers.IO){while(AudioExportRuntime.active.get())delay(50);AudioExportRuntime.clear(context)}
         }
     }
 }

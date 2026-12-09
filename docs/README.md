@@ -24,6 +24,7 @@
 - [Выпуск релиза](releases/README.md)
 - [Данные и лицензии](policies/README.md)
 - [Сопровождение проекта](project/README.md)
+- [Мониторинг изменений VK](vk-upstream-monitor.md)
 - [Участие в разработке](CONTRIBUTING.md)
 - [Сообщения об уязвимостях](SECURITY.md)
 - [Исторические аудиты](audits/README.md)
