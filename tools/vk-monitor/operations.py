@@ -19,8 +19,21 @@ def utc_day(now):
     return dt.datetime.fromtimestamp(now, dt.timezone.utc).date().isoformat()
 
 
+TRIGGER_TIMES = {"github": "last_github_scheduled", "cloudflare": "last_cloudflare_scheduled", "manual": "last_manual"}
+LEGACY_FIELDS = {"runs", "days", "history", "heartbeat", "first_heartbeat", "last_scheduled", "delivered_at", "pending"}
+
+
 def blank():
-    return {"runs": [], "days": {}, "history": [], "heartbeat": 0, "first_heartbeat": 0, "last_scheduled": 0, "delivered_at": 0, "pending": 0}
+    return {"runs": [], "days": {}, "history": [], "heartbeat": 0, "first_heartbeat": 0, "last_scheduled": 0, "delivered_at": 0, "pending": 0,
+            **dict.fromkeys(TRIGGER_TIMES.values(), 0), "last_trigger": "unknown"}
+
+
+def trigger_fields(value):
+    # Old states recorded only native scheduled runs; their timestamp is preserved.
+    return {"last_github_scheduled": value.get("last_github_scheduled", value["last_scheduled"]),
+            "last_cloudflare_scheduled": value.get("last_cloudflare_scheduled", 0),
+            "last_manual": value.get("last_manual", 0),
+            "last_trigger": value.get("last_trigger", "unknown")}
 
 
 def integer(x):
@@ -28,10 +41,15 @@ def integer(x):
 
 
 def valid(value, ids):
-    if not isinstance(value, dict) or set(value) != set(blank()):
+    if not isinstance(value, dict) or (set(value) != LEGACY_FIELDS and set(value) != set(blank())):
         return False
     if not all(integer(value[k]) for k in ("heartbeat", "first_heartbeat", "last_scheduled", "delivered_at", "pending")):
         return False
+    if set(value) != LEGACY_FIELDS:
+        if not all(integer(value[k]) for k in TRIGGER_TIMES.values()) or value["last_trigger"] not in ("unknown", "github", "cloudflare", "manual"):
+            return False
+        if value["last_scheduled"] != max(value["last_github_scheduled"], value["last_cloudflare_scheduled"]):
+            return False
     def counts(v):
         return isinstance(v, dict) and set(v) == set(COUNTERS) and all(integer(x) for x in v.values())
     days, runs, history = value["days"], value["runs"], value["history"]
@@ -90,8 +108,14 @@ def choose(sources, records, budget, now, force=False):
     return first + second + [s for s in urgent + regular if s["id"] not in used][:budget-len(first)-len(second)]
 
 
-def record_run(state, started, ended, counts, new_events, scheduled=True):
+def record_run(state, started, ended, counts, new_events, scheduled=True, trigger=None):
+    trigger = trigger or ("github" if scheduled else "manual")
+    if trigger not in TRIGGER_TIMES or scheduled != (trigger != "manual"):
+        raise ValueError("Invalid collection trigger")
     op = state.setdefault("ops", blank())
+    op.update(trigger_fields(op))
+    op[TRIGGER_TIMES[trigger]] = ended
+    op["last_trigger"] = trigger
     op["heartbeat"] = ended
     if not op["first_heartbeat"]:
         op["first_heartbeat"] = ended
@@ -151,7 +175,7 @@ def report(state, sources, now):
                 for k in COUNTERS:
                     sums[k] += counts[k]
         periods[str(days)] = sums
-    return {"generated_at":now,"heartbeat":op["heartbeat"],"first_heartbeat":op["first_heartbeat"],"last_scheduled":op["last_scheduled"],"delivered_at":op["delivered_at"],
+    return {"generated_at":now,"heartbeat":op["heartbeat"],"first_heartbeat":op["first_heartbeat"],"last_scheduled":op["last_scheduled"],**trigger_fields(op),"delivered_at":op["delivered_at"],
             "total":len(sources),"summary":dict(summary),"legal_coverage":legal_coverage,"pending":len(state["pending"]),
             "periods":periods,"sources":rows,"history":op["history"],"runs":op["runs"]}
 

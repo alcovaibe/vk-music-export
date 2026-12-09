@@ -65,6 +65,28 @@ class OperationsTests(unittest.TestCase):
         report=ops.report(state,sources,NOW+10801)
         self.assertEqual(ops.health(report,NOW+10801)[0],"critical")
 
+    def test_fallback_trigger_preserves_legacy_and_manual_distinction(self):
+        state={"version":1,"sources":{},"pending":[]}
+        counts=dict.fromkeys(ops.COUNTERS,0)
+        ops.record_run(state,NOW,NOW,counts,[])
+        for key in (*ops.TRIGGER_TIMES.values(), "last_trigger"):
+            del state["ops"][key]
+        state_store.validate(state,[])
+        ops.record_run(state,NOW+3600,NOW+3601,counts,[],scheduled=False)
+        self.assertEqual(state["ops"]["last_scheduled"],NOW)
+        self.assertEqual(state["ops"]["last_github_scheduled"],NOW)
+        self.assertEqual(state["ops"]["last_manual"],NOW+3601)
+        ops.record_run(state,NOW+7200,NOW+7201,counts,[],trigger="cloudflare")
+        state_store.validate(state,[])
+        report=ops.report(state,[],NOW+7202)
+        self.assertEqual(report["last_cloudflare_scheduled"],NOW+7201)
+        self.assertEqual(report["last_github_scheduled"],NOW)
+        self.assertEqual(report["last_scheduled"],NOW+7201)
+        self.assertEqual(report["last_trigger"],"cloudflare")
+        self.assertEqual(ops.health(report,NOW+7202)[0],"healthy")
+        with self.assertRaises(ValueError):
+            ops.record_run(state,NOW,NOW,counts,[],scheduled=False,trigger="cloudflare")
+
     def test_bounds_and_invalid_ops(self):
         state={"version":1,"sources":{},"pending":[]}
         counts=dict.fromkeys(ops.COUNTERS,0)
