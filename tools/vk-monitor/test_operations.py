@@ -161,7 +161,7 @@ class OperationsTests(unittest.TestCase):
                     manifest=ops_cli.read_manifest(commit)
                     self.assertIn(day,manifest)
                     self.assertEqual(ops_cli.backup_bytes(commit,day,manifest[day]["sha256"]),path.read_bytes())
-                    self.assertIn(b"Source inventory",ops_cli.git("show",commit+":README.md"))
+                    self.assertIn("Перечень источников",ops_cli.git("show",commit+":README.md").decode("utf-8"))
                     state["sources"]["a"]["sequence"]=3
                     state["sources"]["a"]["baseline"]={"listing":"not-listed"}
                     state_store.save(path,state,sources)
@@ -176,6 +176,43 @@ class OperationsTests(unittest.TestCase):
                     self.assertEqual(len(ops_cli.read_manifest(commit2)),2)
             finally:
                 os.chdir(old)
+
+    def test_dashboard_russian_labels_preserve_technical_values(self):
+        sources=[source("vk-method-audio-get"),source("vk-appgallery-de",region="DE"),
+                 source("vk-google-play-us",region="US"),source("vk-legal-terms")]
+        state={"version":1,"sources":{
+            "vk-method-audio-get":{"checked_at":NOW,"last_success":NOW,"baseline":{"listing":"listed","version":"10.1"}},
+            "vk-appgallery-de":{"checked_at":NOW,"failure":"http-429"},
+            "vk-google-play-us":{"checked_at":NOW,"last_success":NOW,"baseline":{"listing":"not-listed"}}
+        },"pending":[]}
+        ops.record_run(state,NOW-5,NOW,dict.fromkeys(ops.COUNTERS,0),[])
+        report=ops.report(state,sources,NOW)
+        report["legal_coverage"]={"total":8,"currently_verified":3,"confirmed":5,"failed":2}
+        original=json.dumps(report,sort_keys=True)
+        backup_hash="a"*64
+        rendered=ops_cli.markdown(report,{"2026-12-08":{"sha256":backup_hash,"bytes":42}},42).decode("utf-8")
+        for label in ("Состояние источников","Покрытие юридических документов",
+                      "Статистика работы","Перечень источников","Резервные копии состояния",
+                      "Проверен","Ошибка проверки","Ещё не проверен","Есть в каталоге",
+                      "Не найден в каталоге","Исправен","3/8"):
+            self.assertIn(label,rendered)
+        for value in ("vk-method-audio-get","vk-appgallery-de","http-429","DE","10.1",
+                      "SHA-256",backup_hash,"[status.json](status.json)"):
+            self.assertIn(value,rendered)
+        self.assertEqual(original,json.dumps(report,sort_keys=True))
+
+    def test_dashboard_health_translations_and_unknown_codes(self):
+        report=ops.report({"version":1,"sources":{},"pending":[]},[source("a")],NOW)
+        self.assertIn("Критическая ошибка",ops_cli.markdown(report,{},0).decode("utf-8"))
+        report["sources"][0]["status"]="future-status"
+        report["sources"][0]["listing"]="future-listing"
+        report["sources"][0]["overdue"]=True
+        with patch("ops_cli.ops.health",return_value=("warning","one or more sources overdue")):
+            rendered=ops_cli.markdown(report,{},0).decode("utf-8")
+        self.assertIn("Предупреждение",rendered)
+        self.assertIn("Одна или несколько проверок просрочены",rendered)
+        self.assertIn("future-status / просрочена проверка",rendered)
+        self.assertIn("future-listing",rendered)
 
     def test_watchdog_issue_and_recovery(self):
         sources=[source("a")]

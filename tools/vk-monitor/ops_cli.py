@@ -86,36 +86,77 @@ def timestamp(value):
     return dt.datetime.fromtimestamp(value,dt.timezone.utc).isoformat() if value else "—"
 
 
+# Localize only the human-readable dashboard. The report and watchdog retain
+# their original machine-readable status values and diagnostic codes.
+STATUS_RU = {
+    "unobserved": "Ещё не проверен",
+    "observed": "Проверен",
+    "error": "Ошибка проверки",
+    "unresolved": "Статус не определён",
+    "experimental": "Экспериментальная проверка",
+    "pending-confirmation": "Ожидает подтверждения",
+    "overdue": "Просрочена проверка",
+    "incidents": "Открытые инциденты",
+}
+LISTING_RU = {
+    "listed": "Есть в каталоге",
+    "not-listed": "Не найден в каталоге",
+    "unresolved": "Не удалось определить",
+}
+HEALTH_RU = {
+    "healthy": "Исправен",
+    "warning": "Предупреждение",
+    "critical": "Критическая ошибка",
+}
+HEALTH_REASON_RU = {
+    "heartbeat missing or older than 3 hours": "Нет сигнала активности или он старше 3 часов",
+    "heartbeat older than 90 minutes": "Последний сигнал активности старше 90 минут",
+    "scheduled collection older than 3 hours": "Последняя плановая проверка была более 3 часов назад",
+    "scheduled collection older than 90 minutes": "Последняя плановая проверка была более 90 минут назад",
+    "internal probe exception recorded": "Зафиксирована внутренняя ошибка проверки",
+    "notification queue near capacity": "Очередь уведомлений близка к заполнению",
+    "pending notification delivery stale": "Ожидающие уведомления долго не доставляются",
+    "sources still unobserved after initial 72 hours": "Через 72 часа после первого запуска остались непроверенные источники",
+    "one or more sources overdue": "Одна или несколько проверок просрочены",
+    "monitor heartbeat and checked source freshness normal": "Сигнал активности и актуальность проверенных источников в норме",
+}
+
+
 def markdown(report, manifest, state_bytes):
     level,reason = ops.health(report,report["generated_at"])
-    lines=["# VK Upstream Monitor — status","",
-           "Generated: "+timestamp(report["generated_at"]),
-           "Heartbeat: "+timestamp(report["heartbeat"]),
-           "Last scheduled collection: "+timestamp(report["last_scheduled"]),
-           "Delivery completed: "+timestamp(report["delivered_at"]),
-           f"**{level.upper()}** — {reason}","",
-           f"Sources: {report['total']} · Pending: {report['pending']} · State bytes: {state_bytes}","",
-           "## Source status","","| State | Count |","|---|---:|"]
-    lines += [f"| {k} | {v} |" for k,v in sorted(report["summary"].items())]
+    lines=["# VK Upstream Monitor — состояние мониторинга","",
+           "Отчёт сформирован (UTC): "+timestamp(report["generated_at"]),
+           "Последний сигнал активности (UTC): "+timestamp(report["heartbeat"]),
+           "Последняя плановая проверка (UTC): "+timestamp(report["last_scheduled"]),
+           "Последняя успешная доставка уведомлений (UTC): "+timestamp(report["delivered_at"]),
+           f"**{HEALTH_RU.get(level,level)}** — {HEALTH_REASON_RU.get(reason,reason)}","",
+           f"Источники: {report['total']} · Уведомления в очереди: {report['pending']} · Размер состояния: {state_bytes} байт","",
+           "## Состояние источников","","| Состояние | Количество |","|---|---:|"]
+    lines += [f"| {STATUS_RU.get(k,k)} | {v} |" for k,v in sorted(report["summary"].items())]
+    lines += ["","Просроченные проверки и открытые инциденты учитываются дополнительно к основным состояниям источников."]
     coverage=report.get("legal_coverage",{})
     if coverage.get("total"):
-        lines += ["","## Legal coverage", "", f"Currently verified: {coverage['currently_verified']}/{coverage['total']}; confirmed historical baselines: {coverage['confirmed']}; failed: {coverage['failed']}.", "An infrastructure heartbeat is not evidence that every document is available."]
-    lines += ["","## Operational counters (UTC calendar windows)","","| Days | Probes | Failures | HTTP attempts | Retries | Changes | Incidents | Recoveries | Collection seconds |",
+        lines += ["","## Покрытие юридических документов","",
+                  f"Подтверждены по последнему состоянию: {coverage['currently_verified']}/{coverage['total']}; ранее подтверждённые эталоны: {coverage['confirmed']}; ошибки проверки: {coverage['failed']}.",
+                  "Сигнал активности мониторинга не означает, что все документы доступны."]
+    lines += ["","## Статистика работы (календарные периоды UTC)","",
+              "| Дни | Проверки | Ошибки | HTTP-запросы | Повторные попытки | Изменения | Инциденты | Восстановления | Время сбора, с |",
               "|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for days in ("1","7","30"):
         c=report["periods"][days]
         lines.append("| "+days+" | "+" | ".join(str(c[k]) for k in ops.COUNTERS)+" |")
-    lines += ["","## Source inventory","","| Source | Region | Status | Listing | Version | Checked UTC | Last success UTC | Next due UTC | Error |",
+    lines += ["","## Перечень источников","","| Источник | Регион | Состояние | Наличие в каталоге | Версия | Последняя проверка (UTC) | Последняя успешная проверка (UTC) | Следующая проверка (UTC) | Код ошибки |",
               "|---|---|---|---|---|---|---|---|---|"]
     for r in report["sources"]:
-        lines.append("| "+" | ".join([r["id"],r["region"],r["status"]+(" / overdue" if r["overdue"] else ""),r["listing"],r["version"],timestamp(r["checked_at"]),timestamp(r["last_success"]),timestamp(r["next_due"]),r["failure"]])+" |")
-    lines += ["","## Backups","","| UTC date | SHA-256 | Bytes |","|---|---|---:|"]
+        status=STATUS_RU.get(r["status"],r["status"])+(" / просрочена проверка" if r["overdue"] else "")
+        lines.append("| "+" | ".join([r["id"],r["region"],status,LISTING_RU.get(r["listing"],r["listing"]),r["version"],timestamp(r["checked_at"]),timestamp(r["last_success"]),timestamp(r["next_due"]),r["failure"]])+" |")
+    lines += ["","## Резервные копии состояния","","| Дата (UTC) | SHA-256 | Размер, байт |","|---|---|---:|"]
     for day,meta in sorted(manifest.items(),reverse=True):
         lines.append(f"| {day} | {meta['sha256']} | {meta['bytes']} |")
-    lines += ["","Machine-readable status, history and recent runs: [status.json](status.json).",
-              "Observed catalog status is not proof of installation eligibility.",
-              "Backup retention applies to the current branch tree; Git history may retain earlier objects.",""]
-    return "\n".join(lines).encode()
+    lines += ["","Состояние в машиночитаемом формате, история событий и последние запуски: [status.json](status.json).",
+              "Результат проверки каталога не доказывает возможность установки приложения на конкретное устройство.",
+              "Срок хранения резервных копий применяется к текущему дереву ветки; история Git может сохранять более ранние объекты.",""]
+    return "\n".join(lines).encode("utf-8")
 
 
 def build_tree(path,parent,final=False,now=None):
