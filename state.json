@@ -2,22 +2,65 @@
   "ops": {
     "days": {
       "2026-12-09": {
-        "changes": 0,
-        "failures": 3,
-        "incidents": 0,
-        "probes": 111,
+        "changes": 3,
+        "failures": 6,
+        "incidents": 3,
+        "probes": 147,
         "recoveries": 0,
-        "requests": 133,
+        "requests": 174,
         "retries": 0,
-        "seconds": 140
+        "seconds": 210
       }
     },
     "delivered_at": 1796830417,
     "first_heartbeat": 1796785085,
-    "heartbeat": 1796830415,
-    "history": [],
+    "heartbeat": 1796843859,
+    "history": [
+      {
+        "at": 1796843836,
+        "detail": "legal-browser-document-redirect",
+        "id": "359c1b6282f126d1e34aaf13765ff74b896bf56dae4cec8247d3b41930194c3d",
+        "kind": "availability",
+        "source": "vk-music-legal-license"
+      },
+      {
+        "at": 1796843851,
+        "detail": "legal-document-redirect",
+        "id": "1dcc4bf99cb8ff817c08bdec9fda6ff1c2f15b1df095538222e7e804cb2f4ffd",
+        "kind": "availability",
+        "source": "vk-music-legal-privacy"
+      },
+      {
+        "at": 1796843852,
+        "detail": "legal-document-redirect",
+        "id": "aeb77bcaf8c96a30b57d329b96c282cfefba7d591b1e19251c4f10db71e71787",
+        "kind": "availability",
+        "source": "vk-music-legal-terms"
+      },
+      {
+        "at": 1796843853,
+        "detail": "APP_CATALOG_UNRESOLVED\nSamsung public response code: 9901\nThe response was recognized but listing availability and version are not established.",
+        "id": "26dde460cda309b0d80e01503f234fd61949477d2e19cdcd043ddf73bf17594a",
+        "kind": "change",
+        "source": "vk-galaxy-store-ee"
+      },
+      {
+        "at": 1796843853,
+        "detail": "APP_CATALOG_UNRESOLVED\nSamsung public response code: 9901\nThe response was recognized but listing availability and version are not established.",
+        "id": "e07b30f8054ee1b5aeb8bcb920e8c366d1d47d13342a0cb986073e1ab61db1f0",
+        "kind": "change",
+        "source": "vk-galaxy-store-lt"
+      },
+      {
+        "at": 1796843854,
+        "detail": "APP_CATALOG_UNRESOLVED\nSamsung public response code: 9901\nThe response was recognized but listing availability and version are not established.",
+        "id": "de34b6613099fd8e596132ad485b1ad7547af7c42a0879a95cfd5fdc573eb76e",
+        "kind": "change",
+        "source": "vk-galaxy-store-lv"
+      }
+    ],
     "last_scheduled": 1796830415,
-    "pending": 0,
+    "pending": 6,
     "runs": [
       {
         "at": 1796785085,
@@ -44,10 +87,66 @@
           "retries": 0,
           "seconds": 107
         }
+      },
+      {
+        "at": 1796843859,
+        "counts": {
+          "changes": 3,
+          "failures": 3,
+          "incidents": 3,
+          "probes": 36,
+          "recoveries": 0,
+          "requests": 41,
+          "retries": 0,
+          "seconds": 70
+        }
       }
     ]
   },
-  "pending": [],
+  "pending": [
+    {
+      "detail": "legal-browser-document-redirect",
+      "id": "359c1b6282f126d1e34aaf13765ff74b896bf56dae4cec8247d3b41930194c3d",
+      "kind": "availability",
+      "observed_at": 1796843836,
+      "source": "vk-music-legal-license"
+    },
+    {
+      "detail": "legal-document-redirect",
+      "id": "1dcc4bf99cb8ff817c08bdec9fda6ff1c2f15b1df095538222e7e804cb2f4ffd",
+      "kind": "availability",
+      "observed_at": 1796843851,
+      "source": "vk-music-legal-privacy"
+    },
+    {
+      "detail": "legal-document-redirect",
+      "id": "aeb77bcaf8c96a30b57d329b96c282cfefba7d591b1e19251c4f10db71e71787",
+      "kind": "availability",
+      "observed_at": 1796843852,
+      "source": "vk-music-legal-terms"
+    },
+    {
+      "detail": "APP_CATALOG_UNRESOLVED\nSamsung public response code: 9901\nThe response was recognized but listing availability and version are not established.",
+      "id": "26dde460cda309b0d80e01503f234fd61949477d2e19cdcd043ddf73bf17594a",
+      "kind": "change",
+      "observed_at": 1796843853,
+      "source": "vk-galaxy-store-ee"
+    },
+    {
+      "detail": "APP_CATALOG_UNRESOLVED\nSamsung public response code: 9901\nThe response was recognized but listing availability and version are not established.",
+      "id": "e07b30f8054ee1b5aeb8bcb920e8c366d1d47d13342a0cb986073e1ab61db1f0",
+      "kind": "change",
+      "observed_at": 1796843853,
+      "source": "vk-galaxy-store-lt"
+    },
+    {
+      "detail": "APP_CATALOG_UNRESOLVED\nSamsung public response code: 9901\nThe response was recognized but listing availability and version are not established.",
+      "id": "de34b6613099fd8e596132ad485b1ad7547af7c42a0879a95cfd5fdc573eb76e",
+      "kind": "change",
+      "observed_at": 1796843854,
+      "source": "vk-galaxy-store-lv"
+    }
+  ],
   "sources": {
     "vk-android-releases": {
       "baseline": {
@@ -2455,13 +2554,15 @@
       "stable_since": 1796830410
     },
     "vk-galaxy-store-ee": {
-      "candidate": {
+      "baseline": {
         "catalog_error": "9901",
         "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
         "listing": "unresolved"
       },
-      "checked_at": 1796830411,
-      "last_success": 1796830411
+      "checked_at": 1796843853,
+      "last_success": 1796843853,
+      "sequence": 1,
+      "stable_since": 1796843853
     },
     "vk-galaxy-store-ge": {
       "baseline": {
@@ -2492,22 +2593,26 @@
       "stable_since": 1796830412
     },
     "vk-galaxy-store-lt": {
-      "candidate": {
+      "baseline": {
         "catalog_error": "9901",
         "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
         "listing": "unresolved"
       },
-      "checked_at": 1796830412,
-      "last_success": 1796830412
+      "checked_at": 1796843853,
+      "last_success": 1796843853,
+      "sequence": 1,
+      "stable_since": 1796843853
     },
     "vk-galaxy-store-lv": {
-      "candidate": {
+      "baseline": {
         "catalog_error": "9901",
         "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
         "listing": "unresolved"
       },
-      "checked_at": 1796830412,
-      "last_success": 1796830412
+      "checked_at": 1796843854,
+      "last_success": 1796843854,
+      "sequence": 1,
+      "stable_since": 1796843854
     },
     "vk-galaxy-store-md": {
       "baseline": {
@@ -2526,6 +2631,34 @@
       },
       "checked_at": 1796830413,
       "last_success": 1796830413
+    },
+    "vk-galaxy-store-tm": {
+      "baseline": {
+        "catalog_error": "9901",
+        "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
+        "listing": "unresolved"
+      },
+      "checked_at": 1796843854,
+      "last_success": 1796843854
+    },
+    "vk-galaxy-store-ua": {
+      "baseline": {
+        "developer_sha256": "979d2436cbbf88831105f3a787e28a23e21e6f95d0cc0db8cdbfb1410df928d0",
+        "listing": "listed",
+        "version": "10.1"
+      },
+      "checked_at": 1796843854,
+      "last_success": 1796843854,
+      "stable_since": 1796843854
+    },
+    "vk-galaxy-store-uz": {
+      "baseline": {
+        "catalog_error": "9901",
+        "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
+        "listing": "unresolved"
+      },
+      "checked_at": 1796843855,
+      "last_success": 1796843855
     },
     "vk-google-play-ad": {
       "baseline": {
@@ -2579,6 +2712,14 @@
       "last_success": 1796830414,
       "stable_since": 1796830414
     },
+    "vk-google-play-am": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796843855,
+      "last_success": 1796843855,
+      "stable_since": 1796843855
+    },
     "vk-google-play-ao": {
       "baseline": {
         "listing": "not-listed"
@@ -2630,6 +2771,186 @@
       "checked_at": 1796830415,
       "last_success": 1796830415,
       "stable_since": 1796830415
+    },
+    "vk-google-play-aw": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796843855,
+      "last_success": 1796843855,
+      "stable_since": 1796843855
+    },
+    "vk-google-play-ax": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796843856,
+      "last_success": 1796843856,
+      "stable_since": 1796843856
+    },
+    "vk-google-play-az": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796843856,
+      "last_success": 1796843856,
+      "stable_since": 1796843856
+    },
+    "vk-google-play-ba": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796843856,
+      "last_success": 1796843856,
+      "stable_since": 1796843856
+    },
+    "vk-google-play-bb": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796843856,
+      "last_success": 1796843856,
+      "stable_since": 1796843856
+    },
+    "vk-google-play-bd": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796843856,
+      "last_success": 1796843856,
+      "stable_since": 1796843856
+    },
+    "vk-google-play-be": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796843856,
+      "last_success": 1796843856,
+      "stable_since": 1796843856
+    },
+    "vk-google-play-bf": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796843857,
+      "last_success": 1796843857,
+      "stable_since": 1796843857
+    },
+    "vk-google-play-bg": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796843857,
+      "last_success": 1796843857,
+      "stable_since": 1796843857
+    },
+    "vk-google-play-bh": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796843857,
+      "last_success": 1796843857,
+      "stable_since": 1796843857
+    },
+    "vk-google-play-bi": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796843857,
+      "last_success": 1796843857,
+      "stable_since": 1796843857
+    },
+    "vk-google-play-bj": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796843857,
+      "last_success": 1796843857,
+      "stable_since": 1796843857
+    },
+    "vk-google-play-bl": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796843857,
+      "last_success": 1796843857,
+      "stable_since": 1796843857
+    },
+    "vk-google-play-bm": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796843857,
+      "last_success": 1796843857,
+      "stable_since": 1796843857
+    },
+    "vk-google-play-bn": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796843857,
+      "last_success": 1796843857,
+      "stable_since": 1796843857
+    },
+    "vk-google-play-bo": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796843858,
+      "last_success": 1796843858,
+      "stable_since": 1796843858
+    },
+    "vk-google-play-bq": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796843858,
+      "last_success": 1796843858,
+      "stable_since": 1796843858
+    },
+    "vk-google-play-br": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796843858,
+      "last_success": 1796843858,
+      "stable_since": 1796843858
+    },
+    "vk-google-play-bs": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796843859,
+      "last_success": 1796843859,
+      "stable_since": 1796843859
+    },
+    "vk-google-play-bt": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796843859,
+      "last_success": 1796843859,
+      "stable_since": 1796843859
+    },
+    "vk-google-play-bv": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796843859,
+      "last_success": 1796843859,
+      "stable_since": 1796843859
     },
     "vk-google-play-ru": {
       "baseline": {
@@ -2846,7 +3167,7 @@
       "stable_since": 1796830334
     },
     "vk-id-legal-privacy": {
-      "candidate": {
+      "baseline": {
         "blocks": [
           {
             "clause": "",
@@ -3750,11 +4071,12 @@
         ],
         "document_sha256": "c118d40077b85e1710f859388fdf248cfc7561b654226d0074e9aac517eeb4e1"
       },
-      "checked_at": 1796830381,
-      "last_success": 1796830381
+      "checked_at": 1796843828,
+      "last_success": 1796843828,
+      "stable_since": 1796843828
     },
     "vk-id-legal-terms": {
-      "candidate": {
+      "baseline": {
         "blocks": [
           {
             "clause": "",
@@ -4597,8 +4919,9 @@
         ],
         "document_sha256": "2c74c3a8ac7c43c778a3e1789439bb3fe46916d7219b121a7c9caa8e0e84e8c1"
       },
-      "checked_at": 1796830372,
-      "last_success": 1796830372
+      "checked_at": 1796843821,
+      "last_success": 1796843821,
+      "stable_since": 1796843821
     },
     "vk-id-sdk": {
       "baseline": {
@@ -4695,7 +5018,7 @@
       "stable_since": 1796830333
     },
     "vk-legal-privacy": {
-      "candidate": {
+      "baseline": {
         "blocks": [
           {
             "clause": "",
@@ -5461,11 +5784,12 @@
         ],
         "document_sha256": "2a8c47b62f71e58ea11ad99a76aebb9bf115f9dd228a121b158fef502a77cade"
       },
-      "checked_at": 1796830358,
-      "last_success": 1796830358
+      "checked_at": 1796843808,
+      "last_success": 1796843808,
+      "stable_since": 1796843808
     },
     "vk-legal-terms": {
-      "candidate": {
+      "baseline": {
         "blocks": [
           {
             "clause": "",
@@ -6490,8 +6814,9 @@
         ],
         "document_sha256": "0f8d92023a9437e2427b2167a39abce9bab1e8bbcd48f45e3154753c8c07a0fe"
       },
-      "checked_at": 1796830337,
-      "last_success": 1796830337
+      "checked_at": 1796843791,
+      "last_success": 1796843791,
+      "stable_since": 1796843791
     },
     "vk-login": {
       "baseline": {
@@ -6711,19 +7036,25 @@
       "stable_since": 1796830336
     },
     "vk-music-legal-license": {
-      "checked_at": 1796830390,
+      "checked_at": 1796843836,
       "failure": "legal-browser-document-redirect",
-      "failure_count": 1
+      "failure_count": 2,
+      "incident": "legal-browser-document-redirect",
+      "sequence": 1
     },
     "vk-music-legal-privacy": {
-      "checked_at": 1796830405,
+      "checked_at": 1796843851,
       "failure": "legal-document-redirect",
-      "failure_count": 1
+      "failure_count": 2,
+      "incident": "legal-document-redirect",
+      "sequence": 1
     },
     "vk-music-legal-terms": {
-      "checked_at": 1796830407,
+      "checked_at": 1796843852,
       "failure": "legal-document-redirect",
-      "failure_count": 1
+      "failure_count": 2,
+      "incident": "legal-document-redirect",
+      "sequence": 1
     },
     "vk-music-rustore": {
       "baseline": {
@@ -6741,7 +7072,7 @@
       "stable_since": 1796830321
     },
     "vk-rules": {
-      "candidate": {
+      "baseline": {
         "blocks": [
           {
             "clause": "",
@@ -7417,8 +7748,9 @@
         ],
         "document_sha256": "1483c7da32c7242e6118eff84d9fbe590302a1954f755db115c2cbfa2fbd6854"
       },
-      "checked_at": 1796830314,
-      "last_success": 1796830314
+      "checked_at": 1796843789,
+      "last_success": 1796843789,
+      "stable_since": 1796843789
     },
     "vk-rustore": {
       "baseline": {
