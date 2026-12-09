@@ -12,7 +12,7 @@
         "seconds": 210
       }
     },
-    "delivered_at": 1796830417,
+    "delivered_at": 1796843868,
     "first_heartbeat": 1796785085,
     "heartbeat": 1796843859,
     "history": [
@@ -60,7 +60,7 @@
       }
     ],
     "last_scheduled": 1796830415,
-    "pending": 6,
+    "pending": 0,
     "runs": [
       {
         "at": 1796785085,
@@ -103,50 +103,7 @@
       }
     ]
   },
-  "pending": [
-    {
-      "detail": "legal-browser-document-redirect",
-      "id": "359c1b6282f126d1e34aaf13765ff74b896bf56dae4cec8247d3b41930194c3d",
-      "kind": "availability",
-      "observed_at": 1796843836,
-      "source": "vk-music-legal-license"
-    },
-    {
-      "detail": "legal-document-redirect",
-      "id": "1dcc4bf99cb8ff817c08bdec9fda6ff1c2f15b1df095538222e7e804cb2f4ffd",
-      "kind": "availability",
-      "observed_at": 1796843851,
-      "source": "vk-music-legal-privacy"
-    },
-    {
-      "detail": "legal-document-redirect",
-      "id": "aeb77bcaf8c96a30b57d329b96c282cfefba7d591b1e19251c4f10db71e71787",
-      "kind": "availability",
-      "observed_at": 1796843852,
-      "source": "vk-music-legal-terms"
-    },
-    {
-      "detail": "APP_CATALOG_UNRESOLVED\nSamsung public response code: 9901\nThe response was recognized but listing availability and version are not established.",
-      "id": "26dde460cda309b0d80e01503f234fd61949477d2e19cdcd043ddf73bf17594a",
-      "kind": "change",
-      "observed_at": 1796843853,
-      "source": "vk-galaxy-store-ee"
-    },
-    {
-      "detail": "APP_CATALOG_UNRESOLVED\nSamsung public response code: 9901\nThe response was recognized but listing availability and version are not established.",
-      "id": "e07b30f8054ee1b5aeb8bcb920e8c366d1d47d13342a0cb986073e1ab61db1f0",
-      "kind": "change",
-      "observed_at": 1796843853,
-      "source": "vk-galaxy-store-lt"
-    },
-    {
-      "detail": "APP_CATALOG_UNRESOLVED\nSamsung public response code: 9901\nThe response was recognized but listing availability and version are not established.",
-      "id": "de34b6613099fd8e596132ad485b1ad7547af7c42a0879a95cfd5fdc573eb76e",
-      "kind": "change",
-      "observed_at": 1796843854,
-      "source": "vk-galaxy-store-lv"
-    }
-  ],
+  "pending": [],
   "sources": {
     "vk-android-releases": {
       "baseline": {
