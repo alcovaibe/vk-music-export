@@ -211,6 +211,31 @@ class PlaybackDeviceTest {
         ui.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         assertNotNull(PlaybackRuntime.service)
     }
+    @Test fun taskRemovalStopsActivePlaybackAndNotificationButRetainsHistory()=fixture {rows->
+        start(rows)
+        val manager=app.getSystemService(NotificationManager::class.java)
+        ui.waitUntil(10000){manager.activeNotifications.any{it.notification.extras.containsKey(Notification.EXTRA_MEDIA_SESSION)}}
+        ui.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        assertTrue("Backgrounding must not stop music",PlaybackRuntime.state.value.playing)
+        inst.runOnMainSync {
+            val service=checkNotNull(PlaybackRuntime.service)
+            service.onTaskRemoved(android.content.Intent(app,MainActivity::class.java))
+        }
+        ui.waitUntil(10000){PlaybackRuntime.service==null&&manager.activeNotifications.none{it.notification.extras.containsKey(Notification.EXTRA_MEDIA_SESSION)}}
+        val stopped=PlaybackRuntime.state.value
+        assertFalse(stopped.playing);assertFalse(stopped.playWhenReady);assertFalse(stopped.buffering)
+        assertEquals(rows,stopped.entries)
+        runBlocking(Dispatchers.IO){withTimeout(15000){PlaybackRuntime.flushHistory()}}
+        val checkpoint=PlaybackHistoryStore(app).use{checkNotNull(it.read())}
+        assertEquals(stopped.index,checkpoint.cursor.index)
+        assertEquals(stopped.positionMs,checkpoint.cursor.positionMs)
+        ui.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        assertNull(PlaybackRuntime.service)
+        assertFalse(PlaybackRuntime.state.value.playWhenReady)
+        ui.runOnUiThread{PlaybackRuntime.toggle(app)}
+        ui.waitUntil(20000){PlaybackRuntime.state.value.playing&&PlaybackRuntime.service!=null}
+        assertEquals(stopped.index,PlaybackRuntime.state.value.index)
+    }
     @Test fun seekPreviousNextShuffleAndRepeatControlTheServicePlayer()=fixture {rows->
         start(rows)
         ui.runOnUiThread{PlaybackRuntime.toggle(app);PlaybackRuntime.seek(500)}

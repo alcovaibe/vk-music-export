@@ -39,6 +39,7 @@ class MusicPlaybackService : MediaSessionService() {
     private var notificationId=nextNotificationId()
     private val retiredNotificationIds=mutableSetOf<Int>()
     private var destroyed=false
+    private var taskRemoved=false
     private var keepIdleNotification=false
     private companion object {
         const val NOTIFICATION_STOP="app.alcovaibe.vkmusicexport.STOP_PLAYBACK_NOTIFICATION"
@@ -85,7 +86,7 @@ class MusicPlaybackService : MediaSessionService() {
                 actions: MediaNotification.ActionFactory,callback: MediaNotification.Provider.Callback): MediaNotification {
                 val generation=notificationId
                 val notification=notificationProvider.createNotification(session,buttons,actions) {changed->
-                    if(!destroyed&&notificationId==generation)callback.onNotificationChanged(scopedNotification(changed,generation))
+                    if(!destroyed&&!taskRemoved&&notificationId==generation)callback.onNotificationChanged(scopedNotification(changed,generation))
                 }
                 return scopedNotification(notification,generation)
             }
@@ -199,6 +200,7 @@ class MusicPlaybackService : MediaSessionService() {
         }
     }
     override fun onUpdateNotificationAsync(session: MediaSession,startInForegroundRequired: Boolean): ListenableFuture<Void?> {
+        if(taskRemoved)return Futures.immediateFuture<Void?>(null)
         val update=super.onUpdateNotificationAsync(session,startInForegroundRequired)
         if(retiredNotificationIds.isNotEmpty())update.addListener({
             if(!destroyed&&retiredNotificationIds.isNotEmpty()) {
@@ -213,6 +215,7 @@ class MusicPlaybackService : MediaSessionService() {
     }
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo)=mediaSession
     override fun onStartCommand(intent: Intent?,flags: Int,startId: Int): Int {
+        if(taskRemoved){stopSelf(startId);return START_NOT_STICKY}
         Diagnostics.event("playback_service_command",mapOf("command" to when(intent?.action){
             PlaybackRuntime.START->"queue_start";NOTIFICATION_STOP->"notification_stop";Intent.ACTION_MEDIA_BUTTON->"media_button";else->"other"
         }))
@@ -450,6 +453,28 @@ class MusicPlaybackService : MediaSessionService() {
     internal fun shuffle(){player.shuffleModeEnabled=!player.shuffleModeEnabled;publish(refreshOrder=true,forceCheckpoint=true)}
     internal fun repeat(){player.repeatMode=when(player.repeatMode){Player.REPEAT_MODE_OFF->Player.REPEAT_MODE_ALL;Player.REPEAT_MODE_ALL->Player.REPEAT_MODE_ONE;else->Player.REPEAT_MODE_OFF};publish()}
     internal fun stopPlayback(){serial++;queueId=null;pendingOrder=null;entries=emptyList();artWork?.cancel();player.stop();player.clearMediaItems();stopSelf()}
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if(taskRemoved||destroyed)return
+        taskRemoved=true
+        Diagnostics.event("playback_task_removed")
+        trace{"task-removed"}
+        // Cancel queued starts/resumptions, but retain the last listening checkpoint.
+        PlaybackRuntime.cancelPendingForTaskRemoval(this)
+        player.pause()
+        publish(forceCheckpoint=true)
+        // Do not let timeline clearing or destruction overwrite the saved position.
+        serial++;queueId=null;pendingOrder=null;entries=emptyList()
+        scope.cancel();artWork?.cancel()
+        player.stop();player.clearMediaItems()
+        // Disconnect controllers as well as removing the foreground notification.
+        // Media3's default onTaskRemoved deliberately keeps an active player alive.
+        mediaSession?.release();mediaSession=null
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        val manager=getSystemService(NotificationManager::class.java)
+        manager.cancel(notificationId)
+        retiredNotificationIds.forEach(manager::cancel)
+        pauseAllPlayersAndStopSelf()
+    }
     override fun onDestroy() {
         Diagnostics.event("playback_service_destroyed")
         destroyed=true
