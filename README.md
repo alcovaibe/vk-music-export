@@ -1,12 +1,12 @@
 # VK Upstream Monitor — status
 
-Generated: 2026-12-09T02:58:05+00:00
+Generated: 2026-12-09T02:58:07+00:00
 Heartbeat: 2026-12-09T02:58:05+00:00
 Last scheduled collection: —
-Delivery completed: —
+Delivery completed: 2026-12-09T02:58:07+00:00
 **HEALTHY** — monitor heartbeat and checked source freshness normal
 
-Sources: 629 · Pending: 0 · State bytes: 257700
+Sources: 629 · Pending: 0 · State bytes: 257709
 
 ## Source status
 
@@ -667,6 +667,7 @@ An infrastructure heartbeat is not evidence that every document is available.
 
 | UTC date | SHA-256 | Bytes |
 |---|---|---:|
+| 2026-12-09 | 452691da8a8591d376ae3a13a2180307f9b1f82fbca8d54d431095d7da891353 | 257709 |
 
 Machine-readable status, history and recent runs: [status.json](status.json).
 Observed catalog status is not proof of installation eligibility.
