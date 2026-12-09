@@ -149,6 +149,10 @@ internal object PlaybackRuntime {
         }
     }
     fun repeat(){if(service?.hasQueue==true)service?.repeat()else restored?.let{updatePaused(it.copy(cursor=it.cursor.copy(repeat=when(it.cursor.repeat){0->2;2->1;else->0})))}}
+    internal fun cancelPendingForTaskRemoval(owner: MusicPlaybackService) {
+        if(service!==owner)return
+        generation++;pending=null;expanded.value=false
+    }
     fun stop(){Diagnostics.button("playback_stop");generation++;pending=null;restored=null;service?.stopPlayback();expanded.value=false;mutable.value=PlaybackState();history?.save(null)}
     fun stopOnline() {
         generation++ // Also fences a cold asynchronous restore during login/logout.
