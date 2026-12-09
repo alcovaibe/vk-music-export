@@ -127,7 +127,11 @@ def markdown(report, manifest, state_bytes):
     lines=["# VK Upstream Monitor — состояние мониторинга","",
            "Отчёт сформирован (UTC): "+timestamp(report["generated_at"]),
            "Последний сигнал активности (UTC): "+timestamp(report["heartbeat"]),
-           "Последняя плановая проверка (UTC): "+timestamp(report["last_scheduled"]),
+           "Последняя автоматическая проверка (UTC): "+timestamp(report["last_scheduled"]),
+           "Последняя проверка GitHub Cron (UTC): "+timestamp(report.get("last_github_scheduled",0)),
+           "Последняя проверка Cloudflare (UTC): "+timestamp(report.get("last_cloudflare_scheduled",0)),
+           "Последняя ручная проверка (UTC): "+timestamp(report.get("last_manual",0)),
+           "Источник последнего сбора: "+report.get("last_trigger","unknown"),
            "Последняя успешная доставка уведомлений (UTC): "+timestamp(report["delivered_at"]),
            f"**{HEALTH_RU.get(level,level)}** — {HEALTH_REASON_RU.get(reason,reason)}","",
            f"Источники: {report['total']} · Уведомления в очереди: {report['pending']} · Размер состояния: {state_bytes} байт","",
@@ -182,6 +186,7 @@ def build_tree(path,parent,final=False,now=None):
     status["state_bytes"]=len(raw)
     status["backups"]=manifest
     additions["status.json"]=encoded(status)
+    additions["scheduler.json"]=encoded({k:status[k] for k in ("heartbeat","last_scheduled","last_github_scheduled","last_cloudflare_scheduled","last_manual","last_trigger")})
     additions["README.md"]=markdown(status,manifest,len(raw))
     with tempfile.TemporaryDirectory() as temp:
         env={**os.environ,"GIT_INDEX_FILE":str(Path(temp)/"index")}

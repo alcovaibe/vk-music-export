@@ -13,7 +13,7 @@ on:
         description: Monitor mode (manual scans are bounded batches)
         type: choice
         default: all
-        options: [all, api, sdk, stores, google-play, region, source, legal, legal-audit, diagnostics, backup, restore]
+        options: [all, api, sdk, stores, google-play, region, source, legal, legal-audit, diagnostics, backup, restore, fallback]
       target:
         description: Region ISO2, source ID, or backup UTC date for restore
         type: string
@@ -33,6 +33,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tools/vk-monitor -p 'test_*.py'
+      - run: node --test tools/vk-monitor/cloudflare/scheduler.test.mjs
   store-live-probe:
     needs: tests
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
@@ -110,7 +111,30 @@ jobs:
           persist-credentials: false
       - name: Load state
         run: bash tools/vk-monitor/state_branch.sh load
+      - name: Authorize fallback and recheck freshness under the state lock
+        id: gate
+        env:
+          MODE: ${{ inputs.mode }}
+          FALLBACK_ACTOR: ${{ vars.VK_MONITOR_FALLBACK_ACTOR }}
+        run: |
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          if [[ "$MODE" == fallback ]]; then
+            if [[ -z "$FALLBACK_ACTOR" || "$GITHUB_ACTOR" != "$FALLBACK_ACTOR" ]]; then
+              echo "::error::Fallback requires the configured GitHub App actor"
+              exit 1
+            fi
+            python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, time
+          from pathlib import Path
+          path = Path(os.environ["RUNNER_TEMP"]) / "vk-monitor-state.json"
+          if path.exists():
+              last = json.loads(path.read_text()) .get("ops", {}).get("last_scheduled", 0)
+              if last and time.time() - last < 3600:
+                  print("skip=true")
+          PY
+          fi
       - name: Collect public signals without write credentials
+        if: steps.gate.outputs.skip != 'true'
         shell: bash
         env:
           MODE: ${{ inputs.mode }}
@@ -122,23 +146,24 @@ jobs:
             diagnostics) python3 tools/vk-monitor/ops_cli.py diagnostics --state "$state" ;;
             backup) test -f "$state" ;;
             restore) python3 tools/vk-monitor/ops_cli.py restore --state "$state" --parent "$(cat "$RUNNER_TEMP/vk-monitor-parent")" --date "$TARGET" --sha256 "$RESTORE_SHA" ;;
-            scheduled) python3 tools/vk-monitor/monitor.py --state "$state" --regional-budget 12 --world-budget 12 ;;
+            scheduled) python3 tools/vk-monitor/monitor.py --state "$state" --regional-budget 12 --world-budget 12 --trigger github ;;
+            fallback) python3 tools/vk-monitor/monitor.py --state "$state" --regional-budget 12 --world-budget 12 --trigger cloudflare ;;
             *) python3 tools/vk-monitor/monitor.py --state "$state" --force --mode "$MODE" --target "$TARGET" ;;
           esac
       - name: Persist pending events before sending
-        if: inputs.mode != 'diagnostics'
+        if: steps.gate.outputs.skip != 'true' && inputs.mode != 'diagnostics'
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash tools/vk-monitor/state_branch.sh save
       - name: Deliver pending GitHub Issues
-        if: inputs.mode != 'diagnostics' && inputs.mode != 'backup'
+        if: steps.gate.outputs.skip != 'true' && inputs.mode != 'diagnostics' && inputs.mode != 'backup'
         id: deliver
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/vk-monitor-state.json" --deliver
       - name: Persist delivery results
-        if: inputs.mode != 'diagnostics'
+        if: steps.gate.outputs.skip != 'true' && inputs.mode != 'diagnostics'
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash tools/vk-monitor/state_branch.sh save final

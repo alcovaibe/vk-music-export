@@ -446,7 +446,7 @@ def observe_source(source):
                 raise Unavailable(str(browser_error)) from None
 
 
-def run(state_path, force, dry_run, stores_only=False, core_only=False, regional_shard=None, regional_budget=None, world_shard=None, world_budget=None, mode="scheduled", target="", ci_probe=False):
+def run(state_path, force, dry_run, stores_only=False, core_only=False, regional_shard=None, regional_budget=None, world_shard=None, world_budget=None, mode="scheduled", target="", ci_probe=False, trigger=None):
     sources = load_config()
     state = state_store.load(state_path, sources)
     all_available = True
@@ -548,7 +548,7 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
     if not dry_run:
         ended = int(time.time())
         counts.update(requests=net.REQUESTS, retries=net.RETRIES, seconds=max(0, ended-started))
-        operations.record_run(state, started, ended, counts, [e for e in state["pending"] if e["id"] not in initial_ids], scheduled=mode == "scheduled")
+        operations.record_run(state, started, ended, counts, [e for e in state["pending"] if e["id"] not in initial_ids], scheduled=mode == "scheduled", trigger=trigger)
         state_store.save(state_path, state, sources)
     if ci_probe:
         probe_report.publish(selected,outcomes)
@@ -656,14 +656,17 @@ if __name__ == "__main__":
     cli.add_argument("--world-budget", type=int, choices=range(1, 25))
     cli.add_argument("--mode", choices=("scheduled","all","api","sdk","stores","google-play","region","source","legal"), default="scheduled")
     cli.add_argument("--target", default="")
+    cli.add_argument("--trigger", choices=("github", "cloudflare"), help="Origin of a bounded automatic collection")
     cli.add_argument("--deliver", action="store_true", help="Deliver persisted pending events, no probing")
     args = cli.parse_args()
     if args.deliver:
-        if args.force or args.dry_run or args.stores_only or args.require_all or args.ci_probe or args.core_only or args.regional_shard is not None or args.regional_budget is not None or args.world_shard is not None or args.world_budget is not None or args.mode != "scheduled" or args.target:
+        if args.force or args.dry_run or args.stores_only or args.require_all or args.ci_probe or args.core_only or args.regional_shard is not None or args.regional_budget is not None or args.world_shard is not None or args.world_budget is not None or args.mode != "scheduled" or args.target or args.trigger:
             cli.error("--deliver cannot be combined with probe flags")
         if not deliver(args.state):
             raise SystemExit("Some issue events remain queued")
     else:
+        if args.trigger and (args.mode != "scheduled" or args.force or args.dry_run):
+            cli.error("--trigger requires a normal automatic collection")
         if (args.require_all or args.ci_probe) and not (args.dry_run and args.force):
             cli.error("Coverage policies require --dry-run --force")
         if args.stores_only and not args.dry_run:
@@ -674,6 +677,6 @@ if __name__ == "__main__":
             cli.error("--regional-shard requires --dry-run")
         if args.world_shard is not None and (not args.dry_run or args.core_only or args.regional_shard is not None):
             cli.error("--world-shard requires an exclusive dry run")
-        available = run(args.state, args.force, args.dry_run, args.stores_only, args.core_only, args.regional_shard, args.regional_budget, args.world_shard, args.world_budget, args.mode, args.target, args.ci_probe)
+        available = run(args.state, args.force, args.dry_run, args.stores_only, args.core_only, args.regional_shard, args.regional_budget, args.world_shard, args.world_budget, args.mode, args.target, args.ci_probe, args.trigger)
         if args.require_all and not available:
             raise SystemExit("One or more public sources could not be verified")
