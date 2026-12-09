@@ -1,674 +1,679 @@
-# VK Upstream Monitor — status
+# VK Upstream Monitor — состояние мониторинга
 
-Generated: 2026-12-09T02:58:07+00:00
-Heartbeat: 2026-12-09T02:58:05+00:00
-Last scheduled collection: —
-Delivery completed: 2026-12-09T02:58:07+00:00
-**HEALTHY** — monitor heartbeat and checked source freshness normal
+Отчёт сформирован (UTC): 2026-12-09T15:33:35+00:00
+Последний сигнал активности (UTC): 2026-12-09T15:33:35+00:00
+Последняя плановая проверка (UTC): 2026-12-09T15:33:35+00:00
+Последняя успешная доставка уведомлений (UTC): 2026-12-09T02:58:07+00:00
+**Исправен** — Сигнал активности и актуальность проверенных источников в норме
 
-Sources: 629 · Pending: 0 · State bytes: 257709
+Источники: 629 · Уведомления в очереди: 0 · Размер состояния: 439895 байт
 
-## Source status
+## Состояние источников
 
-| State | Count |
+| Состояние | Количество |
 |---|---:|
-| experimental | 14 |
-| observed | 22 |
-| unobserved | 593 |
+| Ошибка проверки | 3 |
+| Экспериментальная проверка | 14 |
+| Проверен | 71 |
+| Ожидает подтверждения | 8 |
+| Ещё не проверен | 527 |
+| Статус не определён | 6 |
 
-## Legal coverage
+Просроченные проверки и открытые инциденты учитываются дополнительно к основным состояниям источников.
 
-Currently verified: 0/8; confirmed historical baselines: 0; failed: 0.
-An infrastructure heartbeat is not evidence that every document is available.
+## Покрытие юридических документов
 
-## Operational counters (UTC calendar windows)
+Подтверждены по последнему состоянию: 0/8; ранее подтверждённые эталоны: 0; ошибки проверки: 3.
+Сигнал активности мониторинга не означает, что все документы доступны.
 
-| Days | Probes | Failures | HTTP attempts | Retries | Changes | Incidents | Recoveries | Collection seconds |
+## Статистика работы (календарные периоды UTC)
+
+| Дни | Проверки | Ошибки | HTTP-запросы | Повторные попытки | Изменения | Инциденты | Восстановления | Время сбора, с |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 36 | 0 | 51 | 0 | 0 | 0 | 0 | 33 |
-| 7 | 36 | 0 | 51 | 0 | 0 | 0 | 0 | 33 |
-| 30 | 36 | 0 | 51 | 0 | 0 | 0 | 0 | 33 |
+| 1 | 111 | 3 | 133 | 0 | 0 | 0 | 0 | 140 |
+| 7 | 111 | 3 | 133 | 0 | 0 | 0 | 0 | 140 |
+| 30 | 111 | 3 | 133 | 0 | 0 | 0 | 0 | 140 |
 
-## Source inventory
+## Перечень источников
 
-| Source | Region | Status | Listing | Version | Checked UTC | Last success UTC | Next due UTC | Error |
+| Источник | Регион | Состояние | Наличие в каталоге | Версия | Последняя проверка (UTC) | Последняя успешная проверка (UTC) | Следующая проверка (UTC) | Код ошибки |
 |---|---|---|---|---|---|---|---|---|
-| vk-api-contract |  | observed |  |  | 2026-12-09T02:57:34+00:00 | 2026-12-09T02:57:34+00:00 | 2026-12-09T03:27:34+00:00 |  |
-| vk-login |  | unobserved |  |  | — | — | — |  |
-| vk-id |  | unobserved |  |  | — | — | — |  |
-| vk-api-schema |  | observed |  |  | 2026-12-09T02:57:38+00:00 | 2026-12-09T02:57:38+00:00 | 2026-12-09T03:57:38+00:00 |  |
-| vk-id-sdk |  | unobserved |  |  | — | — | — |  |
-| vk-android-sdk |  | observed |  |  | 2026-12-09T02:57:33+00:00 | 2026-12-09T02:57:33+00:00 | 2026-12-09T08:57:33+00:00 |  |
-| vk-api-docs |  | observed |  |  | 2026-12-09T02:57:35+00:00 | 2026-12-09T02:57:35+00:00 | 2026-12-09T08:57:35+00:00 |  |
-| vk-rules |  | unobserved |  |  | — | — | — |  |
-| vk-rustore |  | unobserved |  |  | — | — | — |  |
-| vk-appgallery |  | observed |  | 10.1 | 2026-12-09T02:57:38+00:00 | 2026-12-09T02:57:38+00:00 | 2026-12-09T03:57:38+00:00 |  |
-| vk-galaxy-store |  | unobserved |  |  | — | — | — |  |
-| vk-music-rustore |  | unobserved |  |  | — | — | — |  |
-| vk-music-appgallery |  | unobserved |  |  | — | — | — |  |
-| vk-music-galaxy-store |  | unobserved |  |  | — | — | — |  |
-| vk-method-friends-get |  | unobserved |  |  | — | — | — |  |
-| vk-method-audio-get |  | unobserved |  |  | — | — | — |  |
-| vk-method-audio-getbyid |  | unobserved |  |  | — | — | — |  |
-| vk-method-audio-search |  | unobserved |  |  | — | — | — |  |
-| vk-method-audio-getplaylists |  | unobserved |  |  | — | — | — |  |
-| vk-method-audio-getplaylistbyid |  | unobserved |  |  | — | — | — |  |
-| vk-method-audio-getaudiosbyartist |  | unobserved |  |  | — | — | — |  |
-| vk-method-audio-getfollowedartists |  | unobserved |  |  | — | — | — |  |
-| vk-method-catalog-getaudio |  | unobserved |  |  | — | — | — |  |
-| vk-method-catalog-getaudioartist |  | unobserved |  |  | — | — | — |  |
-| vk-method-catalog-getsection |  | unobserved |  |  | — | — | — |  |
-| vk-method-catalog-getblockitems |  | unobserved |  |  | — | — | — |  |
-| vk-contract-users |  | unobserved |  |  | — | — | — |  |
-| vk-contract-friends |  | unobserved |  |  | — | — | — |  |
-| vk-contract-auth |  | unobserved |  |  | — | — | — |  |
-| vk-id-web-sdk |  | unobserved |  |  | — | — | — |  |
-| vk-id-web-tree |  | unobserved |  |  | — | — | — |  |
-| vk-id-web-releases |  | unobserved |  |  | — | — | — |  |
-| vk-id-android-tree |  | unobserved |  |  | — | — | — |  |
-| vk-id-android-releases |  | unobserved |  |  | — | — | — |  |
-| vk-android-tree |  | observed |  |  | 2026-12-09T02:57:33+00:00 | 2026-12-09T02:57:33+00:00 | 2026-12-09T08:57:33+00:00 |  |
-| vk-android-releases |  | observed |  |  | 2026-12-09T02:57:32+00:00 | 2026-12-09T02:57:32+00:00 | 2026-12-09T08:57:32+00:00 |  |
-| vk-google-play-ru | RU | unobserved |  |  | — | — | — |  |
-| vk-apple-ru | RU | observed | not-listed |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T08:58:04+00:00 |  |
-| vk-google-play-us | US | unobserved |  |  | — | — | — |  |
-| vk-apple-us | US | observed | not-listed |  | 2026-12-09T02:58:05+00:00 | 2026-12-09T02:58:05+00:00 | 2026-12-09T08:58:05+00:00 |  |
-| vk-music-google-play-ru | RU | unobserved |  |  | — | — | — |  |
-| vk-music-apple-ru | RU | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-us | US | unobserved |  |  | — | — | — |  |
-| vk-music-apple-us | US | unobserved |  |  | — | — | — |  |
-| vk-google-play-am | AM | unobserved |  |  | — | — | — |  |
-| vk-apple-am | AM | observed | not-listed |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
-| vk-galaxy-store-am | AM | unobserved |  |  | — | — | — |  |
-| vk-appgallery-am | AM | experimental | listed | 10.1 | 2026-12-09T02:57:40+00:00 | 2026-12-09T02:57:40+00:00 | 2026-12-10T02:57:40+00:00 |  |
-| vk-music-google-play-am | AM | unobserved |  |  | — | — | — |  |
-| vk-music-apple-am | AM | unobserved |  |  | — | — | — |  |
-| vk-music-galaxy-store-am | AM | unobserved |  |  | — | — | — |  |
-| vk-music-appgallery-am | AM | unobserved |  |  | — | — | — |  |
-| vk-google-play-az | AZ | unobserved |  |  | — | — | — |  |
-| vk-apple-az | AZ | observed | not-listed |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
-| vk-galaxy-store-az | AZ | unobserved |  |  | — | — | — |  |
-| vk-appgallery-az | AZ | experimental | listed | 10.1 | 2026-12-09T02:57:42+00:00 | 2026-12-09T02:57:42+00:00 | 2026-12-10T02:57:42+00:00 |  |
-| vk-music-google-play-az | AZ | unobserved |  |  | — | — | — |  |
-| vk-music-apple-az | AZ | unobserved |  |  | — | — | — |  |
-| vk-music-galaxy-store-az | AZ | unobserved |  |  | — | — | — |  |
-| vk-music-appgallery-az | AZ | unobserved |  |  | — | — | — |  |
-| vk-google-play-by | BY | unobserved |  |  | — | — | — |  |
-| vk-apple-by | BY | observed | not-listed |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
-| vk-galaxy-store-by | BY | unobserved |  |  | — | — | — |  |
-| vk-appgallery-by | BY | experimental | listed | 10.1 | 2026-12-09T02:57:44+00:00 | 2026-12-09T02:57:44+00:00 | 2026-12-10T02:57:44+00:00 |  |
-| vk-music-google-play-by | BY | unobserved |  |  | — | — | — |  |
-| vk-music-apple-by | BY | unobserved |  |  | — | — | — |  |
-| vk-music-galaxy-store-by | BY | unobserved |  |  | — | — | — |  |
-| vk-music-appgallery-by | BY | unobserved |  |  | — | — | — |  |
-| vk-google-play-ee | EE | unobserved |  |  | — | — | — |  |
-| vk-apple-ee | EE | observed | not-listed |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
-| vk-galaxy-store-ee | EE | unobserved |  |  | — | — | — |  |
-| vk-appgallery-ee | EE | experimental | listed | 10.1 | 2026-12-09T02:57:45+00:00 | 2026-12-09T02:57:45+00:00 | 2026-12-10T02:57:45+00:00 |  |
-| vk-music-google-play-ee | EE | unobserved |  |  | — | — | — |  |
-| vk-music-apple-ee | EE | unobserved |  |  | — | — | — |  |
-| vk-music-galaxy-store-ee | EE | unobserved |  |  | — | — | — |  |
-| vk-music-appgallery-ee | EE | unobserved |  |  | — | — | — |  |
-| vk-google-play-ge | GE | unobserved |  |  | — | — | — |  |
-| vk-apple-ge | GE | observed | not-listed |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
-| vk-galaxy-store-ge | GE | unobserved |  |  | — | — | — |  |
-| vk-appgallery-ge | GE | experimental | listed | 10.1 | 2026-12-09T02:57:47+00:00 | 2026-12-09T02:57:47+00:00 | 2026-12-10T02:57:47+00:00 |  |
-| vk-music-google-play-ge | GE | unobserved |  |  | — | — | — |  |
-| vk-music-apple-ge | GE | unobserved |  |  | — | — | — |  |
-| vk-music-galaxy-store-ge | GE | unobserved |  |  | — | — | — |  |
-| vk-music-appgallery-ge | GE | unobserved |  |  | — | — | — |  |
-| vk-google-play-kz | KZ | unobserved |  |  | — | — | — |  |
-| vk-apple-kz | KZ | observed | not-listed |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
-| vk-galaxy-store-kz | KZ | unobserved |  |  | — | — | — |  |
-| vk-appgallery-kz | KZ | experimental | listed | 10.1 | 2026-12-09T02:57:50+00:00 | 2026-12-09T02:57:50+00:00 | 2026-12-10T02:57:50+00:00 |  |
-| vk-music-google-play-kz | KZ | unobserved |  |  | — | — | — |  |
-| vk-music-apple-kz | KZ | unobserved |  |  | — | — | — |  |
-| vk-music-galaxy-store-kz | KZ | unobserved |  |  | — | — | — |  |
-| vk-music-appgallery-kz | KZ | unobserved |  |  | — | — | — |  |
-| vk-google-play-kg | KG | unobserved |  |  | — | — | — |  |
-| vk-apple-kg | KG | observed | not-listed |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
-| vk-galaxy-store-kg | KG | unobserved |  |  | — | — | — |  |
-| vk-appgallery-kg | KG | experimental | listed | 10.1 | 2026-12-09T02:57:49+00:00 | 2026-12-09T02:57:49+00:00 | 2026-12-10T02:57:49+00:00 |  |
-| vk-music-google-play-kg | KG | unobserved |  |  | — | — | — |  |
-| vk-music-apple-kg | KG | unobserved |  |  | — | — | — |  |
-| vk-music-galaxy-store-kg | KG | unobserved |  |  | — | — | — |  |
-| vk-music-appgallery-kg | KG | unobserved |  |  | — | — | — |  |
-| vk-google-play-lv | LV | unobserved |  |  | — | — | — |  |
-| vk-apple-lv | LV | observed | not-listed |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
-| vk-galaxy-store-lv | LV | unobserved |  |  | — | — | — |  |
-| vk-appgallery-lv | LV | experimental | listed | 10.1 | 2026-12-09T02:57:54+00:00 | 2026-12-09T02:57:54+00:00 | 2026-12-10T02:57:54+00:00 |  |
-| vk-music-google-play-lv | LV | unobserved |  |  | — | — | — |  |
-| vk-music-apple-lv | LV | unobserved |  |  | — | — | — |  |
-| vk-music-galaxy-store-lv | LV | unobserved |  |  | — | — | — |  |
-| vk-music-appgallery-lv | LV | unobserved |  |  | — | — | — |  |
-| vk-google-play-lt | LT | unobserved |  |  | — | — | — |  |
-| vk-apple-lt | LT | observed | not-listed |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
-| vk-galaxy-store-lt | LT | unobserved |  |  | — | — | — |  |
-| vk-appgallery-lt | LT | experimental | listed | 10.1 | 2026-12-09T02:57:52+00:00 | 2026-12-09T02:57:52+00:00 | 2026-12-10T02:57:52+00:00 |  |
-| vk-music-google-play-lt | LT | unobserved |  |  | — | — | — |  |
-| vk-music-apple-lt | LT | unobserved |  |  | — | — | — |  |
-| vk-music-galaxy-store-lt | LT | unobserved |  |  | — | — | — |  |
-| vk-music-appgallery-lt | LT | unobserved |  |  | — | — | — |  |
-| vk-google-play-md | MD | unobserved |  |  | — | — | — |  |
-| vk-apple-md | MD | observed | not-listed |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
-| vk-galaxy-store-md | MD | unobserved |  |  | — | — | — |  |
-| vk-appgallery-md | MD | experimental | listed | 10.1 | 2026-12-09T02:57:55+00:00 | 2026-12-09T02:57:55+00:00 | 2026-12-10T02:57:55+00:00 |  |
-| vk-music-google-play-md | MD | unobserved |  |  | — | — | — |  |
-| vk-music-apple-md | MD | unobserved |  |  | — | — | — |  |
-| vk-music-galaxy-store-md | MD | unobserved |  |  | — | — | — |  |
-| vk-music-appgallery-md | MD | unobserved |  |  | — | — | — |  |
-| vk-google-play-tj | TJ | unobserved |  |  | — | — | — |  |
-| vk-apple-tj | TJ | observed | not-listed |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
-| vk-galaxy-store-tj | TJ | unobserved |  |  | — | — | — |  |
-| vk-appgallery-tj | TJ | experimental | listed | 10.1 | 2026-12-09T02:57:57+00:00 | 2026-12-09T02:57:57+00:00 | 2026-12-10T02:57:57+00:00 |  |
-| vk-music-google-play-tj | TJ | unobserved |  |  | — | — | — |  |
-| vk-music-apple-tj | TJ | unobserved |  |  | — | — | — |  |
-| vk-music-galaxy-store-tj | TJ | unobserved |  |  | — | — | — |  |
-| vk-music-appgallery-tj | TJ | unobserved |  |  | — | — | — |  |
-| vk-google-play-tm | TM | unobserved |  |  | — | — | — |  |
-| vk-apple-tm | TM | observed | not-listed |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
-| vk-galaxy-store-tm | TM | unobserved |  |  | — | — | — |  |
-| vk-appgallery-tm | TM | experimental | listed | 10.1 | 2026-12-09T02:57:59+00:00 | 2026-12-09T02:57:59+00:00 | 2026-12-10T02:57:59+00:00 |  |
-| vk-music-google-play-tm | TM | unobserved |  |  | — | — | — |  |
-| vk-music-apple-tm | TM | unobserved |  |  | — | — | — |  |
-| vk-music-galaxy-store-tm | TM | unobserved |  |  | — | — | — |  |
-| vk-music-appgallery-tm | TM | unobserved |  |  | — | — | — |  |
-| vk-google-play-ua | UA | unobserved |  |  | — | — | — |  |
-| vk-apple-ua | UA | observed | not-listed |  | 2026-12-09T02:58:05+00:00 | 2026-12-09T02:58:05+00:00 | 2026-12-09T14:58:05+00:00 |  |
-| vk-galaxy-store-ua | UA | unobserved |  |  | — | — | — |  |
-| vk-appgallery-ua | UA | experimental | listed | 10.1 | 2026-12-09T02:58:00+00:00 | 2026-12-09T02:58:00+00:00 | 2026-12-10T02:58:00+00:00 |  |
-| vk-music-google-play-ua | UA | unobserved |  |  | — | — | — |  |
-| vk-music-apple-ua | UA | unobserved |  |  | — | — | — |  |
-| vk-music-galaxy-store-ua | UA | unobserved |  |  | — | — | — |  |
-| vk-music-appgallery-ua | UA | unobserved |  |  | — | — | — |  |
-| vk-google-play-uz | UZ | unobserved |  |  | — | — | — |  |
-| vk-apple-uz | UZ | unobserved |  |  | — | — | — |  |
-| vk-galaxy-store-uz | UZ | unobserved |  |  | — | — | — |  |
-| vk-appgallery-uz | UZ | experimental | listed | 10.1 | 2026-12-09T02:58:02+00:00 | 2026-12-09T02:58:02+00:00 | 2026-12-10T02:58:02+00:00 |  |
-| vk-music-google-play-uz | UZ | unobserved |  |  | — | — | — |  |
-| vk-music-apple-uz | UZ | unobserved |  |  | — | — | — |  |
-| vk-music-galaxy-store-uz | UZ | unobserved |  |  | — | — | — |  |
-| vk-music-appgallery-uz | UZ | unobserved |  |  | — | — | — |  |
-| vk-google-play-ad | AD | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ad | AD | unobserved |  |  | — | — | — |  |
-| vk-google-play-ae | AE | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ae | AE | unobserved |  |  | — | — | — |  |
-| vk-google-play-af | AF | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-af | AF | unobserved |  |  | — | — | — |  |
-| vk-google-play-ag | AG | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ag | AG | unobserved |  |  | — | — | — |  |
-| vk-google-play-ai | AI | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ai | AI | unobserved |  |  | — | — | — |  |
-| vk-google-play-al | AL | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-al | AL | unobserved |  |  | — | — | — |  |
-| vk-google-play-ao | AO | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ao | AO | unobserved |  |  | — | — | — |  |
-| vk-google-play-aq | AQ | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-aq | AQ | unobserved |  |  | — | — | — |  |
-| vk-google-play-ar | AR | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ar | AR | unobserved |  |  | — | — | — |  |
-| vk-google-play-as | AS | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-as | AS | unobserved |  |  | — | — | — |  |
-| vk-google-play-at | AT | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-at | AT | unobserved |  |  | — | — | — |  |
-| vk-google-play-au | AU | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-au | AU | unobserved |  |  | — | — | — |  |
-| vk-google-play-aw | AW | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-aw | AW | unobserved |  |  | — | — | — |  |
-| vk-google-play-ax | AX | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ax | AX | unobserved |  |  | — | — | — |  |
-| vk-google-play-ba | BA | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ba | BA | unobserved |  |  | — | — | — |  |
-| vk-google-play-bb | BB | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-bb | BB | unobserved |  |  | — | — | — |  |
-| vk-google-play-bd | BD | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-bd | BD | unobserved |  |  | — | — | — |  |
-| vk-google-play-be | BE | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-be | BE | unobserved |  |  | — | — | — |  |
-| vk-google-play-bf | BF | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-bf | BF | unobserved |  |  | — | — | — |  |
-| vk-google-play-bg | BG | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-bg | BG | unobserved |  |  | — | — | — |  |
-| vk-google-play-bh | BH | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-bh | BH | unobserved |  |  | — | — | — |  |
-| vk-google-play-bi | BI | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-bi | BI | unobserved |  |  | — | — | — |  |
-| vk-google-play-bj | BJ | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-bj | BJ | unobserved |  |  | — | — | — |  |
-| vk-google-play-bl | BL | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-bl | BL | unobserved |  |  | — | — | — |  |
-| vk-google-play-bm | BM | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-bm | BM | unobserved |  |  | — | — | — |  |
-| vk-google-play-bn | BN | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-bn | BN | unobserved |  |  | — | — | — |  |
-| vk-google-play-bo | BO | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-bo | BO | unobserved |  |  | — | — | — |  |
-| vk-google-play-bq | BQ | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-bq | BQ | unobserved |  |  | — | — | — |  |
-| vk-google-play-br | BR | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-br | BR | unobserved |  |  | — | — | — |  |
-| vk-google-play-bs | BS | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-bs | BS | unobserved |  |  | — | — | — |  |
-| vk-google-play-bt | BT | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-bt | BT | unobserved |  |  | — | — | — |  |
-| vk-google-play-bv | BV | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-bv | BV | unobserved |  |  | — | — | — |  |
-| vk-google-play-bw | BW | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-bw | BW | unobserved |  |  | — | — | — |  |
-| vk-google-play-bz | BZ | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-bz | BZ | unobserved |  |  | — | — | — |  |
-| vk-google-play-ca | CA | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ca | CA | unobserved |  |  | — | — | — |  |
-| vk-google-play-cc | CC | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-cc | CC | unobserved |  |  | — | — | — |  |
-| vk-google-play-cd | CD | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-cd | CD | unobserved |  |  | — | — | — |  |
-| vk-google-play-cf | CF | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-cf | CF | unobserved |  |  | — | — | — |  |
-| vk-google-play-cg | CG | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-cg | CG | unobserved |  |  | — | — | — |  |
-| vk-google-play-ch | CH | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ch | CH | unobserved |  |  | — | — | — |  |
-| vk-google-play-ci | CI | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ci | CI | unobserved |  |  | — | — | — |  |
-| vk-google-play-ck | CK | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ck | CK | unobserved |  |  | — | — | — |  |
-| vk-google-play-cl | CL | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-cl | CL | unobserved |  |  | — | — | — |  |
-| vk-google-play-cm | CM | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-cm | CM | unobserved |  |  | — | — | — |  |
-| vk-google-play-cn | CN | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-cn | CN | unobserved |  |  | — | — | — |  |
-| vk-google-play-co | CO | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-co | CO | unobserved |  |  | — | — | — |  |
-| vk-google-play-cr | CR | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-cr | CR | unobserved |  |  | — | — | — |  |
-| vk-google-play-cu | CU | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-cu | CU | unobserved |  |  | — | — | — |  |
-| vk-google-play-cv | CV | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-cv | CV | unobserved |  |  | — | — | — |  |
-| vk-google-play-cw | CW | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-cw | CW | unobserved |  |  | — | — | — |  |
-| vk-google-play-cx | CX | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-cx | CX | unobserved |  |  | — | — | — |  |
-| vk-google-play-cy | CY | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-cy | CY | unobserved |  |  | — | — | — |  |
-| vk-google-play-cz | CZ | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-cz | CZ | unobserved |  |  | — | — | — |  |
-| vk-google-play-de | DE | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-de | DE | unobserved |  |  | — | — | — |  |
-| vk-google-play-dj | DJ | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-dj | DJ | unobserved |  |  | — | — | — |  |
-| vk-google-play-dk | DK | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-dk | DK | unobserved |  |  | — | — | — |  |
-| vk-google-play-dm | DM | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-dm | DM | unobserved |  |  | — | — | — |  |
-| vk-google-play-do | DO | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-do | DO | unobserved |  |  | — | — | — |  |
-| vk-google-play-dz | DZ | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-dz | DZ | unobserved |  |  | — | — | — |  |
-| vk-google-play-ec | EC | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ec | EC | unobserved |  |  | — | — | — |  |
-| vk-google-play-eg | EG | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-eg | EG | unobserved |  |  | — | — | — |  |
-| vk-google-play-eh | EH | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-eh | EH | unobserved |  |  | — | — | — |  |
-| vk-google-play-er | ER | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-er | ER | unobserved |  |  | — | — | — |  |
-| vk-google-play-es | ES | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-es | ES | unobserved |  |  | — | — | — |  |
-| vk-google-play-et | ET | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-et | ET | unobserved |  |  | — | — | — |  |
-| vk-google-play-fi | FI | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-fi | FI | unobserved |  |  | — | — | — |  |
-| vk-google-play-fj | FJ | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-fj | FJ | unobserved |  |  | — | — | — |  |
-| vk-google-play-fk | FK | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-fk | FK | unobserved |  |  | — | — | — |  |
-| vk-google-play-fm | FM | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-fm | FM | unobserved |  |  | — | — | — |  |
-| vk-google-play-fo | FO | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-fo | FO | unobserved |  |  | — | — | — |  |
-| vk-google-play-fr | FR | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-fr | FR | unobserved |  |  | — | — | — |  |
-| vk-google-play-ga | GA | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ga | GA | unobserved |  |  | — | — | — |  |
-| vk-google-play-gb | GB | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-gb | GB | unobserved |  |  | — | — | — |  |
-| vk-google-play-gd | GD | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-gd | GD | unobserved |  |  | — | — | — |  |
-| vk-google-play-gf | GF | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-gf | GF | unobserved |  |  | — | — | — |  |
-| vk-google-play-gg | GG | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-gg | GG | unobserved |  |  | — | — | — |  |
-| vk-google-play-gh | GH | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-gh | GH | unobserved |  |  | — | — | — |  |
-| vk-google-play-gi | GI | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-gi | GI | unobserved |  |  | — | — | — |  |
-| vk-google-play-gl | GL | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-gl | GL | unobserved |  |  | — | — | — |  |
-| vk-google-play-gm | GM | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-gm | GM | unobserved |  |  | — | — | — |  |
-| vk-google-play-gn | GN | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-gn | GN | unobserved |  |  | — | — | — |  |
-| vk-google-play-gp | GP | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-gp | GP | unobserved |  |  | — | — | — |  |
-| vk-google-play-gq | GQ | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-gq | GQ | unobserved |  |  | — | — | — |  |
-| vk-google-play-gr | GR | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-gr | GR | unobserved |  |  | — | — | — |  |
-| vk-google-play-gs | GS | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-gs | GS | unobserved |  |  | — | — | — |  |
-| vk-google-play-gt | GT | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-gt | GT | unobserved |  |  | — | — | — |  |
-| vk-google-play-gu | GU | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-gu | GU | unobserved |  |  | — | — | — |  |
-| vk-google-play-gw | GW | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-gw | GW | unobserved |  |  | — | — | — |  |
-| vk-google-play-gy | GY | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-gy | GY | unobserved |  |  | — | — | — |  |
-| vk-google-play-hk | HK | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-hk | HK | unobserved |  |  | — | — | — |  |
-| vk-google-play-hm | HM | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-hm | HM | unobserved |  |  | — | — | — |  |
-| vk-google-play-hn | HN | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-hn | HN | unobserved |  |  | — | — | — |  |
-| vk-google-play-hr | HR | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-hr | HR | unobserved |  |  | — | — | — |  |
-| vk-google-play-ht | HT | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ht | HT | unobserved |  |  | — | — | — |  |
-| vk-google-play-hu | HU | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-hu | HU | unobserved |  |  | — | — | — |  |
-| vk-google-play-id | ID | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-id | ID | unobserved |  |  | — | — | — |  |
-| vk-google-play-ie | IE | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ie | IE | unobserved |  |  | — | — | — |  |
-| vk-google-play-il | IL | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-il | IL | unobserved |  |  | — | — | — |  |
-| vk-google-play-im | IM | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-im | IM | unobserved |  |  | — | — | — |  |
-| vk-google-play-in | IN | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-in | IN | unobserved |  |  | — | — | — |  |
-| vk-google-play-io | IO | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-io | IO | unobserved |  |  | — | — | — |  |
-| vk-google-play-iq | IQ | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-iq | IQ | unobserved |  |  | — | — | — |  |
-| vk-google-play-ir | IR | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ir | IR | unobserved |  |  | — | — | — |  |
-| vk-google-play-is | IS | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-is | IS | unobserved |  |  | — | — | — |  |
-| vk-google-play-it | IT | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-it | IT | unobserved |  |  | — | — | — |  |
-| vk-google-play-je | JE | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-je | JE | unobserved |  |  | — | — | — |  |
-| vk-google-play-jm | JM | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-jm | JM | unobserved |  |  | — | — | — |  |
-| vk-google-play-jo | JO | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-jo | JO | unobserved |  |  | — | — | — |  |
-| vk-google-play-jp | JP | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-jp | JP | unobserved |  |  | — | — | — |  |
-| vk-google-play-ke | KE | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ke | KE | unobserved |  |  | — | — | — |  |
-| vk-google-play-kh | KH | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-kh | KH | unobserved |  |  | — | — | — |  |
-| vk-google-play-ki | KI | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ki | KI | unobserved |  |  | — | — | — |  |
-| vk-google-play-km | KM | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-km | KM | unobserved |  |  | — | — | — |  |
-| vk-google-play-kn | KN | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-kn | KN | unobserved |  |  | — | — | — |  |
-| vk-google-play-kp | KP | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-kp | KP | unobserved |  |  | — | — | — |  |
-| vk-google-play-kr | KR | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-kr | KR | unobserved |  |  | — | — | — |  |
-| vk-google-play-kw | KW | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-kw | KW | unobserved |  |  | — | — | — |  |
-| vk-google-play-ky | KY | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ky | KY | unobserved |  |  | — | — | — |  |
-| vk-google-play-la | LA | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-la | LA | unobserved |  |  | — | — | — |  |
-| vk-google-play-lb | LB | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-lb | LB | unobserved |  |  | — | — | — |  |
-| vk-google-play-lc | LC | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-lc | LC | unobserved |  |  | — | — | — |  |
-| vk-google-play-li | LI | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-li | LI | unobserved |  |  | — | — | — |  |
-| vk-google-play-lk | LK | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-lk | LK | unobserved |  |  | — | — | — |  |
-| vk-google-play-lr | LR | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-lr | LR | unobserved |  |  | — | — | — |  |
-| vk-google-play-ls | LS | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ls | LS | unobserved |  |  | — | — | — |  |
-| vk-google-play-lu | LU | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-lu | LU | unobserved |  |  | — | — | — |  |
-| vk-google-play-ly | LY | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ly | LY | unobserved |  |  | — | — | — |  |
-| vk-google-play-ma | MA | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ma | MA | unobserved |  |  | — | — | — |  |
-| vk-google-play-mc | MC | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-mc | MC | unobserved |  |  | — | — | — |  |
-| vk-google-play-me | ME | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-me | ME | unobserved |  |  | — | — | — |  |
-| vk-google-play-mf | MF | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-mf | MF | unobserved |  |  | — | — | — |  |
-| vk-google-play-mg | MG | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-mg | MG | unobserved |  |  | — | — | — |  |
-| vk-google-play-mh | MH | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-mh | MH | unobserved |  |  | — | — | — |  |
-| vk-google-play-mk | MK | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-mk | MK | unobserved |  |  | — | — | — |  |
-| vk-google-play-ml | ML | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ml | ML | unobserved |  |  | — | — | — |  |
-| vk-google-play-mm | MM | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-mm | MM | unobserved |  |  | — | — | — |  |
-| vk-google-play-mn | MN | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-mn | MN | unobserved |  |  | — | — | — |  |
-| vk-google-play-mo | MO | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-mo | MO | unobserved |  |  | — | — | — |  |
-| vk-google-play-mp | MP | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-mp | MP | unobserved |  |  | — | — | — |  |
-| vk-google-play-mq | MQ | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-mq | MQ | unobserved |  |  | — | — | — |  |
-| vk-google-play-mr | MR | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-mr | MR | unobserved |  |  | — | — | — |  |
-| vk-google-play-ms | MS | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ms | MS | unobserved |  |  | — | — | — |  |
-| vk-google-play-mt | MT | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-mt | MT | unobserved |  |  | — | — | — |  |
-| vk-google-play-mu | MU | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-mu | MU | unobserved |  |  | — | — | — |  |
-| vk-google-play-mv | MV | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-mv | MV | unobserved |  |  | — | — | — |  |
-| vk-google-play-mw | MW | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-mw | MW | unobserved |  |  | — | — | — |  |
-| vk-google-play-mx | MX | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-mx | MX | unobserved |  |  | — | — | — |  |
-| vk-google-play-my | MY | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-my | MY | unobserved |  |  | — | — | — |  |
-| vk-google-play-mz | MZ | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-mz | MZ | unobserved |  |  | — | — | — |  |
-| vk-google-play-na | NA | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-na | NA | unobserved |  |  | — | — | — |  |
-| vk-google-play-nc | NC | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-nc | NC | unobserved |  |  | — | — | — |  |
-| vk-google-play-ne | NE | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ne | NE | unobserved |  |  | — | — | — |  |
-| vk-google-play-nf | NF | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-nf | NF | unobserved |  |  | — | — | — |  |
-| vk-google-play-ng | NG | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ng | NG | unobserved |  |  | — | — | — |  |
-| vk-google-play-ni | NI | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ni | NI | unobserved |  |  | — | — | — |  |
-| vk-google-play-nl | NL | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-nl | NL | unobserved |  |  | — | — | — |  |
-| vk-google-play-no | NO | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-no | NO | unobserved |  |  | — | — | — |  |
-| vk-google-play-np | NP | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-np | NP | unobserved |  |  | — | — | — |  |
-| vk-google-play-nr | NR | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-nr | NR | unobserved |  |  | — | — | — |  |
-| vk-google-play-nu | NU | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-nu | NU | unobserved |  |  | — | — | — |  |
-| vk-google-play-nz | NZ | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-nz | NZ | unobserved |  |  | — | — | — |  |
-| vk-google-play-om | OM | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-om | OM | unobserved |  |  | — | — | — |  |
-| vk-google-play-pa | PA | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-pa | PA | unobserved |  |  | — | — | — |  |
-| vk-google-play-pe | PE | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-pe | PE | unobserved |  |  | — | — | — |  |
-| vk-google-play-pf | PF | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-pf | PF | unobserved |  |  | — | — | — |  |
-| vk-google-play-pg | PG | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-pg | PG | unobserved |  |  | — | — | — |  |
-| vk-google-play-ph | PH | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ph | PH | unobserved |  |  | — | — | — |  |
-| vk-google-play-pk | PK | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-pk | PK | unobserved |  |  | — | — | — |  |
-| vk-google-play-pl | PL | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-pl | PL | unobserved |  |  | — | — | — |  |
-| vk-google-play-pm | PM | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-pm | PM | unobserved |  |  | — | — | — |  |
-| vk-google-play-pn | PN | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-pn | PN | unobserved |  |  | — | — | — |  |
-| vk-google-play-pr | PR | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-pr | PR | unobserved |  |  | — | — | — |  |
-| vk-google-play-ps | PS | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ps | PS | unobserved |  |  | — | — | — |  |
-| vk-google-play-pt | PT | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-pt | PT | unobserved |  |  | — | — | — |  |
-| vk-google-play-pw | PW | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-pw | PW | unobserved |  |  | — | — | — |  |
-| vk-google-play-py | PY | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-py | PY | unobserved |  |  | — | — | — |  |
-| vk-google-play-qa | QA | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-qa | QA | unobserved |  |  | — | — | — |  |
-| vk-google-play-re | RE | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-re | RE | unobserved |  |  | — | — | — |  |
-| vk-google-play-ro | RO | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ro | RO | unobserved |  |  | — | — | — |  |
-| vk-google-play-rs | RS | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-rs | RS | unobserved |  |  | — | — | — |  |
-| vk-google-play-rw | RW | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-rw | RW | unobserved |  |  | — | — | — |  |
-| vk-google-play-sa | SA | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-sa | SA | unobserved |  |  | — | — | — |  |
-| vk-google-play-sb | SB | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-sb | SB | unobserved |  |  | — | — | — |  |
-| vk-google-play-sc | SC | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-sc | SC | unobserved |  |  | — | — | — |  |
-| vk-google-play-sd | SD | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-sd | SD | unobserved |  |  | — | — | — |  |
-| vk-google-play-se | SE | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-se | SE | unobserved |  |  | — | — | — |  |
-| vk-google-play-sg | SG | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-sg | SG | unobserved |  |  | — | — | — |  |
-| vk-google-play-sh | SH | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-sh | SH | unobserved |  |  | — | — | — |  |
-| vk-google-play-si | SI | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-si | SI | unobserved |  |  | — | — | — |  |
-| vk-google-play-sj | SJ | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-sj | SJ | unobserved |  |  | — | — | — |  |
-| vk-google-play-sk | SK | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-sk | SK | unobserved |  |  | — | — | — |  |
-| vk-google-play-sl | SL | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-sl | SL | unobserved |  |  | — | — | — |  |
-| vk-google-play-sm | SM | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-sm | SM | unobserved |  |  | — | — | — |  |
-| vk-google-play-sn | SN | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-sn | SN | unobserved |  |  | — | — | — |  |
-| vk-google-play-so | SO | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-so | SO | unobserved |  |  | — | — | — |  |
-| vk-google-play-sr | SR | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-sr | SR | unobserved |  |  | — | — | — |  |
-| vk-google-play-ss | SS | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ss | SS | unobserved |  |  | — | — | — |  |
-| vk-google-play-st | ST | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-st | ST | unobserved |  |  | — | — | — |  |
-| vk-google-play-sv | SV | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-sv | SV | unobserved |  |  | — | — | — |  |
-| vk-google-play-sx | SX | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-sx | SX | unobserved |  |  | — | — | — |  |
-| vk-google-play-sy | SY | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-sy | SY | unobserved |  |  | — | — | — |  |
-| vk-google-play-sz | SZ | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-sz | SZ | unobserved |  |  | — | — | — |  |
-| vk-google-play-tc | TC | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-tc | TC | unobserved |  |  | — | — | — |  |
-| vk-google-play-td | TD | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-td | TD | unobserved |  |  | — | — | — |  |
-| vk-google-play-tf | TF | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-tf | TF | unobserved |  |  | — | — | — |  |
-| vk-google-play-tg | TG | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-tg | TG | unobserved |  |  | — | — | — |  |
-| vk-google-play-th | TH | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-th | TH | unobserved |  |  | — | — | — |  |
-| vk-google-play-tk | TK | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-tk | TK | unobserved |  |  | — | — | — |  |
-| vk-google-play-tl | TL | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-tl | TL | unobserved |  |  | — | — | — |  |
-| vk-google-play-tn | TN | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-tn | TN | unobserved |  |  | — | — | — |  |
-| vk-google-play-to | TO | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-to | TO | unobserved |  |  | — | — | — |  |
-| vk-google-play-tr | TR | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-tr | TR | unobserved |  |  | — | — | — |  |
-| vk-google-play-tt | TT | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-tt | TT | unobserved |  |  | — | — | — |  |
-| vk-google-play-tv | TV | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-tv | TV | unobserved |  |  | — | — | — |  |
-| vk-google-play-tw | TW | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-tw | TW | unobserved |  |  | — | — | — |  |
-| vk-google-play-tz | TZ | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-tz | TZ | unobserved |  |  | — | — | — |  |
-| vk-google-play-ug | UG | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ug | UG | unobserved |  |  | — | — | — |  |
-| vk-google-play-um | UM | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-um | UM | unobserved |  |  | — | — | — |  |
-| vk-google-play-uy | UY | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-uy | UY | unobserved |  |  | — | — | — |  |
-| vk-google-play-va | VA | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-va | VA | unobserved |  |  | — | — | — |  |
-| vk-google-play-vc | VC | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-vc | VC | unobserved |  |  | — | — | — |  |
-| vk-google-play-ve | VE | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ve | VE | unobserved |  |  | — | — | — |  |
-| vk-google-play-vg | VG | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-vg | VG | unobserved |  |  | — | — | — |  |
-| vk-google-play-vi | VI | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-vi | VI | unobserved |  |  | — | — | — |  |
-| vk-google-play-vn | VN | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-vn | VN | unobserved |  |  | — | — | — |  |
-| vk-google-play-vu | VU | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-vu | VU | unobserved |  |  | — | — | — |  |
-| vk-google-play-wf | WF | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-wf | WF | unobserved |  |  | — | — | — |  |
-| vk-google-play-ws | WS | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ws | WS | unobserved |  |  | — | — | — |  |
-| vk-google-play-ye | YE | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-ye | YE | unobserved |  |  | — | — | — |  |
-| vk-google-play-yt | YT | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-yt | YT | unobserved |  |  | — | — | — |  |
-| vk-google-play-za | ZA | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-za | ZA | unobserved |  |  | — | — | — |  |
-| vk-google-play-zm | ZM | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-zm | ZM | unobserved |  |  | — | — | — |  |
-| vk-google-play-zw | ZW | unobserved |  |  | — | — | — |  |
-| vk-music-google-play-zw | ZW | unobserved |  |  | — | — | — |  |
-| vk-legal-terms |  | unobserved |  |  | — | — | — |  |
-| vk-legal-privacy |  | unobserved |  |  | — | — | — |  |
-| vk-id-legal-terms |  | unobserved |  |  | — | — | — |  |
-| vk-id-legal-privacy |  | unobserved |  |  | — | — | — |  |
-| vk-music-legal-license |  | unobserved |  |  | — | — | — |  |
-| vk-music-legal-privacy |  | unobserved |  |  | — | — | — |  |
-| vk-music-legal-terms |  | unobserved |  |  | — | — | — |  |
+| vk-api-contract |  | Проверен |  |  | 2026-12-09T15:31:48+00:00 | 2026-12-09T15:31:48+00:00 | 2026-12-09T16:01:48+00:00 |  |
+| vk-login |  | Проверен |  |  | 2026-12-09T15:31:48+00:00 | 2026-12-09T15:31:48+00:00 | 2026-12-09T16:01:48+00:00 |  |
+| vk-id |  | Проверен |  |  | 2026-12-09T15:31:49+00:00 | 2026-12-09T15:31:49+00:00 | 2026-12-09T16:01:49+00:00 |  |
+| vk-api-schema |  | Проверен |  |  | 2026-12-09T15:31:50+00:00 | 2026-12-09T15:31:50+00:00 | 2026-12-09T16:31:50+00:00 |  |
+| vk-id-sdk |  | Проверен |  |  | 2026-12-09T15:31:50+00:00 | 2026-12-09T15:31:50+00:00 | 2026-12-09T16:31:50+00:00 |  |
+| vk-android-sdk |  | Проверен |  |  | 2026-12-09T15:31:50+00:00 | 2026-12-09T15:31:50+00:00 | 2026-12-09T21:31:50+00:00 |  |
+| vk-api-docs |  | Проверен |  |  | 2026-12-09T15:31:51+00:00 | 2026-12-09T15:31:51+00:00 | 2026-12-09T21:31:51+00:00 |  |
+| vk-rules |  | Ожидает подтверждения |  |  | 2026-12-09T15:31:54+00:00 | 2026-12-09T15:31:54+00:00 | 2026-12-09T16:01:54+00:00 |  |
+| vk-rustore |  | Проверен |  | 10.1 | 2026-12-09T15:31:57+00:00 | 2026-12-09T15:31:57+00:00 | 2026-12-09T16:31:57+00:00 |  |
+| vk-appgallery |  | Проверен |  | 10.1 | 2026-12-09T15:31:58+00:00 | 2026-12-09T15:31:58+00:00 | 2026-12-09T16:31:58+00:00 |  |
+| vk-galaxy-store |  | Проверен |  | 10.1 | 2026-12-09T15:32:00+00:00 | 2026-12-09T15:32:00+00:00 | 2026-12-09T16:32:00+00:00 |  |
+| vk-music-rustore |  | Проверен |  | 8.54 | 2026-12-09T15:32:01+00:00 | 2026-12-09T15:32:01+00:00 | 2026-12-09T16:32:01+00:00 |  |
+| vk-music-appgallery |  | Проверен |  | 8.54 | 2026-12-09T15:32:02+00:00 | 2026-12-09T15:32:02+00:00 | 2026-12-09T16:32:02+00:00 |  |
+| vk-music-galaxy-store |  | Проверен |  | 8.54 | 2026-12-09T15:32:03+00:00 | 2026-12-09T15:32:03+00:00 | 2026-12-09T16:32:03+00:00 |  |
+| vk-method-friends-get |  | Проверен |  |  | 2026-12-09T15:32:04+00:00 | 2026-12-09T15:32:04+00:00 | 2026-12-09T17:32:04+00:00 |  |
+| vk-method-audio-get |  | Проверен |  |  | 2026-12-09T15:32:05+00:00 | 2026-12-09T15:32:05+00:00 | 2026-12-09T17:32:05+00:00 |  |
+| vk-method-audio-getbyid |  | Проверен |  |  | 2026-12-09T15:32:05+00:00 | 2026-12-09T15:32:05+00:00 | 2026-12-09T17:32:05+00:00 |  |
+| vk-method-audio-search |  | Проверен |  |  | 2026-12-09T15:32:06+00:00 | 2026-12-09T15:32:06+00:00 | 2026-12-09T17:32:06+00:00 |  |
+| vk-method-audio-getplaylists |  | Проверен |  |  | 2026-12-09T15:32:07+00:00 | 2026-12-09T15:32:07+00:00 | 2026-12-09T17:32:07+00:00 |  |
+| vk-method-audio-getplaylistbyid |  | Проверен |  |  | 2026-12-09T15:32:07+00:00 | 2026-12-09T15:32:07+00:00 | 2026-12-09T17:32:07+00:00 |  |
+| vk-method-audio-getaudiosbyartist |  | Проверен |  |  | 2026-12-09T15:32:08+00:00 | 2026-12-09T15:32:08+00:00 | 2026-12-09T17:32:08+00:00 |  |
+| vk-method-audio-getfollowedartists |  | Проверен |  |  | 2026-12-09T15:32:08+00:00 | 2026-12-09T15:32:08+00:00 | 2026-12-09T17:32:08+00:00 |  |
+| vk-method-catalog-getaudio |  | Проверен |  |  | 2026-12-09T15:32:09+00:00 | 2026-12-09T15:32:09+00:00 | 2026-12-09T17:32:09+00:00 |  |
+| vk-method-catalog-getaudioartist |  | Проверен |  |  | 2026-12-09T15:32:10+00:00 | 2026-12-09T15:32:10+00:00 | 2026-12-09T17:32:10+00:00 |  |
+| vk-method-catalog-getsection |  | Проверен |  |  | 2026-12-09T15:32:10+00:00 | 2026-12-09T15:32:10+00:00 | 2026-12-09T17:32:10+00:00 |  |
+| vk-method-catalog-getblockitems |  | Проверен |  |  | 2026-12-09T15:32:11+00:00 | 2026-12-09T15:32:11+00:00 | 2026-12-09T17:32:11+00:00 |  |
+| vk-contract-users |  | Проверен |  |  | 2026-12-09T15:32:12+00:00 | 2026-12-09T15:32:12+00:00 | 2026-12-09T18:32:12+00:00 |  |
+| vk-contract-friends |  | Проверен |  |  | 2026-12-09T15:32:12+00:00 | 2026-12-09T15:32:12+00:00 | 2026-12-09T18:32:12+00:00 |  |
+| vk-contract-auth |  | Проверен |  |  | 2026-12-09T15:32:12+00:00 | 2026-12-09T15:32:12+00:00 | 2026-12-09T18:32:12+00:00 |  |
+| vk-id-web-sdk |  | Проверен |  |  | 2026-12-09T15:32:12+00:00 | 2026-12-09T15:32:12+00:00 | 2026-12-09T17:32:12+00:00 |  |
+| vk-id-web-tree |  | Проверен |  |  | 2026-12-09T15:32:13+00:00 | 2026-12-09T15:32:13+00:00 | 2026-12-09T21:32:13+00:00 |  |
+| vk-id-web-releases |  | Проверен |  |  | 2026-12-09T15:32:13+00:00 | 2026-12-09T15:32:13+00:00 | 2026-12-09T21:32:13+00:00 |  |
+| vk-id-android-tree |  | Проверен |  |  | 2026-12-09T15:32:14+00:00 | 2026-12-09T15:32:14+00:00 | 2026-12-09T21:32:14+00:00 |  |
+| vk-id-android-releases |  | Проверен |  |  | 2026-12-09T15:32:14+00:00 | 2026-12-09T15:32:14+00:00 | 2026-12-09T21:32:14+00:00 |  |
+| vk-android-tree |  | Проверен |  |  | 2026-12-09T15:32:15+00:00 | 2026-12-09T15:32:15+00:00 | 2026-12-09T21:32:15+00:00 |  |
+| vk-android-releases |  | Проверен |  |  | 2026-12-09T15:32:15+00:00 | 2026-12-09T15:32:15+00:00 | 2026-12-09T21:32:15+00:00 |  |
+| vk-google-play-ru | RU | Проверен | Не найден в каталоге |  | 2026-12-09T15:32:16+00:00 | 2026-12-09T15:32:16+00:00 | 2026-12-09T21:32:16+00:00 |  |
+| vk-apple-ru | RU | Проверен | Не найден в каталоге |  | 2026-12-09T15:32:16+00:00 | 2026-12-09T15:32:16+00:00 | 2026-12-09T21:32:16+00:00 |  |
+| vk-google-play-us | US | Проверен | Есть в каталоге |  | 2026-12-09T15:32:16+00:00 | 2026-12-09T15:32:16+00:00 | 2026-12-09T21:32:16+00:00 |  |
+| vk-apple-us | US | Проверен | Не найден в каталоге |  | 2026-12-09T15:32:16+00:00 | 2026-12-09T15:32:16+00:00 | 2026-12-09T21:32:16+00:00 |  |
+| vk-music-google-play-ru | RU | Проверен | Не найден в каталоге |  | 2026-12-09T15:32:16+00:00 | 2026-12-09T15:32:16+00:00 | 2026-12-09T21:32:16+00:00 |  |
+| vk-music-apple-ru | RU | Проверен | Не найден в каталоге |  | 2026-12-09T15:32:16+00:00 | 2026-12-09T15:32:16+00:00 | 2026-12-09T21:32:16+00:00 |  |
+| vk-music-google-play-us | US | Проверен | Есть в каталоге |  | 2026-12-09T15:32:16+00:00 | 2026-12-09T15:32:16+00:00 | 2026-12-09T21:32:16+00:00 |  |
+| vk-music-apple-us | US | Проверен | Не найден в каталоге |  | 2026-12-09T15:32:17+00:00 | 2026-12-09T15:32:17+00:00 | 2026-12-09T21:32:17+00:00 |  |
+| vk-google-play-am | AM | Ещё не проверен |  |  | — | — | — |  |
+| vk-apple-am | AM | Проверен | Не найден в каталоге |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
+| vk-galaxy-store-am | AM | Статус не определён | Не удалось определить |  | 2026-12-09T15:33:29+00:00 | 2026-12-09T15:33:29+00:00 | 2026-12-10T15:33:29+00:00 |  |
+| vk-appgallery-am | AM | Экспериментальная проверка | Есть в каталоге | 10.1 | 2026-12-09T02:57:40+00:00 | 2026-12-09T02:57:40+00:00 | 2026-12-10T02:57:40+00:00 |  |
+| vk-music-google-play-am | AM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-apple-am | AM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-galaxy-store-am | AM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-appgallery-am | AM | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-az | AZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-apple-az | AZ | Проверен | Не найден в каталоге |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
+| vk-galaxy-store-az | AZ | Статус не определён | Не удалось определить |  | 2026-12-09T15:33:29+00:00 | 2026-12-09T15:33:29+00:00 | 2026-12-10T15:33:29+00:00 |  |
+| vk-appgallery-az | AZ | Экспериментальная проверка | Есть в каталоге | 10.1 | 2026-12-09T02:57:42+00:00 | 2026-12-09T02:57:42+00:00 | 2026-12-10T02:57:42+00:00 |  |
+| vk-music-google-play-az | AZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-apple-az | AZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-galaxy-store-az | AZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-appgallery-az | AZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-by | BY | Ещё не проверен |  |  | — | — | — |  |
+| vk-apple-by | BY | Проверен | Не найден в каталоге |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
+| vk-galaxy-store-by | BY | Проверен | Есть в каталоге | 10.1 | 2026-12-09T15:33:30+00:00 | 2026-12-09T15:33:30+00:00 | 2026-12-10T03:33:30+00:00 |  |
+| vk-appgallery-by | BY | Экспериментальная проверка | Есть в каталоге | 10.1 | 2026-12-09T02:57:44+00:00 | 2026-12-09T02:57:44+00:00 | 2026-12-10T02:57:44+00:00 |  |
+| vk-music-google-play-by | BY | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-apple-by | BY | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-galaxy-store-by | BY | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-appgallery-by | BY | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ee | EE | Ещё не проверен |  |  | — | — | — |  |
+| vk-apple-ee | EE | Проверен | Не найден в каталоге |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
+| vk-galaxy-store-ee | EE | Ожидает подтверждения |  |  | 2026-12-09T15:33:31+00:00 | 2026-12-09T15:33:31+00:00 | 2026-12-09T16:03:31+00:00 |  |
+| vk-appgallery-ee | EE | Экспериментальная проверка | Есть в каталоге | 10.1 | 2026-12-09T02:57:45+00:00 | 2026-12-09T02:57:45+00:00 | 2026-12-10T02:57:45+00:00 |  |
+| vk-music-google-play-ee | EE | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-apple-ee | EE | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-galaxy-store-ee | EE | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-appgallery-ee | EE | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ge | GE | Ещё не проверен |  |  | — | — | — |  |
+| vk-apple-ge | GE | Проверен | Не найден в каталоге |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
+| vk-galaxy-store-ge | GE | Статус не определён | Не удалось определить |  | 2026-12-09T15:33:31+00:00 | 2026-12-09T15:33:31+00:00 | 2026-12-10T15:33:31+00:00 |  |
+| vk-appgallery-ge | GE | Экспериментальная проверка | Есть в каталоге | 10.1 | 2026-12-09T02:57:47+00:00 | 2026-12-09T02:57:47+00:00 | 2026-12-10T02:57:47+00:00 |  |
+| vk-music-google-play-ge | GE | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-apple-ge | GE | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-galaxy-store-ge | GE | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-appgallery-ge | GE | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-kz | KZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-apple-kz | KZ | Проверен | Не найден в каталоге |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
+| vk-galaxy-store-kz | KZ | Проверен | Есть в каталоге | 10.1 | 2026-12-09T15:33:32+00:00 | 2026-12-09T15:33:32+00:00 | 2026-12-10T03:33:32+00:00 |  |
+| vk-appgallery-kz | KZ | Экспериментальная проверка | Есть в каталоге | 10.1 | 2026-12-09T02:57:50+00:00 | 2026-12-09T02:57:50+00:00 | 2026-12-10T02:57:50+00:00 |  |
+| vk-music-google-play-kz | KZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-apple-kz | KZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-galaxy-store-kz | KZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-appgallery-kz | KZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-kg | KG | Ещё не проверен |  |  | — | — | — |  |
+| vk-apple-kg | KG | Проверен | Не найден в каталоге |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
+| vk-galaxy-store-kg | KG | Статус не определён | Не удалось определить |  | 2026-12-09T15:33:31+00:00 | 2026-12-09T15:33:31+00:00 | 2026-12-10T15:33:31+00:00 |  |
+| vk-appgallery-kg | KG | Экспериментальная проверка | Есть в каталоге | 10.1 | 2026-12-09T02:57:49+00:00 | 2026-12-09T02:57:49+00:00 | 2026-12-10T02:57:49+00:00 |  |
+| vk-music-google-play-kg | KG | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-apple-kg | KG | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-galaxy-store-kg | KG | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-appgallery-kg | KG | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-lv | LV | Ещё не проверен |  |  | — | — | — |  |
+| vk-apple-lv | LV | Проверен | Не найден в каталоге |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
+| vk-galaxy-store-lv | LV | Ожидает подтверждения |  |  | 2026-12-09T15:33:32+00:00 | 2026-12-09T15:33:32+00:00 | 2026-12-09T16:03:32+00:00 |  |
+| vk-appgallery-lv | LV | Экспериментальная проверка | Есть в каталоге | 10.1 | 2026-12-09T02:57:54+00:00 | 2026-12-09T02:57:54+00:00 | 2026-12-10T02:57:54+00:00 |  |
+| vk-music-google-play-lv | LV | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-apple-lv | LV | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-galaxy-store-lv | LV | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-appgallery-lv | LV | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-lt | LT | Ещё не проверен |  |  | — | — | — |  |
+| vk-apple-lt | LT | Проверен | Не найден в каталоге |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
+| vk-galaxy-store-lt | LT | Ожидает подтверждения |  |  | 2026-12-09T15:33:32+00:00 | 2026-12-09T15:33:32+00:00 | 2026-12-09T16:03:32+00:00 |  |
+| vk-appgallery-lt | LT | Экспериментальная проверка | Есть в каталоге | 10.1 | 2026-12-09T02:57:52+00:00 | 2026-12-09T02:57:52+00:00 | 2026-12-10T02:57:52+00:00 |  |
+| vk-music-google-play-lt | LT | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-apple-lt | LT | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-galaxy-store-lt | LT | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-appgallery-lt | LT | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-md | MD | Ещё не проверен |  |  | — | — | — |  |
+| vk-apple-md | MD | Проверен | Не найден в каталоге |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
+| vk-galaxy-store-md | MD | Статус не определён | Не удалось определить |  | 2026-12-09T15:33:33+00:00 | 2026-12-09T15:33:33+00:00 | 2026-12-10T15:33:33+00:00 |  |
+| vk-appgallery-md | MD | Экспериментальная проверка | Есть в каталоге | 10.1 | 2026-12-09T02:57:55+00:00 | 2026-12-09T02:57:55+00:00 | 2026-12-10T02:57:55+00:00 |  |
+| vk-music-google-play-md | MD | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-apple-md | MD | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-galaxy-store-md | MD | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-appgallery-md | MD | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-tj | TJ | Ещё не проверен |  |  | — | — | — |  |
+| vk-apple-tj | TJ | Проверен | Не найден в каталоге |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
+| vk-galaxy-store-tj | TJ | Статус не определён | Не удалось определить |  | 2026-12-09T15:33:33+00:00 | 2026-12-09T15:33:33+00:00 | 2026-12-10T15:33:33+00:00 |  |
+| vk-appgallery-tj | TJ | Экспериментальная проверка | Есть в каталоге | 10.1 | 2026-12-09T02:57:57+00:00 | 2026-12-09T02:57:57+00:00 | 2026-12-10T02:57:57+00:00 |  |
+| vk-music-google-play-tj | TJ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-apple-tj | TJ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-galaxy-store-tj | TJ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-appgallery-tj | TJ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-tm | TM | Ещё не проверен |  |  | — | — | — |  |
+| vk-apple-tm | TM | Проверен | Не найден в каталоге |  | 2026-12-09T02:58:04+00:00 | 2026-12-09T02:58:04+00:00 | 2026-12-09T14:58:04+00:00 |  |
+| vk-galaxy-store-tm | TM | Ещё не проверен |  |  | — | — | — |  |
+| vk-appgallery-tm | TM | Экспериментальная проверка | Есть в каталоге | 10.1 | 2026-12-09T02:57:59+00:00 | 2026-12-09T02:57:59+00:00 | 2026-12-10T02:57:59+00:00 |  |
+| vk-music-google-play-tm | TM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-apple-tm | TM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-galaxy-store-tm | TM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-appgallery-tm | TM | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ua | UA | Ещё не проверен |  |  | — | — | — |  |
+| vk-apple-ua | UA | Проверен | Не найден в каталоге |  | 2026-12-09T02:58:05+00:00 | 2026-12-09T02:58:05+00:00 | 2026-12-09T14:58:05+00:00 |  |
+| vk-galaxy-store-ua | UA | Ещё не проверен |  |  | — | — | — |  |
+| vk-appgallery-ua | UA | Экспериментальная проверка | Есть в каталоге | 10.1 | 2026-12-09T02:58:00+00:00 | 2026-12-09T02:58:00+00:00 | 2026-12-10T02:58:00+00:00 |  |
+| vk-music-google-play-ua | UA | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-apple-ua | UA | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-galaxy-store-ua | UA | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-appgallery-ua | UA | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-uz | UZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-apple-uz | UZ | Проверен | Не найден в каталоге |  | 2026-12-09T15:33:28+00:00 | 2026-12-09T15:33:28+00:00 | 2026-12-10T03:33:28+00:00 |  |
+| vk-galaxy-store-uz | UZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-appgallery-uz | UZ | Экспериментальная проверка | Есть в каталоге | 10.1 | 2026-12-09T02:58:02+00:00 | 2026-12-09T02:58:02+00:00 | 2026-12-10T02:58:02+00:00 |  |
+| vk-music-google-play-uz | UZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-apple-uz | UZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-galaxy-store-uz | UZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-appgallery-uz | UZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ad | AD | Проверен | Есть в каталоге |  | 2026-12-09T15:33:33+00:00 | 2026-12-09T15:33:33+00:00 | 2026-12-11T15:33:33+00:00 |  |
+| vk-music-google-play-ad | AD | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ae | AE | Проверен | Не найден в каталоге |  | 2026-12-09T15:33:33+00:00 | 2026-12-09T15:33:33+00:00 | 2026-12-11T15:33:33+00:00 |  |
+| vk-music-google-play-ae | AE | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-af | AF | Проверен | Есть в каталоге |  | 2026-12-09T15:33:33+00:00 | 2026-12-09T15:33:33+00:00 | 2026-12-11T15:33:33+00:00 |  |
+| vk-music-google-play-af | AF | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ag | AG | Проверен | Есть в каталоге |  | 2026-12-09T15:33:34+00:00 | 2026-12-09T15:33:34+00:00 | 2026-12-11T15:33:34+00:00 |  |
+| vk-music-google-play-ag | AG | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ai | AI | Проверен | Есть в каталоге |  | 2026-12-09T15:33:34+00:00 | 2026-12-09T15:33:34+00:00 | 2026-12-11T15:33:34+00:00 |  |
+| vk-music-google-play-ai | AI | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-al | AL | Проверен | Не найден в каталоге |  | 2026-12-09T15:33:34+00:00 | 2026-12-09T15:33:34+00:00 | 2026-12-11T15:33:34+00:00 |  |
+| vk-music-google-play-al | AL | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ao | AO | Проверен | Не найден в каталоге |  | 2026-12-09T15:33:34+00:00 | 2026-12-09T15:33:34+00:00 | 2026-12-11T15:33:34+00:00 |  |
+| vk-music-google-play-ao | AO | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-aq | AQ | Проверен | Есть в каталоге |  | 2026-12-09T15:33:34+00:00 | 2026-12-09T15:33:34+00:00 | 2026-12-11T15:33:34+00:00 |  |
+| vk-music-google-play-aq | AQ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ar | AR | Проверен | Есть в каталоге |  | 2026-12-09T15:33:34+00:00 | 2026-12-09T15:33:34+00:00 | 2026-12-11T15:33:34+00:00 |  |
+| vk-music-google-play-ar | AR | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-as | AS | Проверен | Есть в каталоге |  | 2026-12-09T15:33:35+00:00 | 2026-12-09T15:33:35+00:00 | 2026-12-11T15:33:35+00:00 |  |
+| vk-music-google-play-as | AS | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-at | AT | Проверен | Не найден в каталоге |  | 2026-12-09T15:33:35+00:00 | 2026-12-09T15:33:35+00:00 | 2026-12-11T15:33:35+00:00 |  |
+| vk-music-google-play-at | AT | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-au | AU | Проверен | Есть в каталоге |  | 2026-12-09T15:33:35+00:00 | 2026-12-09T15:33:35+00:00 | 2026-12-11T15:33:35+00:00 |  |
+| vk-music-google-play-au | AU | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-aw | AW | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-aw | AW | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ax | AX | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ax | AX | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ba | BA | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ba | BA | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-bb | BB | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-bb | BB | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-bd | BD | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-bd | BD | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-be | BE | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-be | BE | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-bf | BF | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-bf | BF | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-bg | BG | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-bg | BG | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-bh | BH | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-bh | BH | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-bi | BI | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-bi | BI | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-bj | BJ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-bj | BJ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-bl | BL | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-bl | BL | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-bm | BM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-bm | BM | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-bn | BN | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-bn | BN | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-bo | BO | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-bo | BO | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-bq | BQ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-bq | BQ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-br | BR | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-br | BR | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-bs | BS | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-bs | BS | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-bt | BT | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-bt | BT | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-bv | BV | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-bv | BV | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-bw | BW | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-bw | BW | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-bz | BZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-bz | BZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ca | CA | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ca | CA | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-cc | CC | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-cc | CC | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-cd | CD | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-cd | CD | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-cf | CF | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-cf | CF | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-cg | CG | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-cg | CG | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ch | CH | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ch | CH | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ci | CI | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ci | CI | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ck | CK | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ck | CK | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-cl | CL | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-cl | CL | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-cm | CM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-cm | CM | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-cn | CN | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-cn | CN | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-co | CO | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-co | CO | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-cr | CR | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-cr | CR | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-cu | CU | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-cu | CU | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-cv | CV | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-cv | CV | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-cw | CW | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-cw | CW | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-cx | CX | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-cx | CX | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-cy | CY | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-cy | CY | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-cz | CZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-cz | CZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-de | DE | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-de | DE | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-dj | DJ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-dj | DJ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-dk | DK | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-dk | DK | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-dm | DM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-dm | DM | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-do | DO | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-do | DO | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-dz | DZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-dz | DZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ec | EC | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ec | EC | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-eg | EG | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-eg | EG | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-eh | EH | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-eh | EH | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-er | ER | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-er | ER | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-es | ES | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-es | ES | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-et | ET | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-et | ET | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-fi | FI | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-fi | FI | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-fj | FJ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-fj | FJ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-fk | FK | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-fk | FK | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-fm | FM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-fm | FM | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-fo | FO | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-fo | FO | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-fr | FR | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-fr | FR | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ga | GA | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ga | GA | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-gb | GB | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-gb | GB | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-gd | GD | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-gd | GD | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-gf | GF | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-gf | GF | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-gg | GG | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-gg | GG | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-gh | GH | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-gh | GH | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-gi | GI | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-gi | GI | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-gl | GL | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-gl | GL | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-gm | GM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-gm | GM | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-gn | GN | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-gn | GN | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-gp | GP | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-gp | GP | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-gq | GQ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-gq | GQ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-gr | GR | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-gr | GR | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-gs | GS | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-gs | GS | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-gt | GT | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-gt | GT | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-gu | GU | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-gu | GU | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-gw | GW | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-gw | GW | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-gy | GY | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-gy | GY | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-hk | HK | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-hk | HK | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-hm | HM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-hm | HM | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-hn | HN | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-hn | HN | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-hr | HR | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-hr | HR | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ht | HT | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ht | HT | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-hu | HU | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-hu | HU | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-id | ID | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-id | ID | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ie | IE | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ie | IE | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-il | IL | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-il | IL | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-im | IM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-im | IM | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-in | IN | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-in | IN | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-io | IO | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-io | IO | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-iq | IQ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-iq | IQ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ir | IR | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ir | IR | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-is | IS | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-is | IS | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-it | IT | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-it | IT | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-je | JE | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-je | JE | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-jm | JM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-jm | JM | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-jo | JO | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-jo | JO | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-jp | JP | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-jp | JP | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ke | KE | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ke | KE | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-kh | KH | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-kh | KH | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ki | KI | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ki | KI | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-km | KM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-km | KM | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-kn | KN | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-kn | KN | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-kp | KP | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-kp | KP | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-kr | KR | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-kr | KR | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-kw | KW | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-kw | KW | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ky | KY | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ky | KY | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-la | LA | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-la | LA | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-lb | LB | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-lb | LB | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-lc | LC | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-lc | LC | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-li | LI | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-li | LI | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-lk | LK | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-lk | LK | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-lr | LR | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-lr | LR | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ls | LS | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ls | LS | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-lu | LU | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-lu | LU | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ly | LY | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ly | LY | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ma | MA | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ma | MA | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-mc | MC | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-mc | MC | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-me | ME | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-me | ME | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-mf | MF | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-mf | MF | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-mg | MG | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-mg | MG | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-mh | MH | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-mh | MH | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-mk | MK | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-mk | MK | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ml | ML | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ml | ML | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-mm | MM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-mm | MM | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-mn | MN | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-mn | MN | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-mo | MO | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-mo | MO | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-mp | MP | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-mp | MP | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-mq | MQ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-mq | MQ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-mr | MR | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-mr | MR | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ms | MS | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ms | MS | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-mt | MT | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-mt | MT | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-mu | MU | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-mu | MU | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-mv | MV | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-mv | MV | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-mw | MW | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-mw | MW | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-mx | MX | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-mx | MX | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-my | MY | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-my | MY | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-mz | MZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-mz | MZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-na | NA | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-na | NA | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-nc | NC | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-nc | NC | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ne | NE | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ne | NE | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-nf | NF | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-nf | NF | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ng | NG | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ng | NG | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ni | NI | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ni | NI | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-nl | NL | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-nl | NL | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-no | NO | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-no | NO | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-np | NP | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-np | NP | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-nr | NR | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-nr | NR | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-nu | NU | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-nu | NU | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-nz | NZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-nz | NZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-om | OM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-om | OM | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-pa | PA | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-pa | PA | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-pe | PE | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-pe | PE | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-pf | PF | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-pf | PF | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-pg | PG | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-pg | PG | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ph | PH | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ph | PH | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-pk | PK | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-pk | PK | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-pl | PL | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-pl | PL | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-pm | PM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-pm | PM | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-pn | PN | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-pn | PN | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-pr | PR | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-pr | PR | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ps | PS | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ps | PS | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-pt | PT | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-pt | PT | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-pw | PW | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-pw | PW | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-py | PY | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-py | PY | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-qa | QA | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-qa | QA | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-re | RE | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-re | RE | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ro | RO | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ro | RO | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-rs | RS | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-rs | RS | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-rw | RW | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-rw | RW | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-sa | SA | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-sa | SA | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-sb | SB | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-sb | SB | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-sc | SC | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-sc | SC | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-sd | SD | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-sd | SD | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-se | SE | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-se | SE | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-sg | SG | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-sg | SG | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-sh | SH | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-sh | SH | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-si | SI | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-si | SI | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-sj | SJ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-sj | SJ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-sk | SK | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-sk | SK | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-sl | SL | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-sl | SL | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-sm | SM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-sm | SM | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-sn | SN | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-sn | SN | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-so | SO | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-so | SO | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-sr | SR | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-sr | SR | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ss | SS | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ss | SS | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-st | ST | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-st | ST | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-sv | SV | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-sv | SV | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-sx | SX | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-sx | SX | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-sy | SY | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-sy | SY | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-sz | SZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-sz | SZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-tc | TC | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-tc | TC | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-td | TD | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-td | TD | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-tf | TF | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-tf | TF | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-tg | TG | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-tg | TG | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-th | TH | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-th | TH | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-tk | TK | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-tk | TK | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-tl | TL | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-tl | TL | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-tn | TN | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-tn | TN | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-to | TO | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-to | TO | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-tr | TR | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-tr | TR | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-tt | TT | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-tt | TT | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-tv | TV | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-tv | TV | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-tw | TW | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-tw | TW | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-tz | TZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-tz | TZ | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ug | UG | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ug | UG | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-um | UM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-um | UM | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-uy | UY | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-uy | UY | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-va | VA | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-va | VA | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-vc | VC | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-vc | VC | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ve | VE | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ve | VE | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-vg | VG | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-vg | VG | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-vi | VI | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-vi | VI | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-vn | VN | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-vn | VN | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-vu | VU | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-vu | VU | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-wf | WF | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-wf | WF | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ws | WS | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ws | WS | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-ye | YE | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-ye | YE | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-yt | YT | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-yt | YT | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-za | ZA | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-za | ZA | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-zm | ZM | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-zm | ZM | Ещё не проверен |  |  | — | — | — |  |
+| vk-google-play-zw | ZW | Ещё не проверен |  |  | — | — | — |  |
+| vk-music-google-play-zw | ZW | Ещё не проверен |  |  | — | — | — |  |
+| vk-legal-terms |  | Ожидает подтверждения |  |  | 2026-12-09T15:32:17+00:00 | 2026-12-09T15:32:17+00:00 | 2026-12-09T16:02:17+00:00 |  |
+| vk-legal-privacy |  | Ожидает подтверждения |  |  | 2026-12-09T15:32:38+00:00 | 2026-12-09T15:32:38+00:00 | 2026-12-09T16:02:38+00:00 |  |
+| vk-id-legal-terms |  | Ожидает подтверждения |  |  | 2026-12-09T15:32:52+00:00 | 2026-12-09T15:32:52+00:00 | 2026-12-09T16:02:52+00:00 |  |
+| vk-id-legal-privacy |  | Ожидает подтверждения |  |  | 2026-12-09T15:33:01+00:00 | 2026-12-09T15:33:01+00:00 | 2026-12-09T16:03:01+00:00 |  |
+| vk-music-legal-license |  | Ошибка проверки |  |  | 2026-12-09T15:33:10+00:00 | — | 2026-12-09T16:03:10+00:00 | legal-browser-document-redirect |
+| vk-music-legal-privacy |  | Ошибка проверки |  |  | 2026-12-09T15:33:25+00:00 | — | 2026-12-09T16:03:25+00:00 | legal-document-redirect |
+| vk-music-legal-terms |  | Ошибка проверки |  |  | 2026-12-09T15:33:27+00:00 | — | 2026-12-09T16:03:27+00:00 | legal-document-redirect |
 
-## Backups
+## Резервные копии состояния
 
-| UTC date | SHA-256 | Bytes |
+| Дата (UTC) | SHA-256 | Размер, байт |
 |---|---|---:|
 | 2026-12-09 | 452691da8a8591d376ae3a13a2180307f9b1f82fbca8d54d431095d7da891353 | 257709 |
 
-Machine-readable status, history and recent runs: [status.json](status.json).
-Observed catalog status is not proof of installation eligibility.
-Backup retention applies to the current branch tree; Git history may retain earlier objects.
+Состояние в машиночитаемом формате, история событий и последние запуски: [status.json](status.json).
+Результат проверки каталога не доказывает возможность установки приложения на конкретное устройство.
+Срок хранения резервных копий применяется к текущему дереву ветки; история Git может сохранять более ранние объекты.

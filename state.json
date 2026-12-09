@@ -3,20 +3,20 @@
     "days": {
       "2026-12-09": {
         "changes": 0,
-        "failures": 0,
+        "failures": 3,
         "incidents": 0,
-        "probes": 36,
+        "probes": 111,
         "recoveries": 0,
-        "requests": 51,
+        "requests": 133,
         "retries": 0,
-        "seconds": 33
+        "seconds": 140
       }
     },
     "delivered_at": 1796785087,
     "first_heartbeat": 1796785085,
-    "heartbeat": 1796785085,
+    "heartbeat": 1796830415,
     "history": [],
-    "last_scheduled": 0,
+    "last_scheduled": 1796830415,
     "pending": 0,
     "runs": [
       {
@@ -30,6 +30,19 @@
           "requests": 51,
           "retries": 0,
           "seconds": 33
+        }
+      },
+      {
+        "at": 1796830415,
+        "counts": {
+          "changes": 0,
+          "failures": 3,
+          "incidents": 0,
+          "probes": 75,
+          "recoveries": 0,
+          "requests": 82,
+          "retries": 0,
+          "seconds": 107
         }
       }
     ]
@@ -53,8 +66,8 @@
         "release/61767262": "a67943f75a119ca8e2c6fc70f85ac635dc97315c05dd6fa3d78060d502ee9370",
         "window": "bf43230155b443cc8e4eee16f02ecf9c9b9a9bbc3b37ef3ac1b095fba2fa548e"
       },
-      "checked_at": 1796785052,
-      "last_success": 1796785052,
+      "checked_at": 1796830335,
+      "last_success": 1796830335,
       "stable_since": 1796785052
     },
     "vk-android-sdk": {
@@ -70,8 +83,8 @@
         "ea254d59fe826533ec9445ed70af64af0f23293d0ec915281c4ef89161903755": "07f2adf0dbb5a4ada01ce0f23be262ce74d4e890",
         "fe204b9b8b9d045effd41fa43b159aff33f94f1f4ede184cbff8400d4554a944": "e5ef9f63070c038c9cfbb8667ed463cadabf9ad7"
       },
-      "checked_at": 1796785053,
-      "last_success": 1796785053,
+      "checked_at": 1796830310,
+      "last_success": 1796830310,
       "stable_since": 1796785053
     },
     "vk-android-tree": {
@@ -2042,8 +2055,8 @@
         "host/src/main/java/com/vk/api/sdk/host/VKHost.kt": "c0d7c8b9aedfaeae0230f1f5e4a5c94812ee325d",
         "samples/app/src/main/res/xml/network_security_config.xml": "8ec516879652aca37138bf9f85d92f607b36686c"
       },
-      "checked_at": 1796785053,
-      "last_success": 1796785053,
+      "checked_at": 1796830335,
+      "last_success": 1796830335,
       "stable_since": 1796785053
     },
     "vk-api-contract": {
@@ -2055,16 +2068,16 @@
           "request_params"
         ]
       },
-      "checked_at": 1796785054,
-      "last_success": 1796785054,
+      "checked_at": 1796830308,
+      "last_success": 1796830308,
       "stable_since": 1796785054
     },
     "vk-api-docs": {
       "baseline": {
         "text_sha256": "fb5c3c1500b45f74bb420d32b5b720a2194497221ad96e525a38d5b22b2c1f1c"
       },
-      "checked_at": 1796785055,
-      "last_success": 1796785055,
+      "checked_at": 1796830311,
+      "last_success": 1796830311,
       "stable_since": 1796785055
     },
     "vk-api-schema": {
@@ -2081,8 +2094,8 @@
         "users/objects.json": "0d4df8488483d3d00c4e3751a229f5376135107d",
         "users/responses.json": "291594eed33dcc3911b1643812383059009adac1"
       },
-      "checked_at": 1796785058,
-      "last_success": 1796785058,
+      "checked_at": 1796830310,
+      "last_success": 1796830310,
       "stable_since": 1796785058
     },
     "vk-appgallery": {
@@ -2091,8 +2104,8 @@
         "version": "10.1",
         "version_code": 62555
       },
-      "checked_at": 1796785058,
-      "last_success": 1796785058,
+      "checked_at": 1796830318,
+      "last_success": 1796830318,
       "stable_since": 1796785058
     },
     "vk-appgallery-am": {
@@ -2319,8 +2332,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796785084,
-      "last_success": 1796785084,
+      "checked_at": 1796830336,
+      "last_success": 1796830336,
       "stable_since": 1796785084
     },
     "vk-apple-tj": {
@@ -2351,9 +2364,5076 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796785085,
-      "last_success": 1796785085,
+      "checked_at": 1796830336,
+      "last_success": 1796830336,
       "stable_since": 1796785085
+    },
+    "vk-apple-uz": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796830408,
+      "last_success": 1796830408,
+      "stable_since": 1796830408
+    },
+    "vk-contract-auth": {
+      "baseline": {
+        "coverage": "706835986706911483651b6cfa7106c5bde5b022786bd8e5bd56244a3c06463c"
+      },
+      "checked_at": 1796830332,
+      "last_success": 1796830332,
+      "stable_since": 1796830332
+    },
+    "vk-contract-friends": {
+      "baseline": {
+        "coverage": "b8beccb9239468ef467b2b8c2fb1b7476d9ce30891131b8fd5397350a55db46e",
+        "errors/friends.get": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "method/friends.get": "f596e8e3a34e522a61214a10eba4ed048c1ae1b2082bb4e4f4b8b07f3aed6630",
+        "param/friends.get/count": "1c67687a887ad3a3ba20e19425a37bcaaa28f338848a237f9bb89d3ecd59f11b",
+        "param/friends.get/fields": "125b82db6cd4f61113d5b25204f9ba63991fdb29376494db23b1488fe314fa00",
+        "param/friends.get/list_id": "e5a833b53360a81be5222cc9606375d521c50b3e8b95fde6ebfd0500f367c636",
+        "param/friends.get/offset": "e55decf29c9058095ab72fe60dccfc07c5dac017a980b3ed0aff485c8128618b",
+        "param/friends.get/order": "3838ba0e10a5754442a4f947c33ab55a13e29e743c912719a32cebf5f0d53368",
+        "param/friends.get/ref": "fd9b58cff2982cb2fc3f33c5e045a841dfd8b479438d658f3404f532ec363181",
+        "param/friends.get/user_id": "4b25bbfd2597096e4334f25b32af2b1b0c1f22ba13dc6c029fc34fa8460bf407",
+        "responses/friends.get": "a515c366d9fa4a7e4fd305ba31cd1a42da7950739f2b40da5734b74b1b56c43a"
+      },
+      "checked_at": 1796830332,
+      "last_success": 1796830332,
+      "stable_since": 1796830332
+    },
+    "vk-contract-users": {
+      "baseline": {
+        "coverage": "bc85b72a09bb029d9de97723d3dc6b5ed428dd6164a279a45cbdfeaea02385b8",
+        "errors/users.get": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "method/users.get": "149f16a68b5153f27c3cf320a46f8e88650efca2cbfe74d8007d5779364081e0",
+        "param/users.get/fields": "125b82db6cd4f61113d5b25204f9ba63991fdb29376494db23b1488fe314fa00",
+        "param/users.get/from_group_id": "3996e86c489521b35b4b266b96746c3637e50e93760b694b75e36b95580e8697",
+        "param/users.get/name_case": "8528b7f4b7a31b35b0b844e9df6d09eb957db4c3ab141da8665cbdbe5ce5e569",
+        "param/users.get/user_ids": "cb203358deb1aa5c67457331f610bf91e4c7abf7bea1b47de67e8d73814013ad",
+        "responses/users.get": "4befb4008dc92146a89085f12329ae2b915a560048809c8697d5330dbed02238"
+      },
+      "checked_at": 1796830332,
+      "last_success": 1796830332,
+      "stable_since": 1796830332
+    },
+    "vk-galaxy-store": {
+      "baseline": {
+        "developer_sha256": "979d2436cbbf88831105f3a787e28a23e21e6f95d0cc0db8cdbfb1410df928d0",
+        "version": "10.1"
+      },
+      "checked_at": 1796830320,
+      "last_success": 1796830320,
+      "stable_since": 1796830320
+    },
+    "vk-galaxy-store-am": {
+      "baseline": {
+        "catalog_error": "9901",
+        "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
+        "listing": "unresolved"
+      },
+      "checked_at": 1796830409,
+      "last_success": 1796830409
+    },
+    "vk-galaxy-store-az": {
+      "baseline": {
+        "catalog_error": "9901",
+        "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
+        "listing": "unresolved"
+      },
+      "checked_at": 1796830409,
+      "last_success": 1796830409
+    },
+    "vk-galaxy-store-by": {
+      "baseline": {
+        "developer_sha256": "979d2436cbbf88831105f3a787e28a23e21e6f95d0cc0db8cdbfb1410df928d0",
+        "listing": "listed",
+        "version": "10.1"
+      },
+      "checked_at": 1796830410,
+      "last_success": 1796830410,
+      "stable_since": 1796830410
+    },
+    "vk-galaxy-store-ee": {
+      "candidate": {
+        "catalog_error": "9901",
+        "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
+        "listing": "unresolved"
+      },
+      "checked_at": 1796830411,
+      "last_success": 1796830411
+    },
+    "vk-galaxy-store-ge": {
+      "baseline": {
+        "catalog_error": "9901",
+        "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
+        "listing": "unresolved"
+      },
+      "checked_at": 1796830411,
+      "last_success": 1796830411
+    },
+    "vk-galaxy-store-kg": {
+      "baseline": {
+        "catalog_error": "9901",
+        "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
+        "listing": "unresolved"
+      },
+      "checked_at": 1796830411,
+      "last_success": 1796830411
+    },
+    "vk-galaxy-store-kz": {
+      "baseline": {
+        "developer_sha256": "979d2436cbbf88831105f3a787e28a23e21e6f95d0cc0db8cdbfb1410df928d0",
+        "listing": "listed",
+        "version": "10.1"
+      },
+      "checked_at": 1796830412,
+      "last_success": 1796830412,
+      "stable_since": 1796830412
+    },
+    "vk-galaxy-store-lt": {
+      "candidate": {
+        "catalog_error": "9901",
+        "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
+        "listing": "unresolved"
+      },
+      "checked_at": 1796830412,
+      "last_success": 1796830412
+    },
+    "vk-galaxy-store-lv": {
+      "candidate": {
+        "catalog_error": "9901",
+        "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
+        "listing": "unresolved"
+      },
+      "checked_at": 1796830412,
+      "last_success": 1796830412
+    },
+    "vk-galaxy-store-md": {
+      "baseline": {
+        "catalog_error": "9901",
+        "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
+        "listing": "unresolved"
+      },
+      "checked_at": 1796830413,
+      "last_success": 1796830413
+    },
+    "vk-galaxy-store-tj": {
+      "baseline": {
+        "catalog_error": "9901",
+        "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
+        "listing": "unresolved"
+      },
+      "checked_at": 1796830413,
+      "last_success": 1796830413
+    },
+    "vk-google-play-ad": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796830413,
+      "last_success": 1796830413,
+      "stable_since": 1796830413
+    },
+    "vk-google-play-ae": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796830413,
+      "last_success": 1796830413,
+      "stable_since": 1796830413
+    },
+    "vk-google-play-af": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796830413,
+      "last_success": 1796830413,
+      "stable_since": 1796830413
+    },
+    "vk-google-play-ag": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796830414,
+      "last_success": 1796830414,
+      "stable_since": 1796830414
+    },
+    "vk-google-play-ai": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796830414,
+      "last_success": 1796830414,
+      "stable_since": 1796830414
+    },
+    "vk-google-play-al": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796830414,
+      "last_success": 1796830414,
+      "stable_since": 1796830414
+    },
+    "vk-google-play-ao": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796830414,
+      "last_success": 1796830414,
+      "stable_since": 1796830414
+    },
+    "vk-google-play-aq": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796830414,
+      "last_success": 1796830414,
+      "stable_since": 1796830414
+    },
+    "vk-google-play-ar": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796830414,
+      "last_success": 1796830414,
+      "stable_since": 1796830414
+    },
+    "vk-google-play-as": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796830415,
+      "last_success": 1796830415,
+      "stable_since": 1796830415
+    },
+    "vk-google-play-at": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796830415,
+      "last_success": 1796830415,
+      "stable_since": 1796830415
+    },
+    "vk-google-play-au": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796830415,
+      "last_success": 1796830415,
+      "stable_since": 1796830415
+    },
+    "vk-google-play-ru": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796830336,
+      "last_success": 1796830336,
+      "stable_since": 1796830336
+    },
+    "vk-google-play-us": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796830336,
+      "last_success": 1796830336,
+      "stable_since": 1796830336
+    },
+    "vk-id": {
+      "baseline": {
+        "edge": "reachable"
+      },
+      "checked_at": 1796830309,
+      "last_success": 1796830309,
+      "stable_since": 1796830309
+    },
+    "vk-id-android-releases": {
+      "baseline": {
+        "release/169136355": "93ac3c9c1c1cbdb2ff9cea39b1473a6a0e10cac45a36269fdb6cd390cf4ffa09",
+        "release/172122921": "1544cf5bf2284488190b5b83613151498c07aaa4677946a7a1649c3349761c07",
+        "release/172123561": "64b43e933ec00141d0f552035bf7123144ae88e146cf33c2d51e4e0b19721c74",
+        "release/179854705": "73ebdbc9fe975dcf7536736e1ee2cd2296e1f2f756c22910935d9fcdf8e9d76c",
+        "release/184341522": "4729b934d08f0be6b4e218c987ce30c2541fbfdaf83b3d4fc7388eb9f07dff8a",
+        "release/190462778": "8688127a0159315b1735dc18d1e2cdb98a6ffbac0fd9343b4c23fb8c16313f88",
+        "release/197377594": "189c69076cc2e3e1d6609b0ecd3782f99d9b585ff654c84460c4fdb433638ddd",
+        "release/201291180": "84de4fe3693f6099ff5169d4aeb22cac16d210a908d9da25773cffed77a365c0",
+        "release/202793774": "3d1f53ec5ac328e0fe6d4e0aa3f78b0a529a30118a7bf7ab91905e76524f913c",
+        "release/206930471": "43e7ca0eade86c5fd240bd3b1d91e67e71a026adc14f7fca6e94898b246fc937",
+        "release/218842740": "8179e1cae100f3107e83e18ab3df0dc2d33c7d0d28b50f499df8bec5187a7c50",
+        "release/224776047": "b5a1d458733d7c1542a896694d794361ddf5ca2cdf25bf74c7671b814c4ea246",
+        "release/247983794": "89f8b0b5bfc6f41ac75502babd7356004b4cd14fbc42924cad6658883ca8706e",
+        "release/257352972": "f36a7ada553cff77ad4989700714f5fbcb0be1984f1ca5f8c6f013af601ddfaf",
+        "release/290972386": "174d24ba75f593bf3a4f978ac0b56aba2a8994c11149f0f37db9dba627cec043",
+        "release/346170103": "539c94aaf458eb1d90eebf9f6a1bce80f7b80ccc9a272160b8fb6de2f8ab401e",
+        "release/346170403": "e1c88777e3997242feb05e94bb15bd5d9e8f5ce9cd0be93d18283b4528329a71",
+        "release/346170717": "617905e3769d30c56e6b6c058cf231860eb13f4a9d5dcc7b8ae3b8bc71ed3dfc",
+        "release/356745681": "a94f15caac8f30ec067e7034dcfbbe98468b957a2f247233afca4616f6c31924",
+        "release/392974183": "9eed72d6d4fa3141b1169e415e5b06739c2c3bec7bb47ab32853e16217228cf1",
+        "window": "bf43230155b443cc8e4eee16f02ecf9c9b9a9bbc3b37ef3ac1b095fba2fa548e"
+      },
+      "checked_at": 1796830334,
+      "last_success": 1796830334,
+      "stable_since": 1796830334
+    },
+    "vk-id-android-tree": {
+      "baseline": {
+        "CHANGELOG.md": "7cfdf351b9880828317c1b750484a9d190c68348",
+        "README.md": "655f7d793f1111f9120e32dbe23c54d5e8b84a2e",
+        "build-logic/metrics/src/main/kotlin/com/vk/id/health/metrics/apichange/PublicApiChangeRepository.kt": "6dbb8a173a1afcbc16f486c54a0174943f1cc713",
+        "build-logic/metrics/src/main/kotlin/com/vk/id/health/metrics/apichange/VKIDPublicApiChangesMetric.kt": "4209ba0cebe9882bac6777e054ec6e9bebbaa8ee",
+        "build-logic/metrics/src/main/kotlin/com/vk/id/health/metrics/gitlab/GitlabApi.kt": "4647af50441f71cb0e63046169be6ee0a9897ddd",
+        "build-logic/metrics/src/main/kotlin/com/vk/id/health/metrics/gitlab/GitlabApiService.kt": "430c97a7486368e97528cfcad0534f1bee92acf9",
+        "build-logic/metrics/src/main/kotlin/com/vk/id/health/metrics/gitlab/GitlabCommentAuthor.kt": "e4cc8ecb8fa3a41b749c5cb04bef8431bb073d8a",
+        "build-logic/metrics/src/main/kotlin/com/vk/id/health/metrics/storage/FirestoreConfig.kt": "bf76cc80fe05a6d0e0b9a153802599aebfbad7bc",
+        "build.gradle.kts": "05559f594fe5a27149f31cb8ee301fce13143f80",
+        "gradle.properties": "172f05cade01f3c2edc167fe656c6c0cf18f8ed9",
+        "sample/app/src/main/java/com/vk/id/sample/app/util/VkIdNetworkHelper.kt": "e6151df037d0f732f4caa33ec20c17d06226fe83",
+        "sample/app/src/main/res/xml/network_security_config.xml": "9c0d5323b316197c5bcbf183291b5abc794c02f3",
+        "sdk/core/common/src/main/kotlin/com/vk/id/common/InternalVKIDApi.kt": "c62d2f3ac49b45a88c00a117bb8005fe18ae0950",
+        "sdk/core/detekt-rules/src/main/resources/META-INF/services/io.gitlab.arturbosch.detekt.api.RuleSetProvider": "a857c9aee570be5c800a623ab5e5618ef6098fcf",
+        "sdk/core/network/src/main/AndroidManifest.xml": "fd7cf64a1eaee563a0bf844e5e10de31bea9cfd5",
+        "sdk/core/network/src/main/generated/baselineProfiles/baseline-prof.txt": "640dbc6b063ab71e1ca79863ad63115d7ed87d48",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/HttpClientProvider.kt": "1972ffdaf72b3622a1356c7db8016f0e2b67d5d4",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/InternalVKIDApiContract.kt": "d5aa1da28ec7653a8a77b8856dac07946f80eed3",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/InternalVKIDCall.kt": "0ae03822b9e21f9cdbed95f4aaff4c256db8a271",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/InternalVKIDRealApi.kt": "92c7f1d436b28733499855c5516cdd8300ca72cb",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/common/ApiConstants.kt": "5d3f0d516663d88fc7b621647d1e08c953d2523d",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/groupsubscription/InternalVKIDGroupSubscriptionApi.kt": "f845b95fef35478b3678cfd18caa953e13480d0f",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/groupsubscription/InternalVKIDGroupSubscriptionApiContract.kt": "f08a81c658ad1bd039dd5add5e0fd147c68f7499",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/groupsubscription/InternalVKIDGroupSubscriptionApiService.kt": "122b8750a97a97c347c4d7f4a9aef09ca9245a98",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/groupsubscription/data/InternalVKIDGroupByIdData.kt": "2809df19e729feeaf912fefd759917bef9817f75",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/groupsubscription/data/InternalVKIDGroupData.kt": "71741976b5acbc3d29f70bdf4ba28cf66ddd68b6",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/groupsubscription/data/InternalVKIDGroupMembersData.kt": "491910173d59f473bd6cb928240c9cfb013ddee9",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/groupsubscription/data/InternalVKIDMemberData.kt": "7de20f172ff77a14b8ad99a2ec8b0f0968d6af70",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/groupsubscription/exception/InternalVKIDAlreadyGroupMemberException.kt": "ebcede7699e61c32d4f9a2de4445fa6720a8120e",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/http/ApiDomainFallbackInterceptor.kt": "3d7516df79fc42330e27dad64f6c59c74547a2f8",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/http/FormBody.kt": "97d167f8fa856eaf2b7814c1bfe19c474ffbe2c5",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/http/HttpClient.kt": "8bf54e1d171a6510fb7cd3b3f6d383f040511123",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/http/HttpRequest.kt": "779dd1ebbb98398b1f00b05d9926f4c1ae295de0",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/http/HttpResponse.kt": "203284df29aa93dc8fc8630bca3013a3bb8874c5",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/http/Interceptor.kt": "a06be524da770131e7aef280bcd8963606bc4690",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/http/InterceptorManager.kt": "3412fbf2f7e6be4117cd40a3a915851c2028a8c4",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/http/LoggingInterceptor.kt": "a781c7cd067feef3612d63ba0730751839a9bf73",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/http/RealInterceptorChain.kt": "43c76cd436109ba82b24cff2d6097770863dde56",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/http/RealInternalVKIDCall.kt": "d5ca527211f65e551415cd6bfe2c3c5937c637d4",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/http/RetryInterceptor.kt": "9a7d26593a014ee311b2824d453a99867cb693aa",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/http/captcha/Error14HandlingInterceptor.kt": "6280b667b5ad388bfe49fc1c4edea2de9162d0ab",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/http/captcha/HitmanChallengeHandlingInterceptor.kt": "6abdcd3af4b2e47d8666deb9bdff8cf63595a0bb",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/http/captcha/VKCaptchaExtensions.kt": "1404b16489fe694fc82daeb7a26585cca082bf8f",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/http/ssl/SSLConfigurator.kt": "4faa5c5b842a75d041642cc1d4b5fbde3048a010",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/http/ssl/VkIdTrustManager.kt": "080b3c24b856c917e537888073a41ffa9284e155",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/useragent/UserAgentInterceptor.kt": "38184ad335a90c28a3245176bf6e67f9171cd0bb",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/useragent/UserAgentProvider.kt": "237ee811764920b8f74f650e94c8b3465892760e",
+        "sdk/core/network/src/main/kotlin/com/vk/id/network/util/CreateRequest.kt": "31b0fea168ce6c51b84ebb07c3f93e908ecc8e19",
+        "sdk/core/network/src/main/res/raw/vkid_cacerts_pins": "8ebcdecc315994d8f8ab91b112da196c11761ac2",
+        "sdk/core/vk-sdk-support/src/main/kotlin/com/vk/id/vksdksupport/VKIDNotAuthorizedException.kt": "cff1e91f5e4cfe5090c19dfd8d77a408826bbd02",
+        "sdk/core/vk-sdk-support/src/main/kotlin/com/vk/id/vksdksupport/VKIDRefreshTokenFailException.kt": "46e8dc7bf01e11e12f166f7de78672364ff2dee7",
+        "sdk/core/vk-sdk-support/src/main/kotlin/com/vk/id/vksdksupport/WithVKIDToken.kt": "547ba4e167ded1b70a50202c0ec7ca2f1c295a17",
+        "sdk/core/vkid/src/main/aidl/com/vk/silentauth/ISilentAuthInfoProvider.aidl": "028f085dc697d132679fe26b474cb5ec98a26482",
+        "sdk/core/vkid/src/main/aidl/com/vk/silentauth/SilentAuthInfo.aidl": "15d91c26233c451c4fdb752c1b80cd27be11c2b4",
+        "sdk/core/vkid/src/main/java/com/vk/id/AccessToken.kt": "b227f28cd45514f8a03d20a88f66a1cc3aa75394",
+        "sdk/core/vkid/src/main/java/com/vk/id/AuthOptionsCreator.kt": "be595c087c5500ac86200345972cf2a565e4d872",
+        "sdk/core/vkid/src/main/java/com/vk/id/AuthResultHandler.kt": "3650c64701527f7e072acce824dcefd21ca3d7c9",
+        "sdk/core/vkid/src/main/java/com/vk/id/OAuth.kt": "d2ed83a8749afa5018bd050c989281ad12dd8512",
+        "sdk/core/vkid/src/main/java/com/vk/id/RefreshToken.kt": "6edf4377b53ba5e416dbaf4649824d39001171db",
+        "sdk/core/vkid/src/main/java/com/vk/id/TokensHandler.kt": "3e7d5df1753e19b520871dc330fce04bf35fbaea",
+        "sdk/core/vkid/src/main/java/com/vk/id/VKIDAuthFail.kt": "09460cec419d71b7ab18bacf249e51cb242690d8",
+        "sdk/core/vkid/src/main/java/com/vk/id/VKIDInvalidTokenException.kt": "0066f8682a75bfe35a25f6f7689627bd43219ca2",
+        "sdk/core/vkid/src/main/java/com/vk/id/auth/AuthCodeData.kt": "c911e666f78585b10795a4be65cd9a1ae7fc1c1f",
+        "sdk/core/vkid/src/main/java/com/vk/id/auth/Prompt.kt": "51722c0c15553e66cdcd821e8925532d8a8bc2d4",
+        "sdk/core/vkid/src/main/java/com/vk/id/auth/VKIDAuthCallback.kt": "f2c73cd971ca9b46e40505a641d70203e8fa60b4",
+        "sdk/core/vkid/src/main/java/com/vk/id/auth/VKIDAuthParams.kt": "d2ce1d2e92006a81f00a07b68ec608069581b98e",
+        "sdk/core/vkid/src/main/java/com/vk/id/auth/VKIDAuthUiParams.kt": "e8ebafe98c9e106a93ec724a9266b43ca71898c7",
+        "sdk/core/vkid/src/main/java/com/vk/id/exchangetoken/VKIDExchangeTokenCallback.kt": "75d93e92da92f07edae6f070ba45f8ec3f111dc9",
+        "sdk/core/vkid/src/main/java/com/vk/id/exchangetoken/VKIDExchangeTokenFail.kt": "a040bd76b4c2a4cf3afc74a4fee90ab2db16dc2b",
+        "sdk/core/vkid/src/main/java/com/vk/id/exchangetoken/VKIDExchangeTokenParams.kt": "0c44b86d42a4f827dc39732e552a25f38b70f214",
+        "sdk/core/vkid/src/main/java/com/vk/id/exchangetoken/VKIDTokenExchanger.kt": "a8488be1c0c5338ba64aecc1cd92a08da5ac8293",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/analytics/CustomAuthAnalytics.kt": "d4c6fadd96369dc27bd4344225576c6fbd49431c",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/api/VKIDApiService.kt": "fbda39bd99ed136f22adbb357f502210e19d2d9b",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/api/dto/VKIDUserInfoPayload.kt": "5078826366d76989e82930885848a9acde46f22d",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/AuthActivity.kt": "a7fa932c685a0455e7b90a0317c78aa8e0c500d1",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/AuthCallbacksHolder.kt": "2641b6c03248f1f10ec8b4a1a1a1b49854bcda57",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/AuthEventBridge.kt": "8cabae43ac7b6d9e6690f60d78f028264d13724d",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/AuthOptions.kt": "389abb73269e9789ebb1e4da3b831ea1c4104c89",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/AuthProvidersChooser.kt": "c7d09f8bca73ed3aa5b8ac65928040e618666537",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/AuthProvidersChooserDefault.kt": "d09b2b734608df9ef01c6b0db83111e82e591ddb",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/AuthResult.kt": "74ab1126de7aacdf2717fa0eaa1f373e06bb7209",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/RedirectUriReceiverActivity.kt": "ad22a2207d540dddc339c56a76590d95270a1bb8",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/ServiceCredentials.kt": "291e7c0f5890c12e5b378951731974201ab140a0",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/VKIDAuthProvider.kt": "9bbefd893b215a9b489da1951340094a32be7812",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/VKIDCodePayload.kt": "9a8bf99641dafa14f45f7004a132541dad28a1d9",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/VKIDTokenPayload.kt": "1a23b44df11419824e3239da30df51af34ec3aec",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/app/AppAuthProvider.kt": "10980ba4615f100bd87a3a052d4125ea5e55c835",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/app/SilentAuthInfoUtils.kt": "6aca0788c8aac7726af17f03241526befefdc26e",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/app/SilentAuthProviderData.kt": "d25eb0dc3b121669c22a1b15b8c9cd2784e529db",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/app/SilentAuthServicesProvider.kt": "ba9aae3f70bc4a37a3c41db48aa263be8172c5a4",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/app/TrustedProvidersCache.kt": "2e51c59a661ca2731e2ab8687103503dc5e1a1ba",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/app/VkAuthProviderInfo.kt": "ddb9518fed46afc20a655fc365ae68f945517adc",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/app/VkAuthSilentAuthProvider.kt": "264212e180318d6b77c4c86da70aee6b23e1927f",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/device/DeviceIdPrefs.kt": "a80c999db66b55c975447c396add34b0f9eac7e4",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/device/InternalVKIDDeviceIdProvider.kt": "6790bbc07f50ff5795c9b4173db8fb3e83483b21",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/pkce/PkceGeneratorSHA256.kt": "d60c2892540308212fcefb3a3e3bb94ced04f7f8",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/web/BrowserDescriptor.kt": "ad521d974940510ca7ab7fa03debddde150249f1",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/web/BrowserMatcher.kt": "62ad95240ff4abae748c52e2f4a6cb0582856d09",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/web/BrowserSelector.kt": "d9f253d339d17e677d1c2433fb6d01a573bbed86",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/web/Browsers.kt": "767a7301735612250ed04bf3b5969c39be3fcf32",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/web/ContextUtils.kt": "c3438bf30921ad2f2fed8749bd444a52e092f17f",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/web/DelimitedVersion.kt": "78491a08f6571690f7ea21f0e0ab61f02922fd80",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/web/VersionRange.kt": "52728425244911adcc6f1808d651f73f0dc264a4",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/web/VersionedBrowserMatcher.kt": "0ea333ca958e24bff8f73c3481040dd2d876682d",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/web/WebAuthProvider.kt": "d9abeffc3dba062c00d7ee268c89af15c90622c7",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/auth/web/WhiteListedBrowserHelper.kt": "5d6a98de201a653c242a42ff9ee25ba3922d581d",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/ipc/SilentAuthInfoProvider.kt": "ad00db8cb3a20221ef713e28fc4532666ceba5d7",
+        "sdk/core/vkid/src/main/java/com/vk/id/internal/ipc/VkSilentAuthInfoProvider.kt": "7687fab7a88bd266c6329d145dfe3ceb8b048a1c",
+        "sdk/core/vkid/src/main/java/com/vk/id/refresh/VKIDRefreshTokenCallback.kt": "10f69a2d79e6d0e3f69fceeedd1f5d8ae408ee0b",
+        "sdk/core/vkid/src/main/java/com/vk/id/refresh/VKIDRefreshTokenFail.kt": "b7e79f2d3428485db216b92946b627ef82810db5",
+        "sdk/core/vkid/src/main/java/com/vk/id/refresh/VKIDRefreshTokenParams.kt": "e555be54775aece5b682211d2b61568cfdd734f3",
+        "sdk/core/vkid/src/main/java/com/vk/id/refresh/VKIDTokenRefresher.kt": "5eae1a0571e2bc9b97d89853cd2c8e1b713d1db1",
+        "sdk/core/vkid/src/main/java/com/vk/id/storage/InternalVKIDTokenStorage.kt": "d1d1e0ab0321cbbac2d568808a38ee901e1e9dc9",
+        "sdk/core/vkid/src/main/java/com/vk/id/test/InternalVKIDAuthStarter.kt": "0cd3b97de85c3784a77eb1b9083c157e1b55c37c",
+        "sdk/core/vkid/src/main/java/com/vk/id/test/InternalVKIDMockApi.kt": "62e569c566aa833a7592b649d17de846391adaa8",
+        "sdk/core/vkid/src/main/java/com/vk/id/test/InternalVKIDOverrideApi.kt": "9a2a39fd527935d524d9022efeb3e6e1cdaa9fba",
+        "sdk/core/vkid/src/main/java/com/vk/id/test/TestSilentAuthInfoProvider.kt": "35d2af27b8a8ab796d07a5e971121aff5ad294cd",
+        "sdk/core/vkid/src/main/java/com/vk/silentauth/SilentAuthInfo.kt": "6e42f1ad4b73d8d1096abd6373529118c394fe4d",
+        "sdk/core/vkid/src/main/java/com/vk/silentauth/SilentAuthInfoWithProviderWeight.kt": "299fb5b7582a52aae6081be6067c8f828a2fa545",
+        "sdk/core/vkid/src/main/java/com/vk/silentauth/SilentTokenProviderInfo.kt": "f7c37a9a0e8c913fb52b114267c55aecf0d27874",
+        "sdk/group-subscription/group-subscription-compose/src/main/kotlin/com/vk/id/group/subscription/compose/interactor/NotAuthorizedException.kt": "f56ff20b3535f3b9bf25cbb96eb5cea697f716b2",
+        "sdk/multibranding/multibranding-common/src/main/kotlin/com/vk/id/multibranding/common/style/InternalVKIDOAuthListWidgetBorderStyle.kt": "b32f8dd39033103e084ae4e7c95e6b01c80ce013",
+        "sdk/multibranding/multibranding-common/src/main/kotlin/com/vk/id/multibranding/common/style/InternalVKIDOAuthListWidgetRippleStyle.kt": "9f5536e19f6a4eadfe1626771671c28425d53290",
+        "sdk/multibranding/multibranding-common/src/main/kotlin/com/vk/id/multibranding/common/style/InternalVKIDOAuthListWidgetTextStyle.kt": "541c32f0c92dff63370bf74913d1a2ae5833f2aa",
+        "sdk/multibranding/multibranding-common/src/main/kotlin/com/vk/id/multibranding/common/style/OAuthListWidgetCornersStyle.kt": "0360761052c545f676d6224621b953acc471e735",
+        "sdk/multibranding/multibranding-common/src/main/kotlin/com/vk/id/multibranding/common/style/OAuthListWidgetSizeStyle.kt": "d281f12f0faf179f17ae4fdcf36beb2f85d1c33c",
+        "sdk/multibranding/multibranding-common/src/main/kotlin/com/vk/id/multibranding/common/style/OAuthListWidgetStyle.kt": "16273fe7c3e44cd44a580b2f52f868bc7b136b1a",
+        "sdk/multibranding/multibranding-compose/src/main/kotlin/com/vk/id/multibranding/OAuthListWidget.kt": "90babb7e980b13a2c8e336060e9a4cbb7a1dd155",
+        "sdk/multibranding/multibranding-compose/src/main/kotlin/com/vk/id/multibranding/OAuthListWidgetAnalytics.kt": "45f83f602559fd426e125fe69d211a3432910036",
+        "sdk/multibranding/multibranding-compose/src/main/kotlin/com/vk/id/multibranding/OAuthListWidgetBackgroundStyle.kt": "976550f2a5e8c0669990a6900d27181a8a6d6cbf",
+        "sdk/multibranding/multibranding-compose/src/main/kotlin/com/vk/id/multibranding/OAuthListWidgetBorderStyle.kt": "9b8044ff9e55199ded345f8af3eb07b320692678",
+        "sdk/multibranding/multibranding-compose/src/main/kotlin/com/vk/id/multibranding/OAuthListWidgetCornersStyle.kt": "60bfe2c178188dd798f1e1cb345feb6c51cbc584",
+        "sdk/multibranding/multibranding-compose/src/main/kotlin/com/vk/id/multibranding/OAuthListWidgetRippleStyle.kt": "99a54647840083ee17c58c2dd609fcc5e94eef88",
+        "sdk/multibranding/multibranding-compose/src/main/kotlin/com/vk/id/multibranding/OAuthListWidgetSizeStyle.kt": "f04c3630b1fa0d3b9b5f738802d0fcbb7f22d41b",
+        "sdk/multibranding/multibranding-compose/src/main/kotlin/com/vk/id/multibranding/OAuthListWidgetTextStyle.kt": "8ccc2ed5e2c42fc4dd30d5ade1398f1833a7de16",
+        "sdk/multibranding/multibranding-xml/src/main/kotlin/com/vk/id/multibranding/xml/OAuthListWidget.kt": "adb0e23b0e0c747080a637886232aa4ecd5bf7c4",
+        "sdk/onetap/onetap-common/src/main/kotlin/com/vk/id/onetap/common/OneTapOAuth.kt": "adb01fd2f23373645577c28f9a91241b9f8ab644",
+        "sdk/onetap/onetap-common/src/main/kotlin/com/vk/id/onetap/common/auth/style/InternalVKIDButtonBackgroundStyle.kt": "b39784b638d22700ab380e9162899911899d3963",
+        "sdk/onetap/onetap-common/src/main/kotlin/com/vk/id/onetap/common/auth/style/InternalVKIDButtonBorderStyle.kt": "98a5921a7991b6325d3cc4a4a1a078299ad610e7",
+        "sdk/onetap/onetap-common/src/main/kotlin/com/vk/id/onetap/common/auth/style/InternalVKIDButtonRippleStyle.kt": "d22a9a0d2aac11eb3d8e5b52959d062534535280",
+        "sdk/onetap/onetap-common/src/main/kotlin/com/vk/id/onetap/common/auth/style/InternalVKIDButtonStyle.kt": "80bf035614e10f79e045ca1a5dbc1ac895f9734c",
+        "sdk/onetap/onetap-common/src/main/kotlin/com/vk/id/onetap/common/auth/style/InternalVKIDButtonTextStyle.kt": "f9e45c148aaf9568822a46941862aacc6ce788a3",
+        "sdk/onetap/onetap-compose/src/main/kotlin/com/vk/id/onetap/compose/button/auth/DefaultTextProvider.kt": "8820b524e6b05b6b65c2201983804c83c594cd0e",
+        "sdk/onetap/onetap-compose/src/main/kotlin/com/vk/id/onetap/compose/button/auth/VKIDButton.kt": "bf207cea2c595945861dfb77cdda1fc3896effa0",
+        "sdk/onetap/onetap-compose/src/main/kotlin/com/vk/id/onetap/compose/button/auth/VKIDButtonSmall.kt": "9a349d84decbc81bd0389d290704b3c58793dc12",
+        "sdk/onetap/onetap-compose/src/main/kotlin/com/vk/id/onetap/compose/button/auth/VKIDButtonState.kt": "70450045f1bf1d62f3864744b0d9cfe295f159b8",
+        "sdk/onetap/onetap-compose/src/main/kotlin/com/vk/id/onetap/compose/button/auth/VKIDButtonTextProvider.kt": "5b3c1b03a6b1836f37235c84105c5abc14499ad9",
+        "sdk/onetap/onetap-compose/src/main/kotlin/com/vk/id/onetap/compose/button/auth/style/VKIDButtonBackgroundStyle.kt": "d9e269af2c4a7329e1600c00895cba966d19957f",
+        "sdk/onetap/onetap-compose/src/main/kotlin/com/vk/id/onetap/compose/button/auth/style/VKIDButtonBorderStyle.kt": "92f4a8ee8560c7df85d6005be430e876b59b9ed4",
+        "sdk/onetap/onetap-compose/src/main/kotlin/com/vk/id/onetap/compose/button/auth/style/VKIDButtonRippleStyle.kt": "2c9e31c264a74bb1452b199182cb513edbe77445",
+        "sdk/onetap/onetap-compose/src/main/kotlin/com/vk/id/onetap/compose/button/auth/style/VKIDButtonTextStyle.kt": "5a4917ea1995b8e7c01d3eef8a0f7bb22d7ecd05",
+        "sdk/onetap/onetap-compose/src/main/kotlin/com/vk/id/onetap/compose/onetap/sheet/content/SheetContentAuthFailed.kt": "a409565cd1dc24d3377994a1b30816660f56c21a",
+        "sdk/onetap/onetap-compose/src/main/kotlin/com/vk/id/onetap/compose/onetap/sheet/content/SheetContentAuthInProgress.kt": "d245c0ef8fc3a1e06375657bf949a882bb1909ad",
+        "sdk/onetap/onetap-compose/src/main/kotlin/com/vk/id/onetap/compose/onetap/sheet/content/SheetContentAuthSuccess.kt": "f94148c28f4ac1db335ce08163fb1f1da582ce6f"
+      },
+      "checked_at": 1796830334,
+      "last_success": 1796830334,
+      "stable_since": 1796830334
+    },
+    "vk-id-legal-privacy": {
+      "candidate": {
+        "blocks": [
+          {
+            "clause": "",
+            "sha256": "539f110fb7629a8e34fb9fbb25a4dd580e7de3a31c42199649d32304741399e4",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "1",
+            "sha256": "094d3455a8705a67ded75c511ae56a37cc68d276335b80239fdc2f1586cfad97",
+            "topics": []
+          },
+          {
+            "clause": "1.1",
+            "sha256": "a8e7e9fdbb82eee3f3f2af5f4eff4aa3797926c82b4554daffb326f5f36cb9b2",
+            "topics": [
+              "liability"
+            ]
+          },
+          {
+            "clause": "1.2",
+            "sha256": "5545310609cee2bd19daad0fe106675bc5b40ec2b317ac9c47611f496171a942",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "1.3",
+            "sha256": "5d5b402cac13f4172d3211ca8bffcdac682702e3c4b4c28fe4943a98c1b91b6d",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "2",
+            "sha256": "75dd8925c104c2c99bda8ac5fe0a188838a8a663186c41665c21b53aa35e1d61",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "2.1",
+            "sha256": "f2544c48651368f397d5aef93c25ec7b69132fae28f53808e9b3d821da3b1458",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "2.2",
+            "sha256": "43553d3a9b692d169b4661eb442f566abfa32a864ab35246bcad57910d172d0b",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "6a20641ecc28a2aaf5ebca8ab304802919c7952968dbc3be220cad1bac1d1222",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "ceafba2093cd8eb4daab317b6094bdced4e10dacbcae5fe598b2bbf91f8dd216",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "71d12573ba1cdfac18855ae3002df2b2735d55638e009e4e97a89b6ca071d2d7",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "2.3",
+            "sha256": "d766c7912e3f26a6db5f985e5c2051749add57c100633d20f63e9c929a2ada52",
+            "topics": []
+          },
+          {
+            "clause": "2.4",
+            "sha256": "23e9b6220e01a04bbc803bb38a587a46994cf7de5d8599cc35f10b5727916e56",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "2.5",
+            "sha256": "18259d119e1dd9e5bd0bf46b9c9792e2972c889a691469f1df3935dcaccd7f19",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "3",
+            "sha256": "247397109777369b118303cc9533e2aae1990ea954985c07d9549715b5cc9282",
+            "topics": []
+          },
+          {
+            "clause": "3.1",
+            "sha256": "c765f18a9ba39650ce202a3f37dbdaea0959fc6b7925155eeb5c8b062cbd356d",
+            "topics": [
+              "authentication",
+              "automation",
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "3.2",
+            "sha256": "9700852ddfc66e4bbd4e225bbd9eb3925015971f1bc99098e2d950af0307d6b5",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "949f6a0bfb9f76674fa400bb7c095276e8623351947119c99d79a821378f02a4",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "79e7ad429d54fc9d1fc86cf5d941cbb37f008fa12dc85827e34ffbebbdd960a7",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "2060950ccc5b20070b6b545495a4d3e9fd8713cebcc430c6af99a68a8a4450b2",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "391552c099c101b131feaf24c5795a6a15bc8ec82015424e0d2b4274a369a0bf",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "a19b46a2225c64b4d7c0fce22dd7d4c41cb9cbab22c1f74c655c9347edeb6a37",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "144e8bfa6877eaf49e0a4197548d52a72f28f87133dbd117e0f3061d510cd381",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "441d1b3407f7f7712cf86df0aa9c41a5ec7fcab97346dff12492abfc70f76cc0",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9022aeb3e9682313cd1546003d72557fc03016be05049db5fef20bc207d0d8ed",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "cc11310c456c3690d5a74c23aa31cc25b4e74cdae146c71e54ad9dbc1d109fde",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "09a217d5b13bea0ddef1d64c1dda165b103882b9bc11c233d54995adef5adb4e",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "3a6373a28f6bf6f471a1b1950db3117f38d69885039bac137fc16a326b8f960d",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "441d1b3407f7f7712cf86df0aa9c41a5ec7fcab97346dff12492abfc70f76cc0",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9022aeb3e9682313cd1546003d72557fc03016be05049db5fef20bc207d0d8ed",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "a4aab3f1f08004e907d2357fafe74cab56359bcb32e23f52e7eb1d3a9c0a2ad3",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "f72b1ca13a046e615431742b8674d625baa064ba3ba7155d347bb090f03be84f",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "a2fe739cb4c2eb2c00a59ec684cf85e5ac9ba904ea21d4f3efc9ce49b6f770ac",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "441d1b3407f7f7712cf86df0aa9c41a5ec7fcab97346dff12492abfc70f76cc0",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9022aeb3e9682313cd1546003d72557fc03016be05049db5fef20bc207d0d8ed",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "2bf175f9655e7bb7357b9f0a7c6051465a5ae701104ffe741b98e852c0e4d460",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "85146d2c03f4fc8fdfe80d443d01b67c73bed0f9d66ea0344200ee2ab9adbaca",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "0e45e59cc967ed8ec8437bcc69b30583ed0e79f262163150009347a8231a1897",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "441d1b3407f7f7712cf86df0aa9c41a5ec7fcab97346dff12492abfc70f76cc0",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9022aeb3e9682313cd1546003d72557fc03016be05049db5fef20bc207d0d8ed",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "d10a4bc9e0c1fa4e8f3d7ce2512b8756e47ca5fa451f373c39a1431bb88db49f",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "1b225f18e7b467032a80fb4d9002f19fb7ca3186f0495c75bd0a829743c30e00",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "0e45e59cc967ed8ec8437bcc69b30583ed0e79f262163150009347a8231a1897",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "441d1b3407f7f7712cf86df0aa9c41a5ec7fcab97346dff12492abfc70f76cc0",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9022aeb3e9682313cd1546003d72557fc03016be05049db5fef20bc207d0d8ed",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "92e9e7e5922d26e17e48f0869ab25cc99499fdab722c065de8e0965c96c68e86",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "406f6b8b72f40f6fa12c7c2b1c7d45a9b92e24ff174e8646c77c7c616ed6db81",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "6f9cb27e81209fb931fd3b06c6dda009f329d6058286d769e69a0deacb3fff53",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "441d1b3407f7f7712cf86df0aa9c41a5ec7fcab97346dff12492abfc70f76cc0",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9022aeb3e9682313cd1546003d72557fc03016be05049db5fef20bc207d0d8ed",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "266aa5886067fbbc1a3a39fe432fc5bbf561abc90e4b8a322215ac17df6ce012",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "77296502e12fc96ac9d06aaa724af2dfb4ad23b585c7988253929239274ad914",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "412cbe4478a2755c745874012b8f767bb91916a54efe53174ab2b6da71e9aa8e",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "441d1b3407f7f7712cf86df0aa9c41a5ec7fcab97346dff12492abfc70f76cc0",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9022aeb3e9682313cd1546003d72557fc03016be05049db5fef20bc207d0d8ed",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "ade1a1c2a61af0f279a4978dfddcdb6acd33f5a8b61e62c5fd881e8a88a387bc",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "8ae92978adabe64b6a517cee6f25a9edc98e1e7b54386a5545883a076c01e116",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "d15005136d902b87f8f3b01f333b15efc9bb6cbcfeaee04b065ee18ab2526d3e",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "441d1b3407f7f7712cf86df0aa9c41a5ec7fcab97346dff12492abfc70f76cc0",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9022aeb3e9682313cd1546003d72557fc03016be05049db5fef20bc207d0d8ed",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "986b79d4b69dffb1d19836f47b27073d95bf55201b3385aceb7e0687a21d8667",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "810ed5a5f21fb76db0f560fbd38fd9a1e63311ff3e462da02e4c4c9f847e46ae",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "e64adb104eae2077adb468b3d946f82f6babc4fa50a888f0cb555b2b64e80cff",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "441d1b3407f7f7712cf86df0aa9c41a5ec7fcab97346dff12492abfc70f76cc0",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9022aeb3e9682313cd1546003d72557fc03016be05049db5fef20bc207d0d8ed",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "536549599ec6c3b859cd3970025779a13d061783c73e663fea7f963e98379aa8",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "fcbd6db4d4f42205420a8c913f0d389fdee2f8839c813843fde80051d13cc569",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "d06870b10197ecdc1e871eede3dee3a57df78c34abb9848111e32e1583a91e52",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "441d1b3407f7f7712cf86df0aa9c41a5ec7fcab97346dff12492abfc70f76cc0",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9022aeb3e9682313cd1546003d72557fc03016be05049db5fef20bc207d0d8ed",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "f326bd84707ed76597becb832280595d1a5aaceb0905dc40e3553ebb861bde80",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "06ba1c0d7d0ae753bbbd3ff089c16598cc0ad9eff1bafae5a00a06c2b8d3587c",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "e77626e55809e03da52ae0eefb0fd05eebd7109b28dc27772b717c2355facae4",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "441d1b3407f7f7712cf86df0aa9c41a5ec7fcab97346dff12492abfc70f76cc0",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9022aeb3e9682313cd1546003d72557fc03016be05049db5fef20bc207d0d8ed",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "f9cacf3cb91a12e03bc4546834f95a50a4c5fe02276ac260148ea9296c442d39",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "8a260772d48df054da0aed4f92c980511d80910874d992ee4ac44e6319560f2a",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "6e67aa161c0aa708473119c68d48d17dd302fb8c8e036e9e399c0048c27bfcdd",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "441d1b3407f7f7712cf86df0aa9c41a5ec7fcab97346dff12492abfc70f76cc0",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9022aeb3e9682313cd1546003d72557fc03016be05049db5fef20bc207d0d8ed",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "e23f8f39182c82127c1bef3cbfd9b54e30e1df4916da81dcfc2a801c23f3bf01",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "1201560ebbcd4f6a71eb16fb7007ce4e2ac7f362caf0b8445fed7151baa5c278",
+            "topics": [
+              "automation"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "874ed0f691b11996e73a739796ff522e1fdc543181e8503eeaf67c5f6caa08a6",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9022aeb3e9682313cd1546003d72557fc03016be05049db5fef20bc207d0d8ed",
+            "topics": []
+          },
+          {
+            "clause": "3.3",
+            "sha256": "59fc8028aa5edaef3d1a37cdffb0d2ea79383ec1913b775b33ba82e0bd50d21e",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "8541f25955e6b36bef913ead24324535bf08c31e9ae83e59adb1cb00e680c429",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "7a8a51a09d2968b4637962af1d9d2600f209955b0254f24fe6af69639c6d2e4d",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "fff6ec54c1ad61e0ffe106aa2037b69255f5b7de639c092601977547dcd79b35",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "cd6dec2c239c6e37609003d19c52272332638893524ee233d532a702c680422b",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "0e7fd14201a381dfb3b7bca41f74ebe279455f6adb93b5d188718624185db917",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "600d2b55ce2e9137ab5f79bbe1b511d708b1c6e0a5770069a09ceb67baf9c690",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "ac60d93fbaf3abb705541f2ddbc183d85ee4ca5792ace940fa90ba9804432acb",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "b0d9c11f0d7229103085a18c51f96ef140b8e348c97fe6b86bca13f996caa7a9",
+            "topics": []
+          },
+          {
+            "clause": "3.4",
+            "sha256": "adf464260a84d0ee26b5fa717bf7d60d0f88441fc2fb2d433a1cdd6f00a9e580",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "3.5",
+            "sha256": "e5006d3c0fe6ba18799a4bea422c8e93c7aed00f8d1c6a4c237ab7e1f0b7b164",
+            "topics": []
+          },
+          {
+            "clause": "3.6",
+            "sha256": "b8c3eb550c358f57a4db4f4911f9ee31784e17e9a7e0b32c67fffb05cb767123",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "3.7",
+            "sha256": "f7fdfff44fead2f2f76ace32a2992e5973a5a79f12b05e835309396a2c3473d1",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "3.8",
+            "sha256": "63a726cbbefb9cf20d5c490686d29fa057d1bc93d435d953d0b70a709d097011",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "3.9",
+            "sha256": "4bf1cd7cd13947d43044c53c4d91d34eab4642b6d252beeb63ec34c0c8009bc8",
+            "topics": []
+          },
+          {
+            "clause": "3.10",
+            "sha256": "07252a6a34f81ec3f2a903fbe54451c6b8f96aad2b0aac385f1e4c91228563fa",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "3.11",
+            "sha256": "6efef8b61e764bc47a1aba698c752949fb95d21d8c7a5e12f34961685cfa5dc3",
+            "topics": []
+          },
+          {
+            "clause": "3.12",
+            "sha256": "eb541692b793118ec2193ff8dda028fc6d474b607f318008e5dcb6c75baedbdd",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "3.13",
+            "sha256": "a68ee3190b47e9a0cc31e9473bb559b298a14c6af6426c7f3bda0f8b973aac97",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "3.14",
+            "sha256": "b6ec78ff6ae6d44b2832fd16e8ace51175eb145c8ee486fb661415a5a6a40567",
+            "topics": []
+          },
+          {
+            "clause": "3.14.1",
+            "sha256": "33df8b19e15190e0ed0406a77756ccd034d7b518ee6a094a6fb2d6fead9ba174",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "3.14.2",
+            "sha256": "e1f2f5409d02a9178503f373a77f22fe5a6db43565b293fe3656048cbd59e485",
+            "topics": [
+              "automation",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "3.14.3",
+            "sha256": "6e18191ccd4e2b22c8895f5adb5a4d339dc80810e52b78df0eca79f165e6bc7e",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "3.14.4",
+            "sha256": "a354ca282ed1a3da4a98d3a826f18ad59d22cb7127deeaa8c030bfc2482bd0ad",
+            "topics": []
+          },
+          {
+            "clause": "3.15",
+            "sha256": "0da505369fc5e986f0696f332cb5e68b6522996d9c845316f0bb0091cd945141",
+            "topics": [
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "17d9d4c6d65606e3d2031d98920dff4a4616fc0c026afe1fc359c4bd5a0b0d1a",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "4",
+            "sha256": "366587ea5ff9d0826a19429f7dfbdde31fb288513512bebc29374b3bdcda14d0",
+            "topics": []
+          },
+          {
+            "clause": "4.1",
+            "sha256": "3e6a418b832b0b74cdacbf10a0eb65f32efb44494472327f2fccce100332974f",
+            "topics": [
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "4.2",
+            "sha256": "006cee36731c535d66e268fd1b04f2227dd0c67ab3a56b1071c07ab3a9c13c1b",
+            "topics": [
+              "authentication",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "4.3",
+            "sha256": "a7f60a09f2dbdef00ec94902de41b2b110e3460b5b075112cc959ce731f25d86",
+            "topics": [
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "4.4",
+            "sha256": "b495780da119039ab3a43b2d0d88b6eb5fb3f4858a9790a619494d7ffc1394f5",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "4.5",
+            "sha256": "e1f1347c9e1984aa87254ded2b04d24ea56fe56e976dbde17f6925fdd494b919",
+            "topics": []
+          },
+          {
+            "clause": "4.6",
+            "sha256": "86e0e00ad8d5748ad422d21b76a94fac98a8565695b43f21cbd92a42579a12a2",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "5",
+            "sha256": "d4decccf73082dcb8148f7cdf30f88552de20218247b674db84e5bc8ffedc3df",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5.1",
+            "sha256": "e564a702094cfd95131805b9501273e74305963a52d2234310ddd3d2a4891f4a",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5.2",
+            "sha256": "79677b2448a8cedc764c073bc5101f0ef4a1b1047bc12ba6afa0a9495ba4406c",
+            "topics": [
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "6",
+            "sha256": "21dc3c7c94fe8a583171918197d9c3eb7e4fb5e808dddf9dfa793088dfd25ea2",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "6.1",
+            "sha256": "08297f0941615b9c5c60adb8c5a350651f6f597c5834c82a57d7d50e8f711b0c",
+            "topics": []
+          },
+          {
+            "clause": "6.2",
+            "sha256": "71c5ac8b9d9fad6c6572c32d381bff8f8eba63bfc39d8d9ec7443777617513a4",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "6.3",
+            "sha256": "d7aa8669dbbb3a18c40125c681f3d7a778dcfb3fdc37bcc557634ccdd2dfd951",
+            "topics": []
+          },
+          {
+            "clause": "6.4",
+            "sha256": "303e17b58c06c005961a3ff2276d75d7789e52627b51339eecbc1b1e6bf9a735",
+            "topics": []
+          },
+          {
+            "clause": "7",
+            "sha256": "4509a3a07579a5500bcc6e02f7e13d87fb6a44d54799c4aeb8f76edb219dbd8d",
+            "topics": []
+          },
+          {
+            "clause": "7.1",
+            "sha256": "87a012acc2b17e03d101ab89323cbe12ce812b453c37c2a2f33f81e4f1e6f9e1",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "6ad9114153300d310a4b30969ac0b6b396deb0f6f68d026d13f4ee68ac858dae",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "dacfd7f95f54a326db541fb53e068d1737720ddc055883f768d45525346df3ee",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "3b48cdbaeb984ae777a3f1660292f6a92bf945b5d5847f41e68f513e97f252f8",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "489aefe840ea446a1f814e08971b9a14407a3ec657a1909fa560c68b88abda04",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "61a29440e8b7715a5e966e476f1aedb50da50e0844a33a88e3725829c68bf7f6",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "d95d7adefb7a71b649c306e8b5f16cf87de243bc2ad7a4869428b63ec618018b",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "b7d080bc01921a1b764a6101124a710f8556d31e05267e001b1492d7bcf24401",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "052fa8ea66e25a84ff707643bdec118763ef296910da5fb409337cd552bfe8eb",
+            "topics": []
+          },
+          {
+            "clause": "7.2",
+            "sha256": "cbf94fdf64ba73bb3dc3b64fb9df8cdd4d24e1010349cd76aa052b8730cfcf03",
+            "topics": []
+          },
+          {
+            "clause": "7.3",
+            "sha256": "a5b9dd1bfe2199f11950daaff65556aca639837caeb70da5cb4ed5156624a391",
+            "topics": []
+          },
+          {
+            "clause": "7.4",
+            "sha256": "00c9a096ca08c08c455f06b06b7c882e85ca295604a16b486453c704fdf42c14",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "7.5",
+            "sha256": "4f6a543acefa087bc2a66d8e8dc45b238a18be4ad45364b0031c091d2ba2f936",
+            "topics": []
+          },
+          {
+            "clause": "8",
+            "sha256": "a5eaa4b8dd88e0264150d5628601a35c5c931cfad3feaad1a9546c08e1777a40",
+            "topics": []
+          },
+          {
+            "clause": "8.1",
+            "sha256": "13a207b3f7a302b86b3d28e696c6c1b1af5c3d11025d5d6dc46ed6749f625a20",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "8.2",
+            "sha256": "8445f6661c65e3e17e2598899363372a66b4d290219bb13c13753a857dcfa8a7",
+            "topics": [
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "8.3",
+            "sha256": "9e947940f57f3746ac7d04663f50700f78e00edcb1a68bf3e626afb649446a2f",
+            "topics": [
+              "automation",
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "8.4",
+            "sha256": "0a0bc24ca1caea8080bac5e29457d44f74ae0113f13a2f6d37cc96d5f765464c",
+            "topics": []
+          },
+          {
+            "clause": "8.5",
+            "sha256": "40a26c0afc662d242c2a835df913920009e5f3b64ea86b5e69fb025357cd1e5d",
+            "topics": []
+          },
+          {
+            "clause": "8.6",
+            "sha256": "7109bbf5f388282daf64bb22e6bfdf032d5e30e8286e7a4449e416d1fe56849f",
+            "topics": [
+              "automation"
+            ]
+          },
+          {
+            "clause": "8.7",
+            "sha256": "5bf3ba65b10c69a54fb2b0d9e906f26f8304e7acf3b65caedf00bd306540eacc",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "9",
+            "sha256": "1cc9a3c25a3fb22c6918d8d9f397776c74e576023b680adf3bda46a6044880bb",
+            "topics": []
+          },
+          {
+            "clause": "9.1",
+            "sha256": "05ad8c163dd5095c5451cf46e81e9a57029f71ed3798609577b1f93a80a93692",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "9.2",
+            "sha256": "c27d8e6f8b2b63fe774e9a7dd0301d6f4c12b87de50bd2b906caf2e091e1ede0",
+            "topics": [
+              "data-privacy",
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "9.3",
+            "sha256": "24e0c84e60139547aaec4e9cc60e9df8165b5b24b131609828f6e8ad2465c571",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "10",
+            "sha256": "c5a5277a78eb7d71e6c6ab77c2e9750fae5978125abe4cd2346cdf356fdc6dce",
+            "topics": []
+          },
+          {
+            "clause": "10.1",
+            "sha256": "f470001633d4fc76605d5cd71252454d6863092a514eb71a213b67f4d8d26e81",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "10.2",
+            "sha256": "0fa79726ea96d83f44a4f0d7b34b02b382af7386892c67263baf6113a6ab60db",
+            "topics": [
+              "data-privacy",
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "343fc87c539b00ac3f6150dbb857cbcfad6ee6bd5a009f2356e61c7c8bde318b",
+            "topics": []
+          }
+        ],
+        "document_sha256": "c118d40077b85e1710f859388fdf248cfc7561b654226d0074e9aac517eeb4e1"
+      },
+      "checked_at": 1796830381,
+      "last_success": 1796830381
+    },
+    "vk-id-legal-terms": {
+      "candidate": {
+        "blocks": [
+          {
+            "clause": "",
+            "sha256": "bec171d56e034dc9a4104ed709424fb8211d08aaab455b942422c56622e2336f",
+            "topics": []
+          },
+          {
+            "clause": "1",
+            "sha256": "71a2124310dece19215d639b5c029c5bbbced173985cb916cfbaf47d58b43a16",
+            "topics": []
+          },
+          {
+            "clause": "1.1",
+            "sha256": "cc831be5c21519303825b288863d9250de87455f8d6f6bc6551123a55d1714b9",
+            "topics": []
+          },
+          {
+            "clause": "1.2",
+            "sha256": "2dd7c2946b2f9c94f066dfc18b2a3d957ba81e07fa663eabd18bd66dd6f3ec9c",
+            "topics": []
+          },
+          {
+            "clause": "1.3",
+            "sha256": "6f8ac8131dc789c51320040f4609a47eb782a432d1d9fb84312e03b3c8d80b77",
+            "topics": [
+              "authentication",
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "2",
+            "sha256": "08061b4d320469e9b49ebfa405ea59c75dcd6c8a97667c386fb0863d36626d7e",
+            "topics": []
+          },
+          {
+            "clause": "2.1",
+            "sha256": "85bb59964d63412abc68570f58c5219dce71f6840d8bc30d9d218fbb40692615",
+            "topics": []
+          },
+          {
+            "clause": "2.1.1",
+            "sha256": "6f3f451b28675a0f18d2386890738809cc22e92288d62f51086c0d8f201943e1",
+            "topics": []
+          },
+          {
+            "clause": "2.1.2",
+            "sha256": "02d433696ed8b4d02e9e0a64b608b10dd611e796f2e0284e8fe69f12f99ba371",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "b26b9a5205eccf9045896882cf1f77d9bf58f292a347b6144f3e6a1605e97c12",
+            "topics": [
+              "authentication",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "85777f1394f55390e201f38e36acbee3968cf7209efcc97100128c610ef8a1e0",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "ebb6d415a70d05823c1f6983fd95c394e396d196cd83cc520b12efc55a3c5511",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "17ce7548e04a622b5127d1111f42bf2ed15125efa9c16565b53136c3f25a4bb9",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "443f458962a186021784408fe19b0879197ec45a1f5fb309cd5653e8de4fb85e",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "6b4e2ea416a87a16fd8a7ac40e7999890fd7f701dd124d4da2121ddabf260e82",
+            "topics": []
+          },
+          {
+            "clause": "2.1.3",
+            "sha256": "bfa101cacba155a32f6e79364e8f440ef74bdef85a97ec66750585e1986c059f",
+            "topics": []
+          },
+          {
+            "clause": "2.1.4",
+            "sha256": "032a7b3262928a7387374abba4ff462a29d91adfd65ce19ff03b6f181308933a",
+            "topics": []
+          },
+          {
+            "clause": "2.1.5",
+            "sha256": "795f8d928f137edd833489e0d641773c50454eece8fc508a51ce1816762ea430",
+            "topics": []
+          },
+          {
+            "clause": "2.2",
+            "sha256": "27d981c1b91e3fe8e2245ee41df1b98691216b6ff6c57dc6c94fd5cda673fd3d",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "2.3",
+            "sha256": "1955d5949501c32843477a31bf6ef62683460ece18cf6fb9fa01fb586ec932cc",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "2.4",
+            "sha256": "004568d020590252bea917c487f17a8c6fb7e81d6a78446ebc0e999f9f4247b4",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "2.4.1",
+            "sha256": "92ef0e659d02e583dbd744f5b20af8d43eddeb186d02141488cebaead1d9de3d",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "2.4.2",
+            "sha256": "8f50893acabd07be8fe30b098e72b7a296c4d56efdf249bf3c5833391a2c18b4",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "2.4.3",
+            "sha256": "75a2b6c9958a59bdf52a3e7d20e6d1e97a475cab28de61866b856c356e6f0101",
+            "topics": [
+              "authentication",
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "2.4.3.1",
+            "sha256": "4d26e5097846c0a38216da2e4d7f0192d5250e389f027e47798fd966c122cf5b",
+            "topics": [
+              "data-privacy",
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "2.4.4",
+            "sha256": "1a428ae10c877ddc59084906a3f1da9ff9348389c7c8bd659865aec860395339",
+            "topics": [
+              "authentication",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "2.4.5",
+            "sha256": "5a4e58c2b5945b575e75f95a0d9d928441247fba1e76eafa8a185edc9942b2b4",
+            "topics": [
+              "authentication",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "2.4.6",
+            "sha256": "9c0b9fc3cf40da733b6e0c83e178a601f5259c457707543fda9c93b27b93c1e7",
+            "topics": [
+              "authentication",
+              "automation",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "3",
+            "sha256": "5c882fce6c6185a40a2fcf9221a1099f4d629aabedf2540cb9f8b5b6ea68ec13",
+            "topics": []
+          },
+          {
+            "clause": "3.1",
+            "sha256": "23fc8c4f22ca0690f4878d255654181f15d19356229860be9be10c8461033a74",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "3.2",
+            "sha256": "dc9414bde3d95481faf9db45dc2d826459bd7399a22fb6fbd38fb837095c965d",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "3.3",
+            "sha256": "cc3db9f85709111192c778363f0da45928213716f0626e52767cd013ac8b0fb0",
+            "topics": [
+              "authentication",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "3.4",
+            "sha256": "ea5dade3837d44334f25b44f8a6d7d81b87023f19dd94e04be92320500685614",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "3.5",
+            "sha256": "7c8123846e3279cc2f4dbf0de516f59694c7fb4a7794f749f804700766041bad",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "3.6",
+            "sha256": "a7e8077af54a15013e2daa8fda1ff65e5c892e4189d8e5e9bc0ebf452536f778",
+            "topics": [
+              "liability",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "3.7",
+            "sha256": "0a5e3b885f080b401eb7c79cde049602efd825422e5286c6a6f3844d0f960d3b",
+            "topics": [
+              "authentication",
+              "automation"
+            ]
+          },
+          {
+            "clause": "3.8",
+            "sha256": "cd34f2bb2dae08435a850a6fc831d48120fbc84d9026cb8960b79fb1e308cf18",
+            "topics": []
+          },
+          {
+            "clause": "3.9",
+            "sha256": "17ad94493daea7687dc116d54f9a8d395dbe7bc151017a93ffe6256cd8320fae",
+            "topics": [
+              "authentication",
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "3.10",
+            "sha256": "cd531f03cd0e1e87e2edb0fd400bb1f9ca1f26c5bc30834b8d3298514352eda7",
+            "topics": [
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "3.11",
+            "sha256": "279f028744c28e75af532bd99dba7d765baac857b14004eb9a51a5035b254b0c",
+            "topics": [
+              "download-offline"
+            ]
+          },
+          {
+            "clause": "3.12",
+            "sha256": "0065ee35028c444d0ea97d76a30d1191fb2f86aa0b304ab3e6378093c575af40",
+            "topics": []
+          },
+          {
+            "clause": "3.13",
+            "sha256": "7c7e69dc5d56c31474015df901b2ca9bf2c5d6d946c304b175ff25ae70ed6a66",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "3.14",
+            "sha256": "b119808cfe272dadce042172071f9eecbff11e04c011883af7adf83e8fc5e188",
+            "topics": [
+              "authentication",
+              "automation",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "3.15",
+            "sha256": "a6c42d6e17889cfaa75775a1eb5c1b3ac7a7cd77a79066a9e264f33aa1957218",
+            "topics": []
+          },
+          {
+            "clause": "3.16",
+            "sha256": "add9c65311c4ba701bb776df844eb934677f7ac86dcb7c2c524db5a198273044",
+            "topics": []
+          },
+          {
+            "clause": "3.17",
+            "sha256": "231ac836726bde4b2b3630cf9595950fbee6f7d5f3c699d3fb01e53eed501e68",
+            "topics": []
+          },
+          {
+            "clause": "3.17.1",
+            "sha256": "7224217d25c6338a147cadf0abfb8364a5b949c1839f945b3bf78c16b30bd605",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "3.17.2",
+            "sha256": "7661c55a6fe221f74872364b8d6b2bb37745a755f1d801d5fc0b5d85f675f5a2",
+            "topics": []
+          },
+          {
+            "clause": "3.17.3",
+            "sha256": "8ec4acaa01eb608f7d90a2a8d1ea30e80f77cf8a95889ace0ffeb413e84da82f",
+            "topics": []
+          },
+          {
+            "clause": "3.17.4",
+            "sha256": "b15ef28d4003e1bc176bc1e8adf367dd5d6d0ed516c576db3170386e497a01fd",
+            "topics": []
+          },
+          {
+            "clause": "3.18",
+            "sha256": "725c1d27a78a7eebfc019f0aef81f4e70459cce0cf663bb6d735dbd8c3cf4447",
+            "topics": []
+          },
+          {
+            "clause": "3.19",
+            "sha256": "95c7027c1fc7ce62ad74cd847829b38d584584c6c0a3424830881bfbce990059",
+            "topics": []
+          },
+          {
+            "clause": "3.19.1",
+            "sha256": "dfe348f5acae22f8a666f79340c02261a8e01f271a5b12c91fae4f88329ac860",
+            "topics": [
+              "automation"
+            ]
+          },
+          {
+            "clause": "3.19.2",
+            "sha256": "b78be95efab7e13e522499baf1f852253cff1f8f20fc0160968d9429861a2b78",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "3.20",
+            "sha256": "1b2eb9afe66554bb55e2d453953c18ae1718948e57464b8011c5686eb5d2cb97",
+            "topics": []
+          },
+          {
+            "clause": "3.20.1",
+            "sha256": "ab775ff0d48da4bcd34e0071468983288cb9ff8ca80c8b24bd950efea9b16d64",
+            "topics": [
+              "authentication",
+              "automation"
+            ]
+          },
+          {
+            "clause": "3.20.2",
+            "sha256": "0cda20e8401dd0498219bce2f8a53e3adbf328046f9e072a6eddde9d24da847d",
+            "topics": []
+          },
+          {
+            "clause": "3.20.3",
+            "sha256": "d4a72f563531352f93ba1b325d5ebe411d6df7c30c0083e21ca127f5530c2e18",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "3.20.4",
+            "sha256": "555de32cdd74147ac3e48391180609eb3098c8db796ed04088cc374a90fd1012",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "d0606d1822870b41d9daa6daa4cd1430e4b84b7ab6cd16edb75e4239cf6732a6",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "839f12aaea2afdefa843b9afc20b575d332581142b8312c8224f55b16e51978b",
+            "topics": []
+          },
+          {
+            "clause": "3.20.5",
+            "sha256": "4021ce250f95527c8504532cbd1d047ed800c05879b2e37390c89e2f36a1a340",
+            "topics": [
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "3.20.6",
+            "sha256": "63d687822c35811815e05a56a530dc7eae050cae4c26e5c92a9e660071a175b9",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "3.20.7",
+            "sha256": "0cc10ae111ffa8a5f5a0a7aaf510079b00d7a3a3c310143cc29cdd4ab4a7b44f",
+            "topics": []
+          },
+          {
+            "clause": "3.20.8",
+            "sha256": "84af26e30df91d239734af02864a20a1b6f7fccd1364edd3eec82ec4eedfc362",
+            "topics": []
+          },
+          {
+            "clause": "3.20.9",
+            "sha256": "cbf69d65213c7ca806f403f672d1677fcf376882ee78c9a05ae3989741976e18",
+            "topics": []
+          },
+          {
+            "clause": "3.20.10",
+            "sha256": "ddc8044a58dd17e174b8c17f53c4245f037961a15b9536384b97bdfdd40e2da0",
+            "topics": []
+          },
+          {
+            "clause": "3.20.11",
+            "sha256": "ce0a5fb4426899aaecf19f28672b98f5fb1573f5f0d7c5d8f218f11f2e50d009",
+            "topics": []
+          },
+          {
+            "clause": "3.20.12",
+            "sha256": "eb37781472b904e7d91680960a7f061750bba3194ead02d94f76343c5fc26104",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "fedb6f6710d0b66ca87b8e01ea9160ddb95b30b5a8eb36fda3a30d16f04d398b",
+            "topics": []
+          },
+          {
+            "clause": "3.20.13",
+            "sha256": "be46ecb68cd09cd2e5af68fd6e38e368fd1c40a5331ab959069adbe0ba615176",
+            "topics": []
+          },
+          {
+            "clause": "3.21",
+            "sha256": "cc55d7b02f39dd4622ca0cc0d7b56be76233a7e4aa2b8f1ecec1028451c6726b",
+            "topics": []
+          },
+          {
+            "clause": "3.21.1",
+            "sha256": "5ae7152709617a5026693f8dead51ffd73ccd7f8c1c5c4ad4b31d9edc90e03ae",
+            "topics": [
+              "authentication",
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "3.21.2",
+            "sha256": "71e901047cb289602324f4cce4e95ff2b0abe3e7358099d1786fe8d650193d89",
+            "topics": []
+          },
+          {
+            "clause": "3.21.3",
+            "sha256": "c92af352fcfef62f0887bc6c593ee3f2b17fb8e083e492a8d9dcd361d9408c7a",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "f47d7e79281953652f6b2f44b60a53ec4f201c226690ef22b148c6a88957ef9c",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "64f1f14f5d4ea299dda186285231b6f4ece1a38fdbeec3c45d824f157d58bb55",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "e00f6af33a854bf1b5a9355dfaa753ed51b03708a53da88b0320e8ee0e6a5fb1",
+            "topics": []
+          },
+          {
+            "clause": "3.21.4",
+            "sha256": "4b92612db7abb78739262d22fd6f3388478662e7215f900007f559001522514e",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "3.21.5",
+            "sha256": "697d3f57a99533f8737fc6cba1195197ab8cd049aad3872c9cbecb7f8345a8a6",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "7f2d43fa545685a542555c23131c4e6cdb50e110e92d3e49b9f3569caff57639",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "7cab144b9ea3dc3cf224fb6047a755be4004a0e7baf83b4b0fcf05d6e28dd6c6",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "ffed480e8aea49a66b2c2a2fa337d2e6e907e9ab0afa826aba9d7e20e23094fb",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "d6477abb94235e1d50c6286c62fe4443427f1a081dbd27a0970847ca1358e3db",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "3e2a438e7af2cde015ddea8ee7adbba82be0465ac5bd378c5e4981985f2167f3",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "c54efd5f1555ea285a88b751c745de33ac80430977b7b44b27dee07a6b5ff051",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "b93c97495c8ca4e7b1356b2a1d753256ca91d9a3c34c27eb4182895f175825b9",
+            "topics": []
+          },
+          {
+            "clause": "4",
+            "sha256": "ad0e1ded0125bde5b502a259b39bada674991a50650044b674a17c14f3b7a321",
+            "topics": []
+          },
+          {
+            "clause": "4.1",
+            "sha256": "31c282741891557397cd8658549a871fcaa10e9f524db48cf99d0ff4fbefb498",
+            "topics": []
+          },
+          {
+            "clause": "4.1.1",
+            "sha256": "8c9d8eb4a97de28e3fd8c3e0491681dd171639066efbefc0cae283b3c47b695f",
+            "topics": []
+          },
+          {
+            "clause": "4.1.2",
+            "sha256": "422714ce370c750dd0fc1fe0599f131d4cdc15551f191d4107fce98642682c95",
+            "topics": []
+          },
+          {
+            "clause": "4.1.3",
+            "sha256": "652d750ef1cb7b7c9faf7a58eac194ade2b010226e7f5607d37f5b7bba28ca3a",
+            "topics": []
+          },
+          {
+            "clause": "4.1.4",
+            "sha256": "b1cffa7785f58e46ce23b5b0d8de04c82c45e6d3d77f01c59143a4d48ecc8c35",
+            "topics": []
+          },
+          {
+            "clause": "4.1.5",
+            "sha256": "b61b58f6d5c20a6a1843d748a18a0b50230f491520ef9d29d0ab190005055a11",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "4.2",
+            "sha256": "b0932ebb1b942947a8b80db3b102fa45eb849ea09bbf652e993057d02099c4ab",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "4.2.1",
+            "sha256": "b87dabfd2c84b501a911a570bc9ccda376614bbb5c0814c8dde478dc573f0fa9",
+            "topics": []
+          },
+          {
+            "clause": "4.2.2",
+            "sha256": "a976322909f8393291f25aea572d232f32e18fd555a932f9e64d9bf38e738e6f",
+            "topics": []
+          },
+          {
+            "clause": "4.2.3",
+            "sha256": "84aac896ca4e13959ec51d359115b43d5e995a76940cf4288cdb3f527d18e905",
+            "topics": []
+          },
+          {
+            "clause": "4.2.4",
+            "sha256": "7706ba1557d62b273e0741ce07fcbc6f2f39db1b1c5c37bfb2a0a639102f8f6e",
+            "topics": []
+          },
+          {
+            "clause": "4.2.5",
+            "sha256": "5b362b2fbb4089ccb251881adcbb14f37ce083c45b516fff47b0e2c8c5fb4f27",
+            "topics": []
+          },
+          {
+            "clause": "4.2.6",
+            "sha256": "a7742bedbc622878f253372a1956227c1c8e37f20b829abeb08c6161f83862eb",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "4.3",
+            "sha256": "35defabaf0b9eb1949ef3c1e6b218f1e0af56838083b9b06aa6afe3e46386d27",
+            "topics": []
+          },
+          {
+            "clause": "4.3.1",
+            "sha256": "4c9e2110267f4ebff29b053aa29a8abf09f547df5f74fe4bbc6114573201c7ce",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "4.3.2",
+            "sha256": "61c50d60b0a9cb6908b0b0e0e567e34743d792a536c349339a1ee9fe99d2bd50",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "4.3.3",
+            "sha256": "e3be5f0ba42752188d8587b982a5afd190af66dccb7302b5cfe0f244ebf34ffd",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "f3bef307ac138fe325bd75d03f463295711b9ee36dde7fd955045d37835b2589",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "5b07d2c2c8525d92ce61d3cbde63f5bbbb0faaa3afad5a464307e6a7e20834a6",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "eda53a4be8bc864cf2d09b995d9feacba7fd3f74949802a39725225dc1542939",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "4.4",
+            "sha256": "dd31b7454137d88eedc31946b53c912ea3b7386d85880d2724bafc19e8a56738",
+            "topics": []
+          },
+          {
+            "clause": "4.5",
+            "sha256": "2cb5430351af61a9154adfe5e3485b918ad2bf4c1bfbbd4b3d2521b6637ea739",
+            "topics": []
+          },
+          {
+            "clause": "5",
+            "sha256": "8782015f71a45646887122542a5bbea050815a16cb8c4caf0f1cfa6857a041a0",
+            "topics": []
+          },
+          {
+            "clause": "5.1",
+            "sha256": "df91ddbee935efb2019b609730147e5a22109c94fd01edd58f8f9077cde347b9",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "5.2",
+            "sha256": "9e0778579d4aac1da6832d1732775bd22773ef7776a191a67d60dba87fd57ba6",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "5.3",
+            "sha256": "86bb9bcd0eff4c377882ad11c3db18b1cde681ac3e420bbf41cc48f61ba161a2",
+            "topics": []
+          },
+          {
+            "clause": "5.3.1",
+            "sha256": "d3c058a336f74fbd7a172c4aee20d19512c9b39cf1340aa731e1f62a171845ed",
+            "topics": []
+          },
+          {
+            "clause": "5.3.2",
+            "sha256": "ba9e2251c1bf1bdbd2e5dfb49e8b64e7a142c1081f55c22892f2ff099d6be261",
+            "topics": []
+          },
+          {
+            "clause": "5.3.3",
+            "sha256": "7ffa3277c37dd80234c415f32f130791e2c81acb03a499609f976a754e18ee1b",
+            "topics": [
+              "restrictions",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5.4",
+            "sha256": "7edc39bbd11e12f9934dabd5678f3e52c3fbb94f7a77994fe244d07f9576750f",
+            "topics": []
+          },
+          {
+            "clause": "5.5",
+            "sha256": "fe81e84417aa76715402dabf8a07944372c5c996e43bd38a2dcb6644bad7851c",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "56ec6e9429bd17278c705f98f66d7b8e0ceedfcf6bd6ecc68f2233eb5f1f5630",
+            "topics": []
+          },
+          {
+            "clause": "6",
+            "sha256": "a4dd09f728d624b5bb1af3f7ee2d7472d56f83e836b6887b56f2d097f19d0a4e",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "6.1",
+            "sha256": "2d7beb540d3e6911ec2bca893ff610c59114cbe55643825f558d8eafd8406cbc",
+            "topics": [
+              "restrictions",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "6.2",
+            "sha256": "6e9c4ea45350250392f4dfe2b10d9df7bfab39b482678fe618bc081e8dcebd03",
+            "topics": []
+          },
+          {
+            "clause": "6.2.1",
+            "sha256": "24782eb808699b05bcfc6dcfe2476dc4add509a75ed3f29537f268f23891f04e",
+            "topics": []
+          },
+          {
+            "clause": "6.2.2",
+            "sha256": "f458c5477f99f23f87ac36f789980ba5d1b987904b1b89d4661e57fd5bce6183",
+            "topics": []
+          },
+          {
+            "clause": "6.2.3",
+            "sha256": "ada95bbc702cb96863fd5117d6def386d9888007e7db30ef6db3e17d269f4be0",
+            "topics": []
+          },
+          {
+            "clause": "6.2.4",
+            "sha256": "4df256b80876de5f8d69351c4ae317b022d0196b929235b8a4eb5459519840e1",
+            "topics": []
+          },
+          {
+            "clause": "6.2.5",
+            "sha256": "449023fc92e90c3cddae10eeab9874fde531417a2e1e7a34619dd76303d4d64e",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "7",
+            "sha256": "ae5ee99b2e91ebf8b03647c4b7d147cf7b280a8afaf6a55cdb8224c0afb62cb6",
+            "topics": [
+              "liability"
+            ]
+          },
+          {
+            "clause": "7.1",
+            "sha256": "c7cb9545b247f57e00dbee291280aa8f898fabd81df132d0f1309b849f726398",
+            "topics": []
+          },
+          {
+            "clause": "7.2",
+            "sha256": "659e84b2428ce08ce9219ec300c3c1f515da1b4ff3debbae93b60faf4d3c9eff",
+            "topics": []
+          },
+          {
+            "clause": "7.3",
+            "sha256": "6a7fe3cc961dcc4ab4ddd93963e5b52814e77d3c0356b3c3031c246f04e920c2",
+            "topics": []
+          },
+          {
+            "clause": "7.4",
+            "sha256": "24ea3374be5c6cf1b6d7dc50b2734eaee4bdacfbb088d2ccce72d7565b91f051",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "7.5",
+            "sha256": "df1fb30411abcc1842dfb343054d6102445185f98474a0098915b0513553f92a",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "7.6",
+            "sha256": "fc000595fe2d1ae1f0fa681ce1bd34e736de00f20ef329abb011f780520b2f98",
+            "topics": []
+          },
+          {
+            "clause": "7.7",
+            "sha256": "a1ea667354dfda90afa53773b8be6fbd347a2b477746505fd37496613d1b3801",
+            "topics": []
+          },
+          {
+            "clause": "8",
+            "sha256": "b9deeee5ab2987ccd92fa5fa56288933636b54208a8a40f35b5eba3e215f258a",
+            "topics": []
+          },
+          {
+            "clause": "8.1",
+            "sha256": "437f936b2017a1c7c1f872b953fbbb96b006373d751f9211e1a009f832d899ff",
+            "topics": []
+          },
+          {
+            "clause": "8.2",
+            "sha256": "aea66c0b397725e71d9701c519168cbcad32a525aef5896a2fda83f096b91e05",
+            "topics": []
+          },
+          {
+            "clause": "8.3",
+            "sha256": "afd2e55a2226737acd853717c938d18db1879f1fe6c46bf625a8bf91e84754f0",
+            "topics": []
+          },
+          {
+            "clause": "8.4",
+            "sha256": "95706c461c90b53882d67eebee5fde0da8d64b188b69bab467d6bf0df930f477",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "343fc87c539b00ac3f6150dbb857cbcfad6ee6bd5a009f2356e61c7c8bde318b",
+            "topics": []
+          }
+        ],
+        "document_sha256": "2c74c3a8ac7c43c778a3e1789439bb3fe46916d7219b121a7c9caa8e0e84e8c1"
+      },
+      "checked_at": 1796830372,
+      "last_success": 1796830372
+    },
+    "vk-id-sdk": {
+      "baseline": {
+        "12d6125ce4008bd89a103d0eb9bfb627cf30bcc9f398e1d01ce93cc0a59a0cfc": "a137769c5d9c319d47960a9a11dcbeff9ff9c1e7",
+        "3aaf793dc7d9dc656c1cf7b470d36aab8e1c2f7c28a961b025fdd7d6227ddb71": "595826387c5dcdcc919a959298a80d3a08c9b36d",
+        "9759fa56069f53498de60f4f96b9181c582ca3d4dc4718ebe39cf39e8ce849d6": "cc2f0476614d319a6d8b76ebfbae395253bd4880",
+        "a2635b692dddeb1d8e27228ed4aec96bd9d366ffe8ce175452f07bc7fa5ed71b": "48c7d67a9833a55720ffdba49b9995c7d3ecca0e",
+        "b8a0c40a55ef1fcab2273dcd506c713d725b7efb35a0561a0446bf37070efe66": "839e4c87987fb3c569ccd2973b7b110d0a06ff7e",
+        "ba9006b6c8bf7abfe833bf510e5dcc48435c5574172987009686dfd28e5c11e3": "c903a83cc94e1ca912196563dc7e1cf7fa33ba11",
+        "c4adc1c7d63c255e0aef52df97da78602b06eada4a7056c82abc4549b61801d4": "2b45392fbd1922420ae327e8290e39646ec78b2c",
+        "d28f4910b05d945da42fc58b2dd81313e6a888c38d3b117b0cdba574bd3fef47": "9d9ae6172dfdd1b7947edb52dad3f7d3ff99aa69",
+        "e923247eca7fc35ee65507aa2b1a329d3f02f263728b024f779ac412485aafe8": "0528231f965d62263f0a06626126a782eb298772",
+        "f96a10e74c0780cf9b8e73e4bd0dac0432334281116782242e2ebd6b3b3dd2dc": "701cac0bf429a9060a00ec1c930adc080cdd4c85"
+      },
+      "checked_at": 1796830310,
+      "last_success": 1796830310,
+      "stable_since": 1796830310
+    },
+    "vk-id-web-releases": {
+      "baseline": {
+        "release/132831360": "e4dd5bd79d96764314a5571a3f962a0b61608740cbe1cb894f233dd2ac7e4aa6",
+        "release/137596335": "76a8aa9b04d5af482bdc71f6cb1f5b535ef303cedfe62daa19c65230309cd633",
+        "release/137597024": "c8766cbaa4cc27db93515f29daba8fa62a43038f5a71302b5063eb095e9a802c",
+        "release/142292699": "e3e9583a75df3b9e103d9fbecb2eae9878c61ed4cff2d43d30b8bd1c71a4b877",
+        "release/156488161": "492b3a69580a19c602785c24643fc757cd9e07ec3b08ad9c1a3eef5e52733aef",
+        "release/159180064": "955f36e154a8eb57b725ad1e8dab25ef30754d98f9d04600dc3ec36942c4e635",
+        "release/161447300": "99686133b02fa5b8af0620e28f1b8027686b942fd9043a749b5c9c0a0dee4428",
+        "release/162241928": "fa3962b00b913b812b3a64bbe77fe8cee0c216b31a367260d976f3df5776726d",
+        "release/164959065": "670b5ab1b4de67ecda0bc1788e23b9945b1d911178699825d0bb02e44431d842",
+        "release/169306672": "673a850a29684ce6b4315388f1fd7d1d85a774741fc591c6b7a775da1f8af201",
+        "release/172089427": "56d43006b1eeacf8da6e0ffe0876b2a68a2385ade9eeca73c125149fea3a547a",
+        "release/174162191": "15f07f53b8eb18c04ef1677f6b1fe2dc241416021accbb27dba210420044dd18",
+        "release/174377987": "62a1fcc7dba65b73bad943f0592f3f2c3553db784bc95ea6ad3f095fd6fb6c95",
+        "release/181200317": "2e007224cbcccacfe92ccc4ecfa046a2686696bf8dc4b777e2cee4fd25f353fb",
+        "release/181418585": "660a98bb19496458744b1666a5fa89b7d7353b815425c3bfb9e9fee999c90e7e",
+        "release/194387410": "a661019660f8517a80bc295cf0f0acec8b4107c77cc49ad4da13ba255a75263c",
+        "release/205219875": "3877f0d4751b62a2dd416b02b84714aa6b402256511479a574a7d25c4bc583af",
+        "release/205797359": "1d49b800632bf57b743149eefd2aefef6265c4d52e84ef8ca2aac470a039449c",
+        "release/228000495": "9e29f2354e817735d783e638288b89ad69182c0fc110a3746260d5481abba70e",
+        "release/246698221": "6d6096ff1a4ef9fcad797a653f7070b3d26af6d4c6666c83f5ced7539cfcdc49",
+        "window": "bf43230155b443cc8e4eee16f02ecf9c9b9a9bbc3b37ef3ac1b095fba2fa548e"
+      },
+      "checked_at": 1796830333,
+      "last_success": 1796830333,
+      "stable_since": 1796830333
+    },
+    "vk-id-web-sdk": {
+      "baseline": {
+        "0ef43472f72d0d8762e1465adbd5a71cb455c6cc2100c7ce266f17328ef3a51a": "108c2e9b225eeeb708371d079a841622da778ac9",
+        "2cb46a3e620753400c109e937ba5c0a599df82790d6a1a44862d5852c5610d70": "cdeb1362f5129156a468a558dc1d4733f657cb26",
+        "3ef094281dd23d1bd444427b3ff5e023ba32875ab9b258d0bd5b98b9f24ce055": "274ebf49dabeb8325627aa32580699697b6ffb45",
+        "453a622acb1169085a21aa7babbdbeca659dfc9e7c82338551bfd2656380ac37": "693af345c61dd162756d0d3a85b2e0d2574d99b6",
+        "6c71605498eda48148d69a911c43a8d3427bc84e1b646eacdc39973efa2c4f69": "1d97f0cc4c4af6c1883932fee3a28c8a6dd0de27",
+        "8bafc3292091f5dd71abe842911d70947664a169888869e8954862cfa551800a": "108c2e9b225eeeb708371d079a841622da778ac9",
+        "c1cc7497ba6bfea6f719b33f7cd934bcda450152f7e76265eec0e213dc8a6d9c": "6b325895d7f520e34106b99d0afe2b2013e124eb",
+        "d9448b7127281971fc1dbfdd444e02680ce9e4a78be565c951f01c10f4c81f67": "6827e87b03fa3b3133dcf33e4b8995d96f55165d",
+        "e21a21155c87884794453ac73e8bffca1e2a3d0a0710783fdc8ed5ec330c013a": "8ff76cfe59ea72e370c4c6c3b40712ecfd43aadd",
+        "e952333039f255d34a4ae1e0eee9ae5fe46bb2a94aea4768af587a3e58cdfef1": "9a14f6e4b51eed8448e2fefe2790f116d207e2fa"
+      },
+      "checked_at": 1796830332,
+      "last_success": 1796830332,
+      "stable_since": 1796830332
+    },
+    "vk-id-web-tree": {
+      "baseline": {
+        "CHANGELOG.md": "df2ac59071e68b2c0ad503b12353e403a5cddda2",
+        "README.md": "b8914ca90dc99329a88c7a2951f8290f3a4227c1",
+        "package.json": "4fd6c35b71fcc221109eb292e138110950c9a2f3",
+        "src/auth/analytics/AuthStatsCollector.ts": "dae04f0ade906de016c1d676e85ee22d034b9e7d",
+        "src/auth/analytics/index.ts": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "src/auth/auth.ts": "6c341e751832af87b9ddff8e14eb87d83483cc46",
+        "src/auth/authDataService.ts": "882e1f74b08e0aa3cfcbd1274f165e8c1ede60ec",
+        "src/auth/constants.ts": "35b349d23340c17f1a8037494370f37f0df3111e",
+        "src/auth/index.ts": "fe468c0c51d3a210c7ef02e0bc5ee03a06cfdaa3",
+        "src/auth/types.ts": "6ef467c33431c93a4e577abc0e412c33603fbec1",
+        "src/core/analytics/SakSessionStatsCollector.ts": "cd0fa7fad4738a51e0a194a63745edafbe2655d4",
+        "src/core/config/config.ts": "2204cf050dc594a7c1bb56e48c92786d20017622",
+        "src/core/config/index.ts": "65eb971bce783617ad067c499887b12890e24e73",
+        "src/core/config/types.ts": "8e17a53c7de0e02c2bac2effad3fdae2b7e3d88a",
+        "src/utils/oauth.ts": "8b2c629ece7fa24be00e66611c1d3e5d6f6037cc",
+        "src/widgets/oauthList/analytics/OAuthListStatsCollector.ts": "92df756e30b5d4537296e198358df651c57b3019",
+        "src/widgets/oauthList/analytics/index.ts": "1a848b4bf99078e71e80e373cd7dc6b5d54f1b3c",
+        "src/widgets/oauthList/analytics/types.ts": "e5d5353270f7f9cf90725574294f99b83406aa83",
+        "src/widgets/oauthList/constants.ts": "1b14e1060250202d7c96f659be335503b3603987",
+        "src/widgets/oauthList/events.ts": "dccf673d854c917e5f830471efcad2f1b23c87c8",
+        "src/widgets/oauthList/index.ts": "e86c5961d315903a01b23baaa3e105a9e3b1422e",
+        "src/widgets/oauthList/lang.ts": "52fa675228a69ec4d1e5a7a87baa25a220fc5a96",
+        "src/widgets/oauthList/oauthList.ts": "26086b2b839c2354cca8765401e10f639fa8e246",
+        "src/widgets/oauthList/template.ts": "400fc2afa93327279119e358a4ec692463c45d6f",
+        "src/widgets/oauthList/types.ts": "d3908da5e9c0ed263d56981ea055c83ac9d19dc9"
+      },
+      "checked_at": 1796830333,
+      "last_success": 1796830333,
+      "stable_since": 1796830333
+    },
+    "vk-legal-privacy": {
+      "candidate": {
+        "blocks": [
+          {
+            "clause": "",
+            "sha256": "bde99b13e0a9d5a282291da3d8b0890f6f50ca24317c63d470623523c979ff96",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "a5cb772b9bbbc6a77391226d46509e050853f776a36e22fa2853405f9592e177",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "b75a41940bd6d67687130f70090f0b98ad4ac0133344632a7d8f75200b8dcfe2",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "1",
+            "sha256": "8012ecdb01f4a7ec82f8d531f5d5de8dada5b329e3b4712e6c3d2872c8a6a10b",
+            "topics": []
+          },
+          {
+            "clause": "1.1",
+            "sha256": "9968aed022dbe2985fd6cc498db3805a8d1f8fd27efbca0d65dbff6c9e7a60a1",
+            "topics": []
+          },
+          {
+            "clause": "1.2",
+            "sha256": "6bc1575c0852ead699aae726c45039222045f675f17fd2369876add75bcebd77",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "1.3",
+            "sha256": "51602cec6ba4fdb358d4379d6810418cafa2cc95f8aa95324c98e8363892a5ae",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "1.4",
+            "sha256": "63ac2c70ac9fab895e30fcad4b8fccee33ff9b7e3bcfda48709735072d66aa6c",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "1.5",
+            "sha256": "11bae1a045aa69df0e33c610436892fde001e6d60fe92c3586894a09adccdb0c",
+            "topics": []
+          },
+          {
+            "clause": "1.6",
+            "sha256": "15eb668dd23e606e01d1c8d4c46318d6bf04e8197c397c92b37162d3f17081a1",
+            "topics": []
+          },
+          {
+            "clause": "1.7",
+            "sha256": "84baa028f936d87601dabdf2dd91aa159f4a48c039a8f040605aa9e75505861d",
+            "topics": []
+          },
+          {
+            "clause": "1.8",
+            "sha256": "aafb80bd4d40a42b32b1f76a2aa695155b44be0195f3b88351da20c3f5c25ca0",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "2",
+            "sha256": "543addfaedd0c5f35c1250c508269c25b3dfbe95958a2d9f4f18c4bda81baeb4",
+            "topics": []
+          },
+          {
+            "clause": "2.1",
+            "sha256": "4d35d407c8019241cf1275eb6346f4452f7a1e6b6e77d79550c838b053014c2f",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "ede3273f9753fadcc4fc892f3e397729ccc457c0d9f489c0de91ce50223a78ef",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "4e10dedd68b763b0e2ed3fb89c9f5423ae092d5cc192c17c36c26474a8ad5006",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "62ad589022e6aac9afe60930abc111f0c630578f26158aba8062689845a1a9f0",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "b7ee5bc475f2c58cf908a95337d95b614befb11be3779a67e41eefe1f06cfbeb",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "1a0bb4940e2c189f2db33dbf8b80d42a44c35d80b3d4c603135d6fe42b0a1d93",
+            "topics": []
+          },
+          {
+            "clause": "2.2",
+            "sha256": "9fae98d28f1c151e24703f5ea7f4041961dac5a06b33d26538cf1f9f9c03fbf3",
+            "topics": []
+          },
+          {
+            "clause": "3",
+            "sha256": "f02ccabb3f9c0ce4af07aaa188830a6834d07c1fa7d66d05f947c0b39772fac9",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "37ae26cff3903b7f3b8ae5ca95d16aa72b4a5d1c9195087a3e0df19a212271c5",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "4",
+            "sha256": "7f60a92be65bb624288e62bd409cfd80748fe489fb2434978d43e4e829efda30",
+            "topics": []
+          },
+          {
+            "clause": "4.1",
+            "sha256": "650e3f8d8bf95dd28be3a345ad7af2170bac865b43b7bcc59db8d97dbd35150c",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "48f7c27150b47ba766777bc638a7a53df8707fba81e0c008b16f534950e6c8e3",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "4.1.1",
+            "sha256": "5e1694e62d0cb07bee0e6df510d77b74ffb8472a141b68cf50a2b0923643c917",
+            "topics": []
+          },
+          {
+            "clause": "4.1.2",
+            "sha256": "60a9407d3261386baa06adf35202dd573a3168fa9b7a84b59244baa7fc1f6058",
+            "topics": []
+          },
+          {
+            "clause": "4.1.3",
+            "sha256": "9c3eda188f8154829d0f345adb391770ce5685248c56c2b293c7aa0584d4d59d",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "4.1.4",
+            "sha256": "83144043ab397fafb6c84b66b80a733b5ea7ee69a0455f678a8d908b280c2877",
+            "topics": []
+          },
+          {
+            "clause": "4.1.5",
+            "sha256": "561da42f67746b68ffb42900e652d163a28bab4bc40182e6c3ee336034a8c097",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "4.1.6",
+            "sha256": "0bdfe624d7ab0aa820656b70f3f8d1ad76d78c89d05fcfc543d9d0d8ea457bea",
+            "topics": [
+              "authentication",
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "4.2",
+            "sha256": "f596d960ffed3a31c87f7b54a36ce1ac1632cd6f40c3b66c21174fdd79066328",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "96911b82062ff8ea0ecb3f56ce1225b36887dc0f92dd943132ff1916cae084c5",
+            "topics": []
+          },
+          {
+            "clause": "4.2.1",
+            "sha256": "de27ef3a6e3601e8516ee57a8425b59a3d2f419a1cb31d3a3bccf58da7c0fb93",
+            "topics": []
+          },
+          {
+            "clause": "4.2.2",
+            "sha256": "8ee0f684deb601129b7e6b0e1d0d6ba401998417ac01560208256bae707ed6f3",
+            "topics": [
+              "automation"
+            ]
+          },
+          {
+            "clause": "4.2.3",
+            "sha256": "fd55277490a0ec65ff2f496e97086ab1190037321f3eccff39ca6f117247ccab",
+            "topics": []
+          },
+          {
+            "clause": "4.2.4",
+            "sha256": "d3adb05a06d885637e844b956771c619961b5668ebc4573295981674b8654a23",
+            "topics": []
+          },
+          {
+            "clause": "4.2.5",
+            "sha256": "e3c512913d21a90dbbb71fc6a7768adfc0ee7236e80fe660df77bf45cfdf7244",
+            "topics": []
+          },
+          {
+            "clause": "4.2.6",
+            "sha256": "ac559fbd3223049105f4bc6ec2826d97e6a707437afe10c499294f111b8cec64",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5",
+            "sha256": "5d631be055b6c4894804510f2439ccdf5f7d615588fb961ce525ecb9667b1dc0",
+            "topics": []
+          },
+          {
+            "clause": "5.1",
+            "sha256": "c024440daf49f8e7b75d6c49e1734de8305ec9f21cc52c4e8cb528d94354274e",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "1e15101eef31f0d1d445f96a52eeb8517bc5d46fd5bee2445d5c19c3be78953c",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "657f5027887ae581fa7bb02537f0e3de976f765a274be814f59bc71a508321e1",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "ae9aa97a4140e01a40e058c3652f811600a4b5c7a55bf56273b942d558f7ea73",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "500e3843d6e91943c8f1a83e32fbda8ab8b6d177e8fc0d488b41995c32e75cf1",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "b4c165f699adcb612feafb76c2080acdfb7e09a232b596cc5deb35a862405d35",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "5.1.1",
+            "sha256": "004678ccd3c79c42fb928e234ed3993b248b8367cbd51d6473a13dc73c29f182",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "d720e4719b523f747c2cf6b55d52edd71200491ea53042ab1d0a53e2f800dce2",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "5.1.2",
+            "sha256": "e71547f11ec62fcefc9c57ebf60b8ac4b0bf4450efe1121b3a1ce1aac17bf883",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "fed9234084f3b2beb3bc79430e983d911f68e63741d89928f9c38b4195a3f623",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "d9292463dcefdf9de3549c737504eecd785b8913914708e39865860f27bca412",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "8b16ce5a8c8ae72698a8d82c694539e0f7e27fc1c9b53e33d9160b297af856cc",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "5.1.3",
+            "sha256": "6e71c3522d1e3337c4a3bb918121e37f72687085519720370cf164112cbfdc7c",
+            "topics": [
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "fad609a7c3740de7f0eed348ffd025f5691d1dd2b2fe1d6dbdb5b52b4db336c1",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "5.1.4",
+            "sha256": "abcdc75ce46ae36977d2e06d05496f4e2f772e78a1f7df912311558a3c94d1c8",
+            "topics": [
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "45da23de7197449b5c5a382e0c2dc928d7846f7e555c2c6c3af7d677567e6ce7",
+            "topics": [
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "7616a6f8d2d5bfeece88f09c6d3ee1ce49462204fa4589fafab3d8426e9feeaa",
+            "topics": [
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "d424fa7200ee003e4e754675aabc2f14601394212bab75c2d8a02b4da6302755",
+            "topics": [
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "8b5e554889e8179bf23e2075b181e5331ebceb98bb89f1460e97097a35cd805f",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "9cb57251e22109a8d749a25b554de28187b4892dc0e8df0ae8baf49b5c877898",
+            "topics": [
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "15d722074778b6a6a17e461cbcef9387ff6d36d6bbfcaad9d4032fb481f31060",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "83c1c82d8c65472cf0472f4b5f3fce1ee88a6f22b52bb97c6945dc857f050c61",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "cf17f2972c51c8604ebd585a24079e76ca92e6ccdc4edd470131f5d7ac9acba4",
+            "topics": [
+              "authentication",
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "ce434ab5bbe79d1e5eff8479b8c254a3e36fbf19312999c8ee90ecaf2c8c7ce3",
+            "topics": [
+              "authentication",
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "fc339eb3fc0eef9a70e75bf80835d521539362a6b0aa14da5eb3397b10af828c",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "4b015682f5f68ae7c02aab7810f2f3f81c8519ea02c1d50b091c0a488f36415d",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "93a15ae03696d98123968681a8526481e6b0e7a9ba8df20d2df1c0fbd97a0157",
+            "topics": []
+          },
+          {
+            "clause": "5.1.5",
+            "sha256": "5650f532802bf6b6fe14c481d71cb2e880c93e76408853b4acc2bee80037cd8e",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "af1d73da94a98221b55dfa2560351172113863412e19ba0a1c366c17794fcd04",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "625aa6a4678a01a1292adf5dd483ff4134b992f1a9f400d5400357ae57a7d510",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "39379ce2190e9e8c4bfa91bfa88db839bb2ac5369316bf68f1b6b0cb46ed8fe4",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "5f3fcd49bd25606635fc3d592928d06281917b674a4b770e31c2fdbff4839d74",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "44be4de0dc6bc25e06468757608d8391d36ec3348738ddadff4e7499770f4bdf",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "5.2",
+            "sha256": "73d45dff763843074cc763d8b4ea1de8875b8c35d1324998b1687fe433f7b771",
+            "topics": []
+          },
+          {
+            "clause": "6",
+            "sha256": "2016b1f466bd135fceb96f25fab0755843d064b7dc29f7079c28b37388a0e28b",
+            "topics": []
+          },
+          {
+            "clause": "6.1",
+            "sha256": "9b8b548d3493a69e23f1d5cf67c59b3ed83d96fe5f7c4c7c71129471bddea753",
+            "topics": []
+          },
+          {
+            "clause": "6.1.1",
+            "sha256": "9eb370bb572d015eb9a6d4cc512f279aa3c6d9f45a956fe16364d2df2c46a7cd",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "6.1.2",
+            "sha256": "a46a05ed6a6771897ac45059ca0ae9f70e9f65662e284dd1a7e332816812e525",
+            "topics": []
+          },
+          {
+            "clause": "6.1.3",
+            "sha256": "d7c1f17107120a8b74ca4d202f72a16f54d5b920dd8c7f1d2a2cdd547e9bf24c",
+            "topics": []
+          },
+          {
+            "clause": "6.1.4",
+            "sha256": "bec4a984a7abc2668fa6c3a1c901aeaa4d5df921497c43c1368864aae335027a",
+            "topics": []
+          },
+          {
+            "clause": "6.1.5",
+            "sha256": "b4599c4475a07ba1142dd880d710d592348a436e3d6459b28ff73573d6204623",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "0891e38bef060e453d01725a4bbcb5470c9a46b5ddc322596d4a850e215935b4",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "6.2",
+            "sha256": "b1e14440f565d5b50a9c62395f5d7fb928f57c0affcf3f3e1cfefd93fd171932",
+            "topics": []
+          },
+          {
+            "clause": "6.2.1",
+            "sha256": "40e7b8739e75ddd4e7e5a7d963a21c7c2cd669148e0b48209a280062b5a04c4c",
+            "topics": []
+          },
+          {
+            "clause": "6.2.2",
+            "sha256": "410b3d4b9407da593be57eda6a5ea17b1d2ac419e3f8cb9e530de4a7d5e09bf2",
+            "topics": []
+          },
+          {
+            "clause": "6.2.3",
+            "sha256": "fe2a028e54a871e9277185511376a9442041622417eb1541f1f68848aaefae61",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "6.2.4",
+            "sha256": "49012d20ee4f5de10016c94e34d0503922166f8326f5d7ca2ff5ed76239b1bea",
+            "topics": []
+          },
+          {
+            "clause": "6.3",
+            "sha256": "36775a3d8f570f249fda6731a6c75812a0d8983f715422f3de217bbce2cfd4bd",
+            "topics": []
+          },
+          {
+            "clause": "6.3.1",
+            "sha256": "d3582e95be6a4e8f97a9a7234b808150a4c3323be1ab759eefee2bf9678b2c0b",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "5be4cf1817e82159eadb9466b086ba812ecc4c9e7d5ce62c24c0421d4c2fc04b",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "5f64555d0c76165aeb628fae1c835d6fd96fdab36cf4dfb9ce75bd0331dcc170",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "3f473fdc0a439e59a4262147c0c937979b1cc00c2fa233cc1e3c60ce7c48c5dd",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "a40d6d8a1d25538695c45a1bed36d8a1350e9b8fb050169ecb45f7b5b68c1995",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "eac648754d405da132c7fe410584691fde2bda5de4afabbc33c476154e2718fc",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "6a03222c234172b3c0274ba5901312527bac928a94f7c60435f60e9859aae77c",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "cebfa34bc60b9ffd2ae8335f908ca8e51c303189576960fc639cc731b934c05c",
+            "topics": []
+          },
+          {
+            "clause": "6.3.2",
+            "sha256": "12a763a4a3a2fba4759a817d7485ff6cf0fb56a1b13995656457b25b54b8f08b",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "2d7bd07d8bf4b0e82fc222119984434ffa778e50b46af937bc4704fe04e02193",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "996ccd3fc2fd158e16a8721c2bdc19464ff5367d0578986fd63dff3dac15e795",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "3a6bfa725438db63b0aead01e2ac0d5c153e334935d587bcaef37c591bc594eb",
+            "topics": []
+          },
+          {
+            "clause": "6.3.3",
+            "sha256": "63494ffa9dd4811ea509ccf90e6202b3869de2391604ea1778438a49049671ae",
+            "topics": [
+              "data-privacy",
+              "liability"
+            ]
+          },
+          {
+            "clause": "6.3.4",
+            "sha256": "7b767506182dc32940ad8d77b6945f5abe178fc1e010131094d71150379eb1f0",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "6.3.5",
+            "sha256": "83e880303f84b4bd65ca8652c497d3988ba1565e8d20b8b2ad87c10016391ff2",
+            "topics": []
+          },
+          {
+            "clause": "6.4",
+            "sha256": "299890c7f04e70e6b3285421af0116028bafc930fa0c972ac946b7854d90e59b",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "7",
+            "sha256": "1497fc9d363be7c1f6f1f99f86a2b8ac6a02a83a62d39362feb9f9211f1453f5",
+            "topics": []
+          },
+          {
+            "clause": "7.1",
+            "sha256": "31c2aca49616a95a8f7db9772b2428dde76725636b43309688f2b2d413914beb",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "7.2",
+            "sha256": "32fc7f926ff56949fb18f7965e500e5315cdbb92b8b27a3dbd08035d7bfc1e80",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "7.3",
+            "sha256": "c73a4fe29c1e780eae11ad78d6617b43c5321d9d706042072d39fedb5df9b6cf",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "06cf985d404f9a905659edc0022e7fb9991387c432079561c4cfd5ca413fed2b",
+            "topics": [
+              "automation"
+            ]
+          },
+          {
+            "clause": "7.4",
+            "sha256": "af621a108f35131a8aa869406583c289c3a135cc9ab5526dff795ebc3323e1dc",
+            "topics": []
+          },
+          {
+            "clause": "8",
+            "sha256": "ff20a1dde2f32b6615aefb2fc661510615ad24cd5f89616628a0449ea21f63b9",
+            "topics": []
+          },
+          {
+            "clause": "8.1",
+            "sha256": "52e3daf459e8b6cb99d3c3d36c1d5d9b006c7f77ff5b6cd1b6089568a4eb1e79",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "8.2",
+            "sha256": "18c49e66a31ae2d8a8dbeffd514399359bf7c4f9faf9861a42acbeb1fa49ac53",
+            "topics": [
+              "liability",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "8.3",
+            "sha256": "a9117c1a533f5c620e14bf3492f16ef021d6bae216f63820c9f045aa87cabf02",
+            "topics": [
+              "api-access",
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "9",
+            "sha256": "1be99bcfebe8e35a54771cf23bb4ab73145b6a47ab8cbc774a5918f1da52a6a6",
+            "topics": []
+          },
+          {
+            "clause": "9.1",
+            "sha256": "16395e6e6f7e5c143cc4fbc368e152f929f2da334c694d7a65ce56f012e4c372",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "9.2",
+            "sha256": "d7dd973d404f3c0fd40f926bd8f573fd4806b7ad87c79193e572c517d0ce7c45",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "f1ba9fd03c7d3298dce7fe5965ab7b27068bee039f058a12e9945705749d5aa2",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "87bea36167b15eb4564ebcb2a9c7e6df9b74ebfcdb2cdc1b992d507565d66c08",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "e6fe65c44cca46ecc795546b2f74643b2542ff2e4b8d2d1cf814a25d58c1cfb3",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "78fe97304ad4dd15413a0cb97ef198bcb394a9e85f4f52e7d14fe71c92be1585",
+            "topics": []
+          },
+          {
+            "clause": "9.3",
+            "sha256": "8464d6a202176bf2cdb9e7a792b66d5c83b544c1ef349c18aabb70c714382d03",
+            "topics": []
+          },
+          {
+            "clause": "9.4",
+            "sha256": "b9355d7af5b0ed142678e9df0b2f5d3163b575f5668a511b9e66e25ddf85ab14",
+            "topics": [
+              "data-privacy",
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "639eff65f5a9bfff10ce5453060883ff10a0ccb504ef3ebbc71e646094944e35",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "f8b41853423024426173f2db0388bb19c7be756fe7fa38543b197c4b00b09485",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9b29e3ea839546764bbe4878a6f08096d48b7a22bcbfb6a85855dcee39a38139",
+            "topics": []
+          }
+        ],
+        "document_sha256": "2a8c47b62f71e58ea11ad99a76aebb9bf115f9dd228a121b158fef502a77cade"
+      },
+      "checked_at": 1796830358,
+      "last_success": 1796830358
+    },
+    "vk-legal-terms": {
+      "candidate": {
+        "blocks": [
+          {
+            "clause": "",
+            "sha256": "bde99b13e0a9d5a282291da3d8b0890f6f50ca24317c63d470623523c979ff96",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "a5cb772b9bbbc6a77391226d46509e050853f776a36e22fa2853405f9592e177",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "0d47231a1f567c8d8b7a3b85a5a0816c1dba94300178a84612b5c850d1fd54eb",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "f8bb9e3de45cae6bdc6ea62502c68c619d3e18fb40bc95db2e65d515a7ee9cdd",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "80c59c9291c782d5214508cc706a1f1fb4c6cd25f9bf9178c8c84d4e52b30407",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "56647dedc0caeb3a56ed1f8a2c331690ec0472ce2a6a4122e47a1e1e0fab3094",
+            "topics": []
+          },
+          {
+            "clause": "1",
+            "sha256": "120c6e19a11e0535903480f982da4e9e722ae52bc4b5bbc9932503ea44d007d2",
+            "topics": []
+          },
+          {
+            "clause": "1.1",
+            "sha256": "65d40d6803e39f3b22626dc189be2a6dccad5f513bdd705bf16bfb6fac342b93",
+            "topics": []
+          },
+          {
+            "clause": "1.2",
+            "sha256": "4594879410e8c27203dd17791260676214be13901674e38e3e1dc66fd3967abb",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "2",
+            "sha256": "611e8b12d0d12cd6602bc7809582d9c8afe1acc630ae24b597ba283071792a46",
+            "topics": []
+          },
+          {
+            "clause": "2.1",
+            "sha256": "1642dcfc10dfdec20e3807366080cc9937239358ca1bf3797f26a303c255f6a5",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "2.2",
+            "sha256": "44616c00e0eb486cbb567871b804d6ca9f327c487d6e8e062fe65d4018f69ff7",
+            "topics": []
+          },
+          {
+            "clause": "2.3",
+            "sha256": "5fe9db0dbea04a5610e9ecfa49c285adf6a2c2c7886b0a8d14dc4062b99c070c",
+            "topics": []
+          },
+          {
+            "clause": "2.4",
+            "sha256": "31dbbef691009e329ef1ee1d3042bfd360bbf79cf278daf45e8f983d0caf5fc2",
+            "topics": []
+          },
+          {
+            "clause": "3",
+            "sha256": "0674840e24065553c8719e71a4b4140ea136b36b498a95c31403cb39be47b936",
+            "topics": []
+          },
+          {
+            "clause": "3.1",
+            "sha256": "b23b7cf8617b7d1a5703af7a76beb7cb3429f2d0fde860eee866f031ad89d32d",
+            "topics": []
+          },
+          {
+            "clause": "3.2",
+            "sha256": "352eb4f5d17c9b12b4e3d3e3421af1cb3f0656a8a7c117a35f604b57d859c23a",
+            "topics": []
+          },
+          {
+            "clause": "4",
+            "sha256": "ee76d6fc3207f04a3158c6230f1e7723b33b86ce054462207e81ffb30ccae6a3",
+            "topics": []
+          },
+          {
+            "clause": "4.1",
+            "sha256": "6103b1b2ed8f85d9e4c829cbeb20c3632f70347f72238524b51ee22348b2e8e7",
+            "topics": []
+          },
+          {
+            "clause": "4.2",
+            "sha256": "cbe99bf384d4133546cc8f2f0472a4ecc257d34973a09c8fb7f55f868ace2d63",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "4.3",
+            "sha256": "94ae336105f8dd160b9009ea9d6005a4e2eeac890b6946a4c4c9d626ca0a4af2",
+            "topics": []
+          },
+          {
+            "clause": "4.4",
+            "sha256": "8eb11b688592003e1b2e992d9fdf50dbb4ca88c3194fdcf465892dada77ef360",
+            "topics": []
+          },
+          {
+            "clause": "5",
+            "sha256": "910219749ae829eb2a28a55d73918943ea16e9a2e86b666576ae39a6e47f7af2",
+            "topics": []
+          },
+          {
+            "clause": "5.1",
+            "sha256": "a68409a59dadd367ba98636ad98ab43da3ba4ec00e99447664e38ea0f76decc4",
+            "topics": [
+              "authentication",
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "5.2",
+            "sha256": "a12dbca7def161060c4e46e913e83dae939e4333d253531f25fa44bbf888d806",
+            "topics": []
+          },
+          {
+            "clause": "5.3",
+            "sha256": "c1d68a2a0278c1fe14c3c0e3ce2e416c7ec195c68ce91771ccc84712b7808321",
+            "topics": []
+          },
+          {
+            "clause": "5.4",
+            "sha256": "bbf455055378af8b31ed4fec3e3487b69e8a7b31cddabe3e05e97cc283b4661c",
+            "topics": [
+              "liability",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5.5",
+            "sha256": "77a40e0163e8c5b8f6f14ff60f10fc98cc6febd0e97921bb41d0915643c53a3f",
+            "topics": [
+              "authentication",
+              "restrictions",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5.6",
+            "sha256": "d6398118060ccf6b2aa240db0df6490f6e6de3569a50acb5bbdd49757e59e296",
+            "topics": [
+              "content-rights",
+              "restrictions",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5.7",
+            "sha256": "14bc68186b968a89b0237af50f0745730db1b440ad28602a190a45ee59967246",
+            "topics": []
+          },
+          {
+            "clause": "5.8",
+            "sha256": "b2f1b9bd7f8e7399888260c5c1717fed3f64ef7c5e4eaf102f5301381da7d44a",
+            "topics": [
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5.9",
+            "sha256": "7030b061b32f50a432ab38d851bb0a8badb08958a2a6af2e72c8ff6fe7f1bcdf",
+            "topics": [
+              "automation",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5.10",
+            "sha256": "9bc94aaf666e6277325f1b42577bbdd05adca5ded7a23a001ea85a183ade2578",
+            "topics": []
+          },
+          {
+            "clause": "5.11",
+            "sha256": "1bfc39b355a99c4fafb918eeaa871e2789b2efa8a0041bf8f4a5c40cf88a1dc9",
+            "topics": [
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5.12",
+            "sha256": "b35fba5079fc6e77c1d2dddc01fdee204f869ad2bf787f2d181e07fdd3460f0e",
+            "topics": []
+          },
+          {
+            "clause": "5.13",
+            "sha256": "13379d01810fba79d10b3cfd40f37792da2b1f5d3f065a292c4229cffef96f45",
+            "topics": []
+          },
+          {
+            "clause": "5.13.1",
+            "sha256": "8ca22e9c766d953db80665b9d16f027acbd71fdd82ab82b8291e8c76f4b3f910",
+            "topics": []
+          },
+          {
+            "clause": "5.13.2",
+            "sha256": "12de78ac5ac9196f483523e24aedd34d56590b78caebf5841fd94b2700687a66",
+            "topics": [
+              "content-rights",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5.13.3",
+            "sha256": "76de6755e361de77fbddddfc4ac51d58a9a0c50ded897de5503cf60861fd8a3f",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5.13.4",
+            "sha256": "eccfee40d3d13d671fbdce5d1eebc1d7d2ddfabaecaf08cb64d8fb8d204fb46e",
+            "topics": []
+          },
+          {
+            "clause": "5.13.4.1",
+            "sha256": "8f0954dc6ba8b8bcd5247021875368236f7cb0c83f080fa98a681ee77337c1a7",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "5.13.4.2",
+            "sha256": "aed25a987eb716caa1f6c3f83d535a3a63d1ebf2cdb2f1e89564d8d93b4e6c52",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5.13.4.2.1",
+            "sha256": "8d0c8a8f50d8f946a77e3d4f40206c70096442aa49d9e894ba9ce0fa1f7de98a",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "dbb71151a01541aef7e6ea07ba7009556fb18510949370ff48caf6136b884fb3",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "cd1fcdf7b288d76f8495f04e9ce805c323d2bb45703787fcd11707a8ef499e1c",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "4a07bd9c14a8e390cea6501bd7c0b9cef6718b7314315b1c832013e33f7be32c",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5.13.4.2.2",
+            "sha256": "6326fe61c430ae21a3b5e1460b07f963d9649a29a98a573e07e6ff7b4abe6e02",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "01374d58d8b42dc1130f8fb2e62b98f755452fe9ebcb9a1d9fc50a830be34ca6",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "b38d56f014a2cda28d6e494268cec8cf580a7572bd89a5550d3ee36f4f6d5461",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "78258aec7e10a3a8a3d8dcc5262e1e9fe0f9038c86d2fc84032ce854b9d83fdf",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "37ad3f1a991f68fc07fecb246e3f5816fa5fc971bf588354a7a9305a28ae5edd",
+            "topics": []
+          },
+          {
+            "clause": "5.13.5",
+            "sha256": "36837755de4221a61c53d34d4e7bf5707dd9df87becb488cfb352162f33e14a0",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5.13.6",
+            "sha256": "0fad3b6a5aa9edd201987123730d92334f1b2003346ca9ed0c81001ead890d2a",
+            "topics": []
+          },
+          {
+            "clause": "5.13.7",
+            "sha256": "3cda652da45cc174d45f14d4b6288bd38a9134a79304e33c354c39a351d91524",
+            "topics": [
+              "liability"
+            ]
+          },
+          {
+            "clause": "5.13.8",
+            "sha256": "4f90a812fd4d9dacdf3741b43da6c82b5ba9e3e36360ddaab78f71a2ae53bdc6",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "582bdc03d333056d2b55a8c61b4c64ef897148951dae242362b8a510edef5b62",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "7fbd60b7fe49514d910e5a3499f47255ebbc2a0afefd8e5d5193bea1ba51dd48",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "8b72ed04b51b51a2dc31b6c45d3271ec7e01b73bb160bec57c6c15a1f2031f19",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "002121222c8b0a4d3e91bf31e6dc6500459f4f37067b20536b033ba48f954011",
+            "topics": [
+              "content-rights",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "80abca23a3fa2a46aca2504b02ec84ccba9315e4725315d2d99308158acaace5",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "7d0d64a9c61f2e37b59335c48c1daf71b2a3e7d302f57eb99292b2ea1373b725",
+            "topics": []
+          },
+          {
+            "clause": "5.13.9",
+            "sha256": "efcc79e7e116cf0a8794479675a4f81822ff4e9aa185e7de90e7ee65ccb3e913",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "5.13.10",
+            "sha256": "7fbd05a01877e737b716a5790264a1de1e1ac29c0eeb0c69e291a790feb92da3",
+            "topics": [
+              "liability"
+            ]
+          },
+          {
+            "clause": "5.13.11",
+            "sha256": "e890a954a88f88a70fdf905178de904af00eaa80ffd6d9086c859395e4d1bb69",
+            "topics": []
+          },
+          {
+            "clause": "5.13.11.1",
+            "sha256": "a9f2966f28bdfafe125103b5c476bd6910f21e4f7ca7e27bb7f365bace118e5b",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "5.13.11.2",
+            "sha256": "8f7f2de5e54871784a53910f2a46652db34b7e048c118c91911c591770911123",
+            "topics": []
+          },
+          {
+            "clause": "5.13.11.3",
+            "sha256": "593ead01f3357147f5d4978923c81779b0e57c6453adec951c94a72c9f5bc3de",
+            "topics": []
+          },
+          {
+            "clause": "5.14",
+            "sha256": "091cd05d71f06bf90763257366cdb98364254d1fae778266d5724afb75b9853e",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "00bca2dcdb7f391d0355ec8839a27a0b0c44c87aee45bea438f116f9fa510733",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "0e9c95bebd40b625b5da86eeb7d51cebac7ab9ad0762668b46661b89b269794b",
+            "topics": []
+          },
+          {
+            "clause": "6",
+            "sha256": "b58013c71c89965cafa29844b9bf13644fcc4f185f914a69e819a286eebf82c5",
+            "topics": []
+          },
+          {
+            "clause": "6.1",
+            "sha256": "391e2e0f8be134eab9e20a95a5baff138d2a9083ccf8e2a859472a7c2df01a0f",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "f32fd103dbb4114b2dfc03386164db5150e29af7ed02cd6de62628a462edd233",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "cc8105580e99b21e035f75714ac120095b76590715c4c75a9de25fcf41477de0",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "af49ff675130117b8bb45aa328d1f1b4674be4792dfe2b6e09f537154be999b9",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "66754134d9bf0053dbdad266842e30d21913c579f0d975f8a184fd8018a9df4d",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "ac73ec9cbf44c838f719cdafd5f0456e6160cc26eb1c0752ab9d10b1f46374d7",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "bd1cd1fb77c1f4d8991bf2586215fe714b56fdaa850fa28bbecf77f7c7d3ff63",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "2de5e06c1785fe6dd6e5c43478e4548cd54840618f1a6859e7f9e3f19e90093d",
+            "topics": [
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "6aa72fa4d38422bebfe32a98d238171aeaad86890c9fb0c8ae2a0cc2aec6c779",
+            "topics": []
+          },
+          {
+            "clause": "6.2",
+            "sha256": "ff1a4e037194dbfdb332e9345bfbc86b083f739a8aba8899c3d5bdb11836ce95",
+            "topics": []
+          },
+          {
+            "clause": "6.3",
+            "sha256": "f827b1d9974d92387c1aa8c5eb93f10632b5a63ea6cb18f786716827809ad578",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "6.3.1",
+            "sha256": "331379c494c104fb2122738a2ef9fad37b9b8de48fbc75fe7944e56a3efd6a7a",
+            "topics": []
+          },
+          {
+            "clause": "6.3.2",
+            "sha256": "84b229f8deff164ac6dcda34e74ea0bbdfe7738733a48259b34076e1e67e5e45",
+            "topics": []
+          },
+          {
+            "clause": "6.3.3",
+            "sha256": "232def255a3aedd300971b8f7749b72901fe14def3b6e5e8e13b570a950b08a1",
+            "topics": []
+          },
+          {
+            "clause": "6.3.4",
+            "sha256": "109ce52e6ebcd30de45590312dea62f0cddbd6ea906aa02f0da5149ad8ceaf16",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "04e065e1dcced0c914a18bce8cc5f873a6a8183f7b85ebc72a253bf4edd97425",
+            "topics": [
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "f0ccfa064d616f4b74f02e56496644f3667a7ffea71e8d340353ec5455a9ef6d",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "6713d0408cdd40322632acd78bb8af2d764b62680da042b190183530d7017ea4",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "b4a3cbc38905e6f4b36ed9bc003ef3b025bf693c5b2ca92c70347e198c16d196",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "7409efbce723a36191d1f0062dc006c5bb3e4597f44c9968c9cabda856cd61a1",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "be7c22a11548fbbc01d6fd4a1e54909f02b74fbb162c71d184c5b536b9c0ec31",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "4cd441e17d9a8b2e1f9a476d4abd4a6c9fcccefa29338e910a06a944156a8c99",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "a15e198aa7cad681ae8392d663e33fbe7b23ff1d45554a7ec49d15fedfcac168",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "83fef617e8643e07b633fe1a8ab5c0ad4c97a9f2277e83cf704e533691a6b39b",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "128bbc2ac542b60054963de3da8daaa7172b7beea8899bdde62e2decc992f7a9",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "3399b2c595ad6e0162284ebf07acf0a9e494a2091dce47d4614e8deac64fe92e",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "b8ece8c9cb20e1618c039f61bd87eaa965707291eaf12bad1a706778e290df76",
+            "topics": []
+          },
+          {
+            "clause": "6.3.5",
+            "sha256": "5d1cbe864e322fa51005c74e9c29c1bb42b90ceafe149bea09064e2f096b8656",
+            "topics": [
+              "content-rights",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "6.3.6",
+            "sha256": "3612bd3e5103545d97ac4c56ac26289e4a1a659d14839e14e746587a5700914c",
+            "topics": []
+          },
+          {
+            "clause": "6.3.7",
+            "sha256": "c745a9f8a983b759e6b2b08b8c134b6dbda4e0d4c6bc98e01342bb48259b7d7e",
+            "topics": []
+          },
+          {
+            "clause": "6.3.8",
+            "sha256": "ec1ba8d2534453480b3a6b3209375c805d82587dd65e4c994e7d7ca8baa535c6",
+            "topics": []
+          },
+          {
+            "clause": "6.3.9",
+            "sha256": "a60fe36063e864693f297e834ac1cd1be58fddadeabe552efba3fe5676feb109",
+            "topics": []
+          },
+          {
+            "clause": "6.3.10",
+            "sha256": "1f8834468620c80ac27520c29f0e9513d9d360862878b2a1fe089148cd52965c",
+            "topics": []
+          },
+          {
+            "clause": "6.3.11",
+            "sha256": "3aeef898d0f5e94216f969d55f8d64661c10e12190621fbf0d145749de3e6858",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "6.3.12",
+            "sha256": "6ed7018a975d631e198c1be4b095091bd8d09d359f1e54da7eb556e48f71be52",
+            "topics": []
+          },
+          {
+            "clause": "6.3.13",
+            "sha256": "481c3a207cad705bcced66c1c86457f3e23e50ed83c1b8c2506cbab94327ee24",
+            "topics": []
+          },
+          {
+            "clause": "6.3.14",
+            "sha256": "54a9f38bb51ad3e5c607f7b0b5453f715b820c3935555fd1ace45c625222c06e",
+            "topics": []
+          },
+          {
+            "clause": "6.3.15",
+            "sha256": "ec8023283534f0dc1860a75fd35fd18abef4d0f35f33c09c00bd3eed4eba3f6c",
+            "topics": []
+          },
+          {
+            "clause": "6.3.16",
+            "sha256": "500408240f3467886a1d6409508e0b1cef847bdda286f3061ce1184503f59fe5",
+            "topics": []
+          },
+          {
+            "clause": "6.4",
+            "sha256": "7b8f6d73cf907497842786ef0b81e85bcf8e3835e58ad3c42e65a4d2b994a3ad",
+            "topics": []
+          },
+          {
+            "clause": "6.5",
+            "sha256": "208d3bfb1c78d9098dab21c0a08b34d7b10d33771a70b18572b92a7264a2fd73",
+            "topics": []
+          },
+          {
+            "clause": "6.6",
+            "sha256": "c2e619d69d68920163961bd7dc50187751a7fcc33ac42b9687ffc3bf07400de3",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "6.7",
+            "sha256": "c1fcd244bee9066ea87c7b541fadd5cc85d4e01ca94c08331fb75d6fc8d6a4ef",
+            "topics": [
+              "api-access",
+              "liability",
+              "restrictions",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "6.8",
+            "sha256": "0f33aa217ba433a50876efc345312dbebb7986c5010b9506d8e06f7dd2ed640a",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "7",
+            "sha256": "12f97c3927b78797a2524fd91153c546f1f0a5401b1ad081853087b2036c7b0f",
+            "topics": []
+          },
+          {
+            "clause": "7.1",
+            "sha256": "193da5851e9d05314daadeaf34fa6bd652dd00ecd2a8392b9aced4cfea00bb1f",
+            "topics": []
+          },
+          {
+            "clause": "7.1.1",
+            "sha256": "7e82a0987b2666d7ec0fc25b28e452c678ac1795cace8e729e714121e182cbbd",
+            "topics": []
+          },
+          {
+            "clause": "7.1.2",
+            "sha256": "6d0068b9913b3ce7277d8ed2936c478f08c2e4ed5e98ca5732b3c6f1b3d38db6",
+            "topics": [
+              "download-offline",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "7.1.3",
+            "sha256": "97d277d7c57bf5c2e9f201434de74d183251222106412f70576ad7fb9e78044e",
+            "topics": []
+          },
+          {
+            "clause": "7.1.4",
+            "sha256": "a37aa48974d885a3095a249b351c331148ad79f46f0202e23e50b88ad44325d4",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "7.1.5",
+            "sha256": "d2f7f19ab2275136ee1caa38b7089278362a57de58b84517f81b58fca19a4b1c",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "7.1.6",
+            "sha256": "3bf6b88a07b4a7025251711c87c894f0dcd17e318561753021a180920bf827e1",
+            "topics": [
+              "restrictions",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "7.1.7",
+            "sha256": "6b37a6ad60b2f264643c9d68494502446a41e275eab18a218723bfae7c12e029",
+            "topics": [
+              "automation"
+            ]
+          },
+          {
+            "clause": "7.1.8",
+            "sha256": "97fd2abd8cdd1ca8b17d76cf29f6d7c3941b686fd097b176f3e4640b752452fa",
+            "topics": []
+          },
+          {
+            "clause": "7.1.9",
+            "sha256": "546d1b9758011f9f6c444c65b8500ed49a38427adae0b65e15f39cd4b4545915",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "7.1.10",
+            "sha256": "d0324120c7168479759246fb43cf6279733adadc6b3648dd6a157cb0216ef41f",
+            "topics": []
+          },
+          {
+            "clause": "7.2",
+            "sha256": "822b7fd66e6c9ec75ecde336a531e384477c0dc925a0d7d2ad432643b68cf28c",
+            "topics": [
+              "liability"
+            ]
+          },
+          {
+            "clause": "7.2.1",
+            "sha256": "5405f07565cc6bfbd171a1f34a46787f543a18f74a41233eaf3fc5015a476d44",
+            "topics": [
+              "liability",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "7.2.2",
+            "sha256": "1cc8ab1120a16b88667e105a00427a153b62c30dc92d8bfe512b97b5c0c05b10",
+            "topics": [
+              "restrictions",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "7.2.3",
+            "sha256": "fd7308aeb5c1ef5d614b18b8095c55a08d95c483ede57ea61e7fb309878ba937",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "3576be621d8e4e335df9769ece6e171d88950dd321d803d351a70b2aa3e51082",
+            "topics": [
+              "automation"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "36b1ddadb05829bbe9c56acc2f631cecb41feae124e05ba34344b549570d9bee",
+            "topics": [
+              "automation"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "a10ac2e2c2e3237a92ea5271004ef311f384b36d8eba85455e206d809837946e",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "18bf304ad0fedfac1ad1b5f4c1a87cb7167c21413b4f3ecc083cab74dcf4ade1",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "7.3.2",
+            "sha256": "43ed97bc270228f5aa9accb6a407b5302bdccb16c6a87ba6a13801066fb3cc80",
+            "topics": [
+              "liability",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "7.3.3",
+            "sha256": "f7abe45b0cce75f9c1ea922dd9ae50bd5bed4fa60b213fa957a6c7121f565c81",
+            "topics": [
+              "download-offline",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "7.3.4",
+            "sha256": "f5dc852c295fb2637fc55be5a7ca98333e56d09c78f0a4cde6abc684118d99e1",
+            "topics": []
+          },
+          {
+            "clause": "7.3.5",
+            "sha256": "5318ce59204c76f2d0aefb185768bc7e96f717baeb3e72b4b1a10ab05ef57eab",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "7.3.6",
+            "sha256": "0b4b0a2f3a32b073e7750e19e47a312f32444cb96a1b3f8a9772d9a1782f0cf8",
+            "topics": [
+              "api-access"
+            ]
+          },
+          {
+            "clause": "8",
+            "sha256": "90cd0d7e0e7279b024bc76bca33f536e26e9cd5eaba6b98c9b91c4808f78784f",
+            "topics": [
+              "liability"
+            ]
+          },
+          {
+            "clause": "8.1",
+            "sha256": "ce37030d55e22b4c9609f77ba548871fe39865755a67457ada0db5fda811ca9f",
+            "topics": [
+              "liability"
+            ]
+          },
+          {
+            "clause": "8.2",
+            "sha256": "4e744f76d11dceffe1ce6fb6be0a9dcf2a334da60274f8e91b64461549b401e4",
+            "topics": [
+              "liability"
+            ]
+          },
+          {
+            "clause": "8.3",
+            "sha256": "393c7bfe2cdab2d847fb6c35944dbeb3321a417452ef14abf63fa81c1a0c1a02",
+            "topics": [
+              "automation",
+              "content-rights",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "8.4",
+            "sha256": "8298cb0b0d94b1116d7dd30df5783d3560c8c5537931a73d4498885e8aa455d1",
+            "topics": []
+          },
+          {
+            "clause": "8.5",
+            "sha256": "87d472c49f69533ef5e5b27eb7e0d2631abae9b3b495fce151f9e6b9e311256e",
+            "topics": []
+          },
+          {
+            "clause": "8.6",
+            "sha256": "06f1c4851414f854d73ea217b3f26a8b38dd6e11eca852127089948a6bd06735",
+            "topics": [
+              "api-access",
+              "liability",
+              "restrictions",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "8.7",
+            "sha256": "000065eb863a7ac2a836de69b91bd569c3a069cfe44ae5a12b692ccf36f63dd0",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "8.8",
+            "sha256": "ea5edaec72bcbd0b25eecfc9fcc96423bb1d3557d7b46dc01cfe42d08d575df9",
+            "topics": [
+              "automation"
+            ]
+          },
+          {
+            "clause": "8.9",
+            "sha256": "b8d6e589af46863bb32630088457da3c96a6edc5316a9fa25c47094c37b02458",
+            "topics": [
+              "download-offline",
+              "liability",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "8.10",
+            "sha256": "a942aeac8db9c3268fd9a992909bf854f469a833d5013dd0fe96cc552ad12fd5",
+            "topics": []
+          },
+          {
+            "clause": "8.11",
+            "sha256": "2f61e5708daeb16ae7c5e8ff27413b89707b91718b1c819b32a920b82727f5eb",
+            "topics": []
+          },
+          {
+            "clause": "8.12",
+            "sha256": "898f7c7ba413bdc1f33fb6fdee04c62ae6ee117de4c0f8a92b2e26e051669dc8",
+            "topics": [
+              "liability"
+            ]
+          },
+          {
+            "clause": "8.12.1",
+            "sha256": "953458e91c0183776d94d64924f532d9e8626fc754920f02141c1a3f0e485132",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "d9a3bfb677588a52732b8884fc41fe735fbbd5c1281bedb285b5a7af4ac7f2ec",
+            "topics": [
+              "content-rights",
+              "download-offline"
+            ]
+          },
+          {
+            "clause": "8.12.3",
+            "sha256": "3a7c9235944b8308fcb847ef3071bc23aa3f71b790b64a0f026bdd04a5db5c52",
+            "topics": [
+              "download-offline",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "8.12.4",
+            "sha256": "368abaa0557abc2b52b0b2ed51d5265778fa3904aa938a19b88a3a81f6e81f12",
+            "topics": [
+              "liability",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "8.13",
+            "sha256": "3114ec8baf802b80fd14b2266e2b0582aece3e0ec6c757cf170a55b4de405b6e",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "286bf8cc18f6f2fe46a492a664c6960ab447f0d5cff0cb8ab3d6e179fd767fc9",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "5cb6291eec4753da9382315b4ff819c92c5b5a2f7a3d1f1e188987f0b295ff2c",
+            "topics": []
+          },
+          {
+            "clause": "8.14",
+            "sha256": "bbab63ec0f6d4bfdc4584fd73990d61f6d4bbf4a0a3298801900cc7c14d82138",
+            "topics": []
+          },
+          {
+            "clause": "9",
+            "sha256": "fedbb6e47b9d69315a75eb3c6204f9c18fb129009f7a13024c3ba1080232a20d",
+            "topics": []
+          },
+          {
+            "clause": "9.1",
+            "sha256": "9507777429641f815f35883cabf8447b8a2fe5977f22dff19dd93b6fcc200838",
+            "topics": []
+          },
+          {
+            "clause": "9.2",
+            "sha256": "373a8badc08a394fced5a5b48e9c639e7f5902a58edb599969517229ee377220",
+            "topics": []
+          },
+          {
+            "clause": "9.3",
+            "sha256": "32c9ce9cebc48995eb3c59cab8e6f078d009a4990add31d4f7c940546dcf782c",
+            "topics": []
+          },
+          {
+            "clause": "9.4",
+            "sha256": "0a83e127999e0939b119f47c218c1a87897095d11ba9e36e3e328fa10008594d",
+            "topics": []
+          },
+          {
+            "clause": "9.5",
+            "sha256": "0ee2658dbec4c0c5b9a7d89586f3762f9338e3f4f35d1b41f7d295ff70fd9674",
+            "topics": []
+          },
+          {
+            "clause": "9.6",
+            "sha256": "31ea2d4fc60918c117315eb1dc2b0214f224d8d17789807c57e778f24272fe52",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "295374d16d36ab59e9d3d1b364a8e1bfb96cffdea36e72410af1885ff274586c",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "f8b41853423024426173f2db0388bb19c7be756fe7fa38543b197c4b00b09485",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9b29e3ea839546764bbe4878a6f08096d48b7a22bcbfb6a85855dcee39a38139",
+            "topics": []
+          }
+        ],
+        "document_sha256": "0f8d92023a9437e2427b2167a39abce9bab1e8bbcd48f45e3154753c8c07a0fe"
+      },
+      "checked_at": 1796830337,
+      "last_success": 1796830337
+    },
+    "vk-login": {
+      "baseline": {
+        "edge": "reachable"
+      },
+      "checked_at": 1796830308,
+      "last_success": 1796830308,
+      "stable_since": 1796830308
+    },
+    "vk-method-audio-get": {
+      "baseline": {
+        "error_code": 15,
+        "error_fields": [
+          "error_code",
+          "error_msg",
+          "request_params"
+        ]
+      },
+      "checked_at": 1796830325,
+      "last_success": 1796830325,
+      "stable_since": 1796830325
+    },
+    "vk-method-audio-getaudiosbyartist": {
+      "baseline": {
+        "error_code": 15,
+        "error_fields": [
+          "error_code",
+          "error_msg",
+          "request_params"
+        ]
+      },
+      "checked_at": 1796830328,
+      "last_success": 1796830328,
+      "stable_since": 1796830328
+    },
+    "vk-method-audio-getbyid": {
+      "baseline": {
+        "error_code": 15,
+        "error_fields": [
+          "error_code",
+          "error_msg",
+          "request_params"
+        ]
+      },
+      "checked_at": 1796830325,
+      "last_success": 1796830325,
+      "stable_since": 1796830325
+    },
+    "vk-method-audio-getfollowedartists": {
+      "baseline": {
+        "error_code": 5,
+        "error_fields": [
+          "descr",
+          "error_code",
+          "error_msg",
+          "request_params"
+        ]
+      },
+      "checked_at": 1796830328,
+      "last_success": 1796830328,
+      "stable_since": 1796830328
+    },
+    "vk-method-audio-getplaylistbyid": {
+      "baseline": {
+        "error_code": 15,
+        "error_fields": [
+          "error_code",
+          "error_msg",
+          "request_params"
+        ]
+      },
+      "checked_at": 1796830327,
+      "last_success": 1796830327,
+      "stable_since": 1796830327
+    },
+    "vk-method-audio-getplaylists": {
+      "baseline": {
+        "error_code": 15,
+        "error_fields": [
+          "error_code",
+          "error_msg",
+          "request_params"
+        ]
+      },
+      "checked_at": 1796830327,
+      "last_success": 1796830327,
+      "stable_since": 1796830327
+    },
+    "vk-method-audio-search": {
+      "baseline": {
+        "error_code": 15,
+        "error_fields": [
+          "error_code",
+          "error_msg",
+          "request_params"
+        ]
+      },
+      "checked_at": 1796830326,
+      "last_success": 1796830326,
+      "stable_since": 1796830326
+    },
+    "vk-method-catalog-getaudio": {
+      "baseline": {
+        "error_code": 15,
+        "error_fields": [
+          "error_code",
+          "error_msg",
+          "request_params"
+        ]
+      },
+      "checked_at": 1796830329,
+      "last_success": 1796830329,
+      "stable_since": 1796830329
+    },
+    "vk-method-catalog-getaudioartist": {
+      "baseline": {
+        "error_code": 15,
+        "error_fields": [
+          "error_code",
+          "error_msg",
+          "request_params"
+        ]
+      },
+      "checked_at": 1796830330,
+      "last_success": 1796830330,
+      "stable_since": 1796830330
+    },
+    "vk-method-catalog-getblockitems": {
+      "baseline": {
+        "error_code": 15,
+        "error_fields": [
+          "error_code",
+          "error_msg",
+          "request_params"
+        ]
+      },
+      "checked_at": 1796830331,
+      "last_success": 1796830331,
+      "stable_since": 1796830331
+    },
+    "vk-method-catalog-getsection": {
+      "baseline": {
+        "error_code": 15,
+        "error_fields": [
+          "error_code",
+          "error_msg",
+          "request_params"
+        ]
+      },
+      "checked_at": 1796830330,
+      "last_success": 1796830330,
+      "stable_since": 1796830330
+    },
+    "vk-method-friends-get": {
+      "baseline": {
+        "error_code": 15,
+        "error_fields": [
+          "error_code",
+          "error_msg",
+          "request_params"
+        ]
+      },
+      "checked_at": 1796830324,
+      "last_success": 1796830324,
+      "stable_since": 1796830324
+    },
+    "vk-music-appgallery": {
+      "baseline": {
+        "size_bytes": 82055868,
+        "version": "8.54",
+        "version_code": 15328
+      },
+      "checked_at": 1796830322,
+      "last_success": 1796830322,
+      "stable_since": 1796830322
+    },
+    "vk-music-apple-ru": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796830336,
+      "last_success": 1796830336,
+      "stable_since": 1796830336
+    },
+    "vk-music-apple-us": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796830337,
+      "last_success": 1796830337,
+      "stable_since": 1796830337
+    },
+    "vk-music-galaxy-store": {
+      "baseline": {
+        "developer_sha256": "979d2436cbbf88831105f3a787e28a23e21e6f95d0cc0db8cdbfb1410df928d0",
+        "version": "8.54"
+      },
+      "checked_at": 1796830323,
+      "last_success": 1796830323,
+      "stable_since": 1796830323
+    },
+    "vk-music-google-play-ru": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796830336,
+      "last_success": 1796830336,
+      "stable_since": 1796830336
+    },
+    "vk-music-google-play-us": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-10-22"
+      },
+      "checked_at": 1796830336,
+      "last_success": 1796830336,
+      "stable_since": 1796830336
+    },
+    "vk-music-legal-license": {
+      "checked_at": 1796830390,
+      "failure": "legal-browser-document-redirect",
+      "failure_count": 1
+    },
+    "vk-music-legal-privacy": {
+      "checked_at": 1796830405,
+      "failure": "legal-document-redirect",
+      "failure_count": 1
+    },
+    "vk-music-legal-terms": {
+      "checked_at": 1796830407,
+      "failure": "legal-document-redirect",
+      "failure_count": 1
+    },
+    "vk-music-rustore": {
+      "baseline": {
+        "developer_sha256": "7f607b65bde0b72ea8f88c38ffe08d785238e098a04990705083f9a174878ed7",
+        "min_sdk": 28,
+        "release_notes_sha256": "e87d8fedcc4696bc255d0af48bc0fb4c4debc8287c2d36ecaad846094eef0242",
+        "size_bytes": 58712832,
+        "target_sdk": 36,
+        "updated_date": "2026-12-02",
+        "version": "8.54",
+        "version_code": 15329
+      },
+      "checked_at": 1796830321,
+      "last_success": 1796830321,
+      "stable_since": 1796830321
+    },
+    "vk-rules": {
+      "candidate": {
+        "blocks": [
+          {
+            "clause": "",
+            "sha256": "b2e857a1986320876630d284efa27aa4c91471dc9a98f71cc51ded3fd76a9d10",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "4b1089baf561fc4d5766269e118b4d66e448518f4faf6d5c60f4d7a29aa34fb8",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "a2b958eb49baab36b15e87c6aa2248b171e6b50b4174568cc07d46ecf7758ada",
+            "topics": [
+              "api-access"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "349b734b774df7c5090dc92482627d2e61f0950c4b8ca6a180c8ec68e12855e2",
+            "topics": [
+              "api-access",
+              "automation",
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "917ac8adf478461b6235e11d17a4509680103e88802829064d7f67c8d789bebb",
+            "topics": [
+              "api-access",
+              "authentication"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "5031a812a0134f9d8c6fbe2f88dd6bc93b9b6583c443767ad273412f898711dd",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "0bbdac51d06638fc90df0a81464bdce62df8803bd347edc0aab05a7961778af8",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "5031a812a0134f9d8c6fbe2f88dd6bc93b9b6583c443767ad273412f898711dd",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "e4d48a45d5002cb8679ba7e0423654b05c6ae805e91c0728dfbd59001e130848",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9d8bead3e56a9fcc289aa2e3f12eb19b6591e28798987b454eccabb49a876179",
+            "topics": [
+              "api-access"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "4977ad6a569332575e67cfac6f809e73f80e237ff1ba5e789c7895b2496b1966",
+            "topics": [
+              "api-access",
+              "authentication",
+              "automation"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "87daf1fb3038689f9ccfdc3b1ee843ce2c5f2c10122b9b0c7c40d4a0db318189",
+            "topics": [
+              "api-access"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "86e68bc68aaf6711717016448abd82c3128f1bd5664f094e7064e4fcdcca77ce",
+            "topics": [
+              "api-access"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "5031a812a0134f9d8c6fbe2f88dd6bc93b9b6583c443767ad273412f898711dd",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "6628e5dfcfb2fb3efc28ae3cd5f2ae00639c7a68d5dc15bd13f62586477bec07",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "5031a812a0134f9d8c6fbe2f88dd6bc93b9b6583c443767ad273412f898711dd",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9b9a22130831dc8818c3e809a882e4f5d12759807cd011ad3708f15c70cc71b4",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "5031a812a0134f9d8c6fbe2f88dd6bc93b9b6583c443767ad273412f898711dd",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "ba5cd53a7809076bed9ed21d4c9b6ae99cdd36b11cbe8f23984a73f08f896f8c",
+            "topics": [
+              "automation"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "4cc6f7b7b344389caa96cadc2fd00b41f2c70d8f46cda412817b39e9bdda4b1b",
+            "topics": [
+              "api-access",
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "30345905d89a0a624d40be6c41f0f2464c7968afc6aa85bdb91a1d79ac58ab0f",
+            "topics": []
+          },
+          {
+            "clause": "1",
+            "sha256": "70d518f8f96cc95132b5b28f1aac347f92b4c43d91ba3c3cd59205397df66430",
+            "topics": []
+          },
+          {
+            "clause": "2",
+            "sha256": "b05eb9b1fee3240326fffab99ff5a1d6ea46066582fb995da9d83ae484e6311d",
+            "topics": [
+              "api-access",
+              "authentication",
+              "automation",
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "3",
+            "sha256": "06d2813095733dc23555a5cb3b0fb93afaac8472f3a9fbdb62e2292ead53054c",
+            "topics": [
+              "api-access",
+              "automation"
+            ]
+          },
+          {
+            "clause": "4",
+            "sha256": "833a35305a99feb6e1e2be1efe6522e1e45aec95b0313040141a8c2a54296d66",
+            "topics": [
+              "liability",
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "1",
+            "sha256": "bfc2c508704906889fcb126302d0c41c34cf4dd456eec96e8a3db2a444ab11c0",
+            "topics": []
+          },
+          {
+            "clause": "1.1",
+            "sha256": "d4ec439a67b4bb3dc003a7adc44310e499d064915690caf70a8079f937943e43",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "8f737790ff077fbfc09e67d6409fbee93227cd3b1765c3f92391176a7acd7f4f",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "1.2",
+            "sha256": "9b35940474817f0254b32bf8eba8f177588ce2ac7a7ce3bc73a0d21e855a5b39",
+            "topics": [
+              "automation"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "2526d366d15d1461ae82309a6665f3fa9c7879fd9638cf78820b22ac5f99062f",
+            "topics": []
+          },
+          {
+            "clause": "1.3",
+            "sha256": "84696a052c2c4e51e455dfa1834faee9f6a85a8041d834a1c55d2a3534d299d0",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "a21528dcedf17514cb4fb2fe0ef5609959ab6c56f81d413f8d45ebe90f97f00a",
+            "topics": []
+          },
+          {
+            "clause": "1.4",
+            "sha256": "1692a668e19c60002fa6a3c7574805739ba525944934a8122a46f55ecd029b25",
+            "topics": [
+              "automation",
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "1.5",
+            "sha256": "8fd18848721bd7dfff66d963afbd65616017a4ae341ab9d87227ccdec39c74fd",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "f19b0f02086eac8d8101b24a503fb9e63f5567f12e6fa3c17bdcca93938bc077",
+            "topics": []
+          },
+          {
+            "clause": "1.6",
+            "sha256": "b1e80474ae6a7d7b1872c52ed4e2c7e35f1cfcd5457635d3ce7b7311087bd7fb",
+            "topics": [
+              "content-rights",
+              "download-offline"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "98023b5fd01e6d43c500b4370f222313abe04827de562ef594de6db25cf8c1b1",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "1.7",
+            "sha256": "16e45ed3361e3f7342e5a2c3983961f1b51dc064b7dba06c25cc82f8bd59c70c",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "2a280ee72db142047782f5292dab512eb1cabb72d98513723f2462c7e33508ad",
+            "topics": []
+          },
+          {
+            "clause": "1.8",
+            "sha256": "55f1d4581e78951409b0324cd9b86eacd6730d347d07317f6317c231c600d747",
+            "topics": []
+          },
+          {
+            "clause": "2",
+            "sha256": "d4fe7b42a64d3c5435e21b366c3dde8b622c1c35bf391870b5a91df6d09d2545",
+            "topics": [
+              "automation"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "633867cdc52aa380d685c9f4e5e813b22c369840a2c04c7c7165d0aaebadbf1c",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "2.1",
+            "sha256": "a694ddd1a74c3ee4a2a74f86863d025544c6986ce05ee437c8878b28e392110b",
+            "topics": [
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "3f710ed390a1447ba3fc0af02b6f8888f143c3ba5ef2d7bde6e59a94457a911b",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "2.2",
+            "sha256": "55ab63b4f3479e4967a89933bc2f10f957a264aa1d6810601083fba1e5052160",
+            "topics": [
+              "api-access",
+              "automation",
+              "data-privacy",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "2.3",
+            "sha256": "33996665d61019a2cddd0d12daa64d12d73e3ccedc6b97bd6abe071c327d6e82",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "c8252c8d3245a6e596d484e9fbf58813665778704dda9b09f98109ad7c4b19e2",
+            "topics": []
+          },
+          {
+            "clause": "2.4",
+            "sha256": "7f74ab6129919a425281cfcf6a6e98e5695975b694568366eec8ab2eca5118dc",
+            "topics": [
+              "api-access",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "71ed7e6870483b2acb475ec3f6afd30bb327f79e50072d71a6c584de3b4437d4",
+            "topics": []
+          },
+          {
+            "clause": "3",
+            "sha256": "b567c9e7b1e54a1fa6846872604f159c2147212aa5a7bf9578b4e66d8df821fc",
+            "topics": []
+          },
+          {
+            "clause": "3.1",
+            "sha256": "3542499867411725b1cb999e9a384bfa3a8905a3d6450a886d82f3410b8d0e03",
+            "topics": [
+              "content-rights",
+              "restrictions",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "dc4fe8c54f86b2556ebc2e1a56e3614f70a0d1a829807ecade252e1845f890be",
+            "topics": [
+              "automation"
+            ]
+          },
+          {
+            "clause": "3.2",
+            "sha256": "3b63e365a4dc859ef8bd434e554a1effa345099c68014426616c397cdae81ba2",
+            "topics": [
+              "automation",
+              "content-rights",
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "b91c2d3e9ab4cd6ed16cfb0c4b26205cdd4efb21e0b75b3357cb4ab4b8a5a4ad",
+            "topics": []
+          },
+          {
+            "clause": "3.3",
+            "sha256": "72ca017d37fb17a8eaf7fda40edfa204bc6eb02f79cbc5e81a13c7ec737e79f7",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "4d9a837214b0cfd2913bdedcc523573faf675e9da6eca81e9b44fd2c4801c847",
+            "topics": []
+          },
+          {
+            "clause": "4",
+            "sha256": "7f03574aa40360063902262510daf2824316467d96e062bfe70509670a9f87d2",
+            "topics": []
+          },
+          {
+            "clause": "4.1",
+            "sha256": "f19657dab1b12609488e1c82133cd446d3941e956e1f6bb1d29284c988ba7531",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "aca484cb93b44b2eae11ba3ee513cdad58e87258485cf35dc6b618c3308213e4",
+            "topics": []
+          },
+          {
+            "clause": "4.2",
+            "sha256": "5796740e98b2ee94fa608dea545f27bf2f4349fbd8dbc70952c65109dca41295",
+            "topics": [
+              "api-access"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "e001b37e7b3c7a23af6ba8f7532278bb7e82b62e2713f2e6962716259395bf70",
+            "topics": [
+              "automation",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "4.3",
+            "sha256": "fd2ef07420356a7e43e32e9659b4133738461087d677fd80a52e16832dc05b06",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "b75cfa14fcf37b3a0b6df66194c757a570247a5a9896e866a9c888f69fcf7e6d",
+            "topics": []
+          },
+          {
+            "clause": "4.4",
+            "sha256": "210ef2dad752d513f174fa06fa4f7c2b0a89ccfc59ce942a358394cf821ac7a5",
+            "topics": [
+              "api-access"
+            ]
+          },
+          {
+            "clause": "4.5",
+            "sha256": "61eefb5bb4912f03a7e08bcca5dcf7b16f20d51f5de6e9f527950baa0b7543f9",
+            "topics": [
+              "api-access"
+            ]
+          },
+          {
+            "clause": "4.6",
+            "sha256": "a40fe87531dd50b21c2a94dc4cbe82269def0cd342fa0449d79549012efc7c39",
+            "topics": [
+              "api-access",
+              "automation",
+              "data-privacy",
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "4.7",
+            "sha256": "d31b2f4e97a051055355328716ce8750c18083fcb4294bb5feab29f41a4d5ce8",
+            "topics": [
+              "api-access",
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "4.8",
+            "sha256": "d6291defb37cf7e930f211e5e75d106c4072809d0ddc5c97abe8203742e9d116",
+            "topics": [
+              "api-access",
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "4.9",
+            "sha256": "c722d2537bc61e6acafcb6875d2ab8eb47cc2397fae63663739ff7cde02311d6",
+            "topics": [
+              "api-access",
+              "automation"
+            ]
+          },
+          {
+            "clause": "4.10",
+            "sha256": "95f1bb2da32b7da5ba74a63fc0e98b398abfe26f6155a3f12c8fb4e5f976f0dc",
+            "topics": [
+              "api-access",
+              "automation",
+              "liability",
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "45af830e0583457554105cbc405033f48b10dac36a9ae27156686abb99cf891a",
+            "topics": [
+              "api-access",
+              "liability",
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "4.11",
+            "sha256": "bce45c88199d07955fe7b2d435c07e97a4ba5f99c663e95653b969cf2db262c3",
+            "topics": [
+              "api-access",
+              "authentication"
+            ]
+          },
+          {
+            "clause": "5",
+            "sha256": "aa568a8c0afc80f6d9e3040af40d1b216a0fb96ea086f5b749b9c196f8caa883",
+            "topics": []
+          },
+          {
+            "clause": "5.1",
+            "sha256": "25f4c29af23312a7904a837bc6cda9b2b912bdf9b6418f3e25dd45943f23ec68",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "49c238aba1e3cb43f8fbf0dbe5b7b73dc24478827dbb225b58d91414d1843a2f",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "59bd6b1cc3aecbeec78a8283037a7543e3d87a3940484f935293ad65747ab143",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "42a7b89864e9200654faecc2dc75f1b89b007ea9d0cb964ef208c58f15d867ba",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "92c84d4536b128a9f0d5712a0fb1fc0d031b10c0104bdaf281d90d1e5b11f569",
+            "topics": [
+              "restrictions",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5.2",
+            "sha256": "d0e2d3e7478fabec6cf9a7b7aad8c21d4d055cf79c4b197dfc94d9f18ae64c5f",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "14a9b5f3d1b185aca65f72aca29d342de467d835b13ce16ca87621f83ec0b61c",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "59bd6b1cc3aecbeec78a8283037a7543e3d87a3940484f935293ad65747ab143",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "42a7b89864e9200654faecc2dc75f1b89b007ea9d0cb964ef208c58f15d867ba",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "92c84d4536b128a9f0d5712a0fb1fc0d031b10c0104bdaf281d90d1e5b11f569",
+            "topics": [
+              "restrictions",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5.2.1",
+            "sha256": "effa0ec020d5b77158c9c26892b49c87862d63fe99137135caaa842d4623b962",
+            "topics": [
+              "restrictions",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5.3",
+            "sha256": "ac7757c7c26e7bfad091f279f71d58dd231837f0b84d19d61a926caa9d9f9b67",
+            "topics": [
+              "restrictions",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5.4",
+            "sha256": "75f85e745174980318da29ed7f992c5404af50539e2b2e363c5481973165760c",
+            "topics": []
+          },
+          {
+            "clause": "5.5",
+            "sha256": "04d4553d937cbb50f7e5954d2aad1f4ee66e20650cf5239c25445c5cd9cf201e",
+            "topics": []
+          },
+          {
+            "clause": "5.6",
+            "sha256": "4885e7dd6e1120fcc9323fd5ba410680c6b0985f5efc1668cf178f4f4058d085",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "b68944f0a60705b94f6aeb4e926cd019600db27a23c34bc6942e19bb7401908e",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "1a6ce01757f16b534d4b997d634dad6e82b1e537551cc089a8bc501050ee6383",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "ac52c036333e006bcb04ce26a1534d81e604d09d2e2456168310877c618e0edb",
+            "topics": [
+              "content-rights",
+              "restrictions",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "6",
+            "sha256": "d2745d92a330edad4319e3eb1d30528542116f1449955aba3a6efb09c3d246b0",
+            "topics": []
+          },
+          {
+            "clause": "6.1",
+            "sha256": "cac577bec010d009b669632f70165afd898ddda2d7d846381fca880fe49aea10",
+            "topics": []
+          },
+          {
+            "clause": "6.2",
+            "sha256": "6fecaa68ef7d78c3d5da5e817e188e63f42499bbde16f0d0bc607b5bfeb33b94",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "10c6d2464862893075ed545cbf4daca6f70cab717fd9afe95988f24f7fe85832",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "5031a812a0134f9d8c6fbe2f88dd6bc93b9b6583c443767ad273412f898711dd",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "620089212f5b1c5d48a55564d4361f43075d5d142b197f7bc600c814c9f1d17a",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "33738eac655fbed5ae2775815b881683f03a9ea11fcde4eb2c7586f5b0c0495b",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "754ecfdfaa7ae04013a127582bd89ac38b020a5d8e10b1a2fedbbc3b9f1f6fd1",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "3869f8309b7095932efe9f513bffd4d07bd32028dd49e787241e80791ce4bfaa",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "93577ad29d087947f47c4019634aaa330aaf277c446ef1c1a56933c919039dca",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "6d4d1ba2562c3427b0dd8998ac428f129013d835e65a668e1a5f20386d2e48aa",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "abc5c01332b96e1b3bb529183dc9b9b235944de46f87949b7dadbfa9f2ddb643",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "13c554b42bd92e7d05208b7b66ccf04814291974e26def8b58c20a2db298321a",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "cd5f91db7568f9912e2eadb38aef6968798e810a43dd33353962e034d10e915e",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "b357252109ecc8401a0712b3d04627c4e070454dc9eab1fdabc9bc8f48980d89",
+            "topics": []
+          }
+        ],
+        "document_sha256": "1483c7da32c7242e6118eff84d9fbe590302a1954f755db115c2cbfa2fbd6854"
+      },
+      "checked_at": 1796830314,
+      "last_success": 1796830314
+    },
+    "vk-rustore": {
+      "baseline": {
+        "developer_sha256": "7f607b65bde0b72ea8f88c38ffe08d785238e098a04990705083f9a174878ed7",
+        "min_sdk": 28,
+        "release_notes_sha256": "e87d8fedcc4696bc255d0af48bc0fb4c4debc8287c2d36ecaad846094eef0242",
+        "size_bytes": 147291820,
+        "target_sdk": 36,
+        "updated_date": "2026-12-04",
+        "version": "10.1",
+        "version_code": 62556
+      },
+      "checked_at": 1796830317,
+      "last_success": 1796830317,
+      "stable_since": 1796830317
     }
   },
   "version": 1
