@@ -53,7 +53,10 @@ function der(tag, bytes) {
 async function signingKey(value) {
   const formatError = "Expected an unencrypted RSA PEM private key (PKCS#1 or PKCS#8)";
   if (typeof value !== "string" || value.length > 16384) throw new Error(formatError);
-  const pem = value.trim().match(/^-----BEGIN (RSA PRIVATE KEY|PRIVATE KEY)-----\s+([A-Za-z0-9+/=\s]+)-----END \1-----$/);
+  // Some secret-entry fields strip line breaks or encode them as literal \\n.
+  // Only normalize line separators; PEM boundaries and key bytes stay strict.
+  const normalized = value.replace(/\\r\\n|\\n|\\r/g, "\n").trim();
+  const pem = normalized.match(/^-----BEGIN (RSA PRIVATE KEY|PRIVATE KEY)-----\s*([A-Za-z0-9+/=\s]+)-----END \1-----$/);
   if (!pem) throw new Error(formatError);
   const base64 = pem[2].replace(/\s/g, "");
   if (!base64 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(base64))

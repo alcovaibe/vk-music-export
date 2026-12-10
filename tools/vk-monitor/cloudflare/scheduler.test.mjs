@@ -32,11 +32,17 @@ test("bad timestamp fails closed",()=>{
 test("GitHub PKCS#1 and existing PKCS#8 keys sign valid JWTs and dispatch fallback", async t => {
   // Ephemeral test credentials only; no key material is committed or printed.
   const {privateKey, publicKey} = generateKeyPairSync("rsa", {modulusLength:2048});
-  for (const type of ["pkcs1", "pkcs8"]) {
-    await t.test(type, async t => {
-      const pem = privateKey.export({type,format:"pem"});
+  const layouts = {
+    "multiline": pem => " \r\n" + pem.replace(/\n/g,"\r\n") + " \r\n",
+    "single-line": pem => pem.replace(/\n/g,""),
+    "escaped-lf": pem => pem.replace(/\n/g,"\\n"),
+    "escaped-crlf": pem => pem.replace(/\n/g,"\\r\\n")
+  };
+  for (const type of ["pkcs1", "pkcs8"]) for (const [layout, render] of Object.entries(layouts)) {
+    await t.test(type + "/" + layout, async t => {
+      const pem = render(privateKey.export({type,format:"pem"}));
       const env = {GITHUB_APP_ID:"123",GITHUB_INSTALLATION_ID:"456",
-        GITHUB_APP_PRIVATE_KEY:" \r\n" + pem.replace(/\n/g,"\r\n") + " \r\n"};
+        GITHUB_APP_PRIVATE_KEY:pem};
       const calls = [];
       t.mock.method(globalThis, "fetch", async (url, options) => {
         const path = new URL(url).pathname;
@@ -79,6 +85,10 @@ test("invalid, encrypted and non-RSA keys fail without API calls or secret diagn
     "sensitive-value",
     "-----BEGIN RSA PRIVATE KEY-----\n%%%%\n-----END RSA PRIVATE KEY-----",
     "-----BEGIN RSA PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----",
+    "-----BEGIN RSA PRIVATE KEY-----AAAA-----END PRIVATE KEY-----",
+    "-----BEGIN RSA PRIVATE KEY-----\\nAAAA\\n-----END PRIVATE KEY-----",
+    "-----BEGIN RSA PRIVATE KEY-----AAA=AAAA-----END RSA PRIVATE KEY-----",
+    "-----BEGIN RSA PRIVATE KEY-----AAAA-----END RSA PRIVATE KEY-----trailing-data",
     "-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----",
     "-----BEGIN ENCRYPTED PRIVATE KEY-----\nAAAA\n-----END ENCRYPTED PRIVATE KEY-----",
     "x".repeat(16385),
