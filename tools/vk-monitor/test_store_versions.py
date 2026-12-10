@@ -101,7 +101,7 @@ class StoreVersionTests(unittest.TestCase):
             state = Path(tmp) / "state.json"
             self.assertFalse(monitor.run(state, True, True, stores_only=True))
             self.assertFalse(state.exists())
-        self.assertEqual(fetch.call_count, 6)
+        self.assertEqual(fetch.call_count, 8)
 
 
     def test_huawei_requires_listing_and_package(self):
@@ -136,12 +136,12 @@ class StoreVersionTests(unittest.TestCase):
         self.assertIn("Observed version: 8.54", events[0][1])
         self.assertEqual(state["baseline"], {"version": "8.54"})
 
-    def test_six_independent_sources(self):
+    def test_eight_independent_sources(self):
         config = json.loads((monitor.ROOT / "config.json").read_text())
         sources = [s for s in config if s["kind"] == "store"]
-        self.assertEqual(len(sources), 6)
-        self.assertEqual(len({s["id"] for s in sources}), 6)
-        self.assertEqual(len({(s["store"], s["package"]) for s in sources}), 6)
+        self.assertEqual(len(sources), 8)
+        self.assertEqual(len({s["id"] for s in sources}), 8)
+        self.assertEqual(len({(s["store"], s["package"]) for s in sources}), 8)
 
     @patch("monitor.store_versions.fetch_version", return_value={"version": "8.54"})
     @patch("monitor.notify")
@@ -150,7 +150,7 @@ class StoreVersionTests(unittest.TestCase):
             state = Path(tmp) / "state.json"
             monitor.run(state, True, True, stores_only=True)
             self.assertFalse(state.exists())
-        self.assertEqual(fetch.call_count, 6)
+        self.assertEqual(fetch.call_count, 8)
         notify.assert_not_called()
 
 

@@ -46,7 +46,7 @@ class ArtworkDeviceTest {
         override suspend fun library(access: MusicAccess): NativeProbe=error("No real VK")
         override suspend fun catalog(access: MusicAccess,owner: Long): NativeCatalog=error("No real VK")
         override suspend fun playlist(access: MusicAccess,list: NativePlaylist): NativePage=error("No real VK")
-        override suspend fun media(access: MusicAccess,track: NativeTrack)="https://audio.userapi.com/"+if(track.id.endsWith("1"))"tone.mp3"else "tone.m4a"
+        override suspend fun media(access: MusicAccess,track: NativeTrack)="https://audio.userapi.com/"+if(track.id.endsWith("1"))"tone.mp3" else "tone.m4a"
         override suspend fun artwork(access: MusicAccess,track: NativeTrack)="https://sun9.userapi.com/cover.jpg"
     }
     @Test fun newDownloadsEmbedRealJpegInMp3AndM4aAndImageFailureKeepsAudio()=runBlocking<Unit>(Dispatchers.IO) {
@@ -55,10 +55,10 @@ class ArtworkDeviceTest {
         try {
             val tasks=(1..2).map{ExportLayout.task(track(it),listOf("Моя музыка","Artwork download CI"),it)}
             val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
-                val ext=if(chain.request().url.encodedPath.endsWith("mp3"))"mp3"else "m4a"
+                val ext=if(chain.request().url.encodedPath.endsWith("mp3"))"mp3" else "m4a"
                 val bytes=fixture(dir,ext).readBytes()
                 Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic")
-                    .body(bytes.toResponseBody((if(ext=="mp3")"audio/mpeg"else "audio/mp4").toMediaType())).build()
+                    .body(bytes.toResponseBody((if(ext=="mp3")"audio/mpeg" else "audio/mp4").toMediaType())).build()
             }.build()
             val engine=AudioExportEngine(store,shared,File(dir,"transfer"),api(),AudioTransfer(client,observe={_,_->}),
                 credential={access},artwork=ArtworkSource{_,_->image()},observe={_,_->})

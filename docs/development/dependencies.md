@@ -11,3 +11,15 @@
 - [AIMP VK: контракт поиска аудио](https://github.com/ArtemIzmaylov/aimp_VK/blob/main/AIMP.VK.Core.pas).
 - [Нативный обмен музыкального доступа](https://github.com/vodka2/vk-audio-token); это технический источник исследования, не обещание совместимости сервера.
 - Источники исправлений classpath lint: [Apache Commons](https://svn.apache.org/repos/infra/websites/production/commons/content/proper/commons-lang/security.html), [Apache HttpClient](https://www.openwall.com/lists/oss-security/2020/10/08/4/), [Bouncy Castle](https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-85/).
+
+Kotlin, Compose Compiler и плагин сериализации используют общую версию `kotlin`
+из `gradle/libs.versions.toml`. Прямое сопоставление Compose через `useModule`
+передаёт запрошенную версию без подмены. AGP со встроенным Kotlin выравнивает
+KGP по объявленным Kotlin-плагинам; отдельный `org.jetbrains.kotlin.android`
+не применяется. См. [встроенный Kotlin в AGP](https://developer.android.com/build/migrate-to-built-in-kotlin)
+и [миграцию Compose Compiler](https://kotlinlang.org/docs/compose-compiler-migration-guide.html).
+
+При обновлении Kotlin нужно разрешить и проверить зависимости как обычной
+сборки, так и `-Pr8PlaybackCheck=true`: часть classpath тестов release
+появляется только во втором режиме. Совместимый с AGP отдельный classpath
+`kotlinAbiValidationCompatClasspath` сохраняет собственную версию компилятора.

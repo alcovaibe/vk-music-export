@@ -53,9 +53,9 @@ class TrackMetadataDeviceTest {
         try {
             val tasks=listOf(task(1),task(2));store.replace(tasks,account=12)
             val client=NetworkClients.media(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
-                val ext=if(chain.request().url.encodedPath.endsWith("mp3"))"mp3"else "m4a"
+                val ext=if(chain.request().url.encodedPath.endsWith("mp3"))"mp3" else "m4a"
                 Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("Synthetic")
-                    .body(fixture(dir,ext).readBytes().toResponseBody((if(ext=="mp3")"audio/mpeg"else "audio/mp4").toMediaType())).build()
+                    .body(fixture(dir,ext).readBytes().toResponseBody((if(ext=="mp3")"audio/mpeg" else "audio/mp4").toMediaType())).build()
             }.build()
             val api=object: MusicApi {
                 override suspend fun library(access: MusicAccess): NativeProbe=error("No real VK")
@@ -63,7 +63,7 @@ class TrackMetadataDeviceTest {
                 override suspend fun playlist(access: MusicAccess,list: NativePlaylist): NativePage=error("No playlist")
                 override suspend fun media(access: MusicAccess,track: NativeTrack): String=error("Use resolved metadata")
                 override suspend fun resolve(access: MusicAccess,track: NativeTrack)=ResolvedAudio(track.copy(subtitle="Cover sped up"),
-                    "https://audio.userapi.com/tone."+if(track.id.endsWith("1"))"mp3"else "m4a")
+                    "https://audio.userapi.com/tone."+if(track.id.endsWith("1"))"mp3" else "m4a")
             }
             val engine=AudioExportEngine(store,shared,File(dir,"transfer"),api,AudioTransfer(client,observe={_,_->}),
                 credential={MusicAccess("a".repeat(64),"CI/1")},artwork=ArtworkSource{_,_->null},observe={_,_->})

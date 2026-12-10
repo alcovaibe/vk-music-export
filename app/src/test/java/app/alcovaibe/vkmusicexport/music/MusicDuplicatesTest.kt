@@ -89,7 +89,7 @@ class MusicDuplicatesTest {
         assertTrue(api.deletes.isEmpty())
     }
     @Test fun completePaginationIncludesDuplicateBeyondFirstHundredPositions()=runBlocking {
-        val list=(1..205).map{track(it,if(it in setOf(1,105,205))"Duplicate"else "Unique $it")}.toMutableList()
+        val list=(1..205).map{track(it,if(it in setOf(1,105,205))"Duplicate" else "Unique $it")}.toMutableList()
         val api=Api(list);var hashes=0
         val report=service(api,hash={hashes++;same}).scan(access)
         assertEquals(205,report.tracks);assertEquals(3,hashes);assertEquals(2,report.duplicates.size)

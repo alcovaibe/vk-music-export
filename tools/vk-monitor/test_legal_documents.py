@@ -94,7 +94,7 @@ class LegalTests(unittest.TestCase):
 
     def test_eight_documents_and_manual_mode(self):
         sources=monitor.load_config()
-        self.assertEqual(len(sources),629)
+        self.assertEqual(len(sources),631)
         docs=monitor.select_mode(sources,"legal")
         self.assertEqual(len(docs),8)
         self.assertEqual(len({s["url"] for s in docs}),8)
