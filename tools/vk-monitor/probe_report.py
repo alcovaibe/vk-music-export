@@ -3,6 +3,7 @@ from collections import Counter
 import os
 from pathlib import Path
 import re
+import store_metadata
 
 # Explicit external-response categories, not a blanket exception suppression.
 EXTERNAL = frozenset({
@@ -24,6 +25,8 @@ def classify(source, snapshot=None, failure=None, deferred=False):
     if deferred:
         return "deferred", "server-cooldown"
     if failure:
+        if source.get("store") == "galaxy-store" and store_metadata.unresolved_failure_code(failure):
+            return "unresolved", "catalog-not-verified"
         if (failure in EXTERNAL or re.fullmatch(r"http-[345]\d\d", failure)
                 or re.fullmatch(r"unexpected-api-error-\d+", failure)):
             return "unverified", failure
@@ -32,10 +35,10 @@ def classify(source, snapshot=None, failure=None, deferred=False):
         return "internal-error", failure
     if not snapshot:
         return "internal-error", "missing-snapshot"
-    if source.get("scope", "").startswith("experimental-"):
-        return "experimental", "region-not-verified"
     if snapshot.get("listing") == "unresolved":
         return "unresolved", "catalog-not-verified"
+    if source.get("scope", "").startswith("experimental-"):
+        return "experimental", "region-not-verified"
     return "verified", ""
 
 

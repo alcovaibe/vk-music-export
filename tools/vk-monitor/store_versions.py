@@ -269,9 +269,15 @@ def fetch_version(source):
     if store == "rustore":
         return fetch_rustore(source)
     if store == "galaxy-store":
-        # Public storefront endpoint; Russian catalog, no seller credentials.
-        url = "https://galaxystore.samsung.com/api/detail/" + package + "?cntyCd=" + source.get("country_code", "RUS")
-        return samsung_version(request(url, {"Accept": "application/json"}), package, source.get("metadata", False))
+        # Apply the same diagnostics and country checks to the primary version
+        # source and regional catalog probes. A denial is not a version result.
+        result = galaxy_catalog({**source,"country_code":source.get("country_code","RUS")})
+        code = metadata.unresolved_code(result)
+        if code:
+            raise StoreUnavailable(metadata.CATALOG_UNRESOLVED_PREFIX + code)
+        if result.get("listing") != "listed":
+            raise StoreUnavailable("store-listing-unavailable")
+        return ({k:v for k,v in result.items() if k != "listing"} if source.get("metadata") else {"version":result["version"]})
     if store == "appgallery":
         # Anonymous web-client session, issued by the storefront itself.
         # No persistent identity, account credential or challenge bypass.
@@ -315,11 +321,27 @@ def galaxy_error(data):
     return code, " ".join(msg.lower().split()).rstrip(".!"), country
 
 
+def galaxy_region(data, country, region=None):
+    accepted = {country,region or country}
+    if country == "RUS":
+        accepted.add("RU")
+    if isinstance(data, dict):
+        # A missing echo does not establish region eligibility. Conflicting
+        # public country fields must never be accepted, including success data.
+        fields = [data.get("countryCode")]
+        if isinstance(data.get("DetailMain"), dict):
+            fields.append(data["DetailMain"].get("countryCode"))
+        if any(value is not None and (not isinstance(value,str) or value not in accepted) for value in fields):
+            raise StoreUnavailable("store-region-unverified")
+    return accepted
+
+
 def galaxy_catalog(source):
     package = source["package"]
     country = source["country_code"]
     body = request(galaxy_url(package, country), {"Accept":"application/json"})
     data = decode(body)
+    accepted = galaxy_region(data,country,source.get("region"))
     error = galaxy_error(data)
     if error is None:
         return {"listing":"listed", **samsung_version(body, package, True)}
@@ -327,11 +349,11 @@ def galaxy_catalog(source):
     # Error code and country are bounded public machine fields, never log
     # free-form error messages. Match only narrowly defined public phrases.
     print(f"Galaxy diagnostic: errCode={code}; countryCode={actual}")
-    if actual not in {country, source.get("region", country)}:
+    if actual not in accepted:
         raise StoreUnavailable("store-region-unverified")
     # Observed in live CI for both official packages. Samsung does not publish
     # their meanings for this web API. Record the denial, not app absence.
-    if code in {"9901", "9904"}:
+    if code in metadata.CATALOG_UNRESOLVED_CODES:
         return {"listing": "unresolved", "catalog_error": code,
                 "catalog_message_sha256": metadata.text_hash(message)}
     explicit = {
@@ -352,9 +374,7 @@ def galaxy_catalog(source):
         positive = request(galaxy_url(GALAXY_POSITIVE, country), {"Accept":"application/json"})
         samsung_version(positive, GALAXY_POSITIVE)
         positive_data = decode(positive)
-        echoed = positive_data.get("countryCode") or positive_data.get("DetailMain", {}).get("countryCode")
-        if echoed is not None and echoed not in {country, source.get("region", country)}:
-            raise StoreUnavailable("store-region-unverified")
+        galaxy_region(positive_data,country,source.get("region"))
         negative = galaxy_error(decode(request(galaxy_url(GALAXY_NEGATIVE, country), {"Accept":"application/json"})))
         if negative is None or negative[2] != actual:
             raise StoreUnavailable("store-negative-control-unverified")

@@ -150,13 +150,14 @@ class MetadataTests(unittest.TestCase):
             self.assertEqual(events,[])
             self.assertNotIn("baseline",state)
             state, events = monitor.transition(state,result,None,2,source)
-            self.assertIn("APP_CATALOG_UNRESOLVED",events[0][1])
-            self.assertEqual(state["baseline"],result)
+            self.assertEqual(events,[])
+            self.assertNotIn("baseline",state)
+            self.assertNotIn("last_success",state)
             state, events = monitor.transition(state,{"listing":"listed","version":"8.54"},None,3,source)
             self.assertEqual(events,[])
+            self.assertEqual(state["baseline"],{"listing":"listed","version":"8.54"})
             state, events = monitor.transition(state,{"listing":"listed","version":"8.54"},None,4,source)
-            self.assertIn("APP_CATALOG_RESOLVED",events[0][1])
-            self.assertNotIn("APP_LISTING_RETURNED",events[0][1])
+            self.assertEqual(events,[])
 
     def test_unresolved_catalog_validation(self):
         result = {"listing":"unresolved","catalog_error":"9904","catalog_message_sha256":"a"*64}
