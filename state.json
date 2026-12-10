@@ -13,18 +13,18 @@
       },
       "2026-12-10": {
         "changes": 0,
-        "failures": 4,
-        "incidents": 0,
-        "probes": 75,
-        "recoveries": 0,
-        "requests": 81,
+        "failures": 8,
+        "incidents": 1,
+        "probes": 150,
+        "recoveries": 1,
+        "requests": 177,
         "retries": 0,
-        "seconds": 83
+        "seconds": 403
       }
     },
     "delivered_at": 1796882334,
     "first_heartbeat": 1796785085,
-    "heartbeat": 1796882332,
+    "heartbeat": 1796910700,
     "history": [
       {
         "at": 1796843836,
@@ -67,14 +67,28 @@
         "id": "de34b6613099fd8e596132ad485b1ad7547af7c42a0879a95cfd5fdc573eb76e",
         "kind": "change",
         "source": "vk-galaxy-store-lv"
+      },
+      {
+        "at": 1796910488,
+        "detail": "legal-browser-document-unverifiable",
+        "id": "e340084674ce88c6f2479b211fefaf19dc1b74e78400455699f25ed8baa21d24",
+        "kind": "availability",
+        "source": "vk-legal-privacy"
+      },
+      {
+        "at": 1796910657,
+        "detail": "Public signal available again",
+        "id": "5cc44d28caa6fe6f0bce4093e1463bde7090830069676925a8e47f5d72dd73e2",
+        "kind": "recovery",
+        "source": "vk-music-legal-terms"
       }
     ],
-    "last_cloudflare_scheduled": 0,
+    "last_cloudflare_scheduled": 1796910700,
     "last_github_scheduled": 1796882332,
     "last_manual": 0,
-    "last_scheduled": 1796882332,
-    "last_trigger": "github",
-    "pending": 0,
+    "last_scheduled": 1796910700,
+    "last_trigger": "cloudflare",
+    "pending": 2,
     "runs": [
       {
         "at": 1796785085,
@@ -127,10 +141,38 @@
           "retries": 0,
           "seconds": 83
         }
+      },
+      {
+        "at": 1796910700,
+        "counts": {
+          "changes": 0,
+          "failures": 4,
+          "incidents": 1,
+          "probes": 75,
+          "recoveries": 1,
+          "requests": 96,
+          "retries": 0,
+          "seconds": 320
+        }
       }
     ]
   },
-  "pending": [],
+  "pending": [
+    {
+      "detail": "legal-browser-document-unverifiable",
+      "id": "e340084674ce88c6f2479b211fefaf19dc1b74e78400455699f25ed8baa21d24",
+      "kind": "availability",
+      "observed_at": 1796910488,
+      "source": "vk-legal-privacy"
+    },
+    {
+      "detail": "Public signal available again",
+      "id": "5cc44d28caa6fe6f0bce4093e1463bde7090830069676925a8e47f5d72dd73e2",
+      "kind": "recovery",
+      "observed_at": 1796910657,
+      "source": "vk-music-legal-terms"
+    }
+  ],
   "sources": {
     "vk-android-releases": {
       "baseline": {
@@ -149,8 +191,8 @@
         "release/61767262": "a67943f75a119ca8e2c6fc70f85ac635dc97315c05dd6fa3d78060d502ee9370",
         "window": "bf43230155b443cc8e4eee16f02ecf9c9b9a9bbc3b37ef3ac1b095fba2fa548e"
       },
-      "checked_at": 1796882274,
-      "last_success": 1796882274,
+      "checked_at": 1796910412,
+      "last_success": 1796910412,
       "stable_since": 1796785052
     },
     "vk-android-sdk": {
@@ -166,8 +208,8 @@
         "ea254d59fe826533ec9445ed70af64af0f23293d0ec915281c4ef89161903755": "07f2adf0dbb5a4ada01ce0f23be262ce74d4e890",
         "fe204b9b8b9d045effd41fa43b159aff33f94f1f4ede184cbff8400d4554a944": "e5ef9f63070c038c9cfbb8667ed463cadabf9ad7"
       },
-      "checked_at": 1796882251,
-      "last_success": 1796882251,
+      "checked_at": 1796910384,
+      "last_success": 1796910384,
       "stable_since": 1796785053
     },
     "vk-android-tree": {
@@ -2138,8 +2180,8 @@
         "host/src/main/java/com/vk/api/sdk/host/VKHost.kt": "c0d7c8b9aedfaeae0230f1f5e4a5c94812ee325d",
         "samples/app/src/main/res/xml/network_security_config.xml": "8ec516879652aca37138bf9f85d92f607b36686c"
       },
-      "checked_at": 1796882273,
-      "last_success": 1796882273,
+      "checked_at": 1796910412,
+      "last_success": 1796910412,
       "stable_since": 1796785053
     },
     "vk-api-contract": {
@@ -2151,16 +2193,16 @@
           "request_params"
         ]
       },
-      "checked_at": 1796882249,
-      "last_success": 1796882249,
+      "checked_at": 1796910380,
+      "last_success": 1796910380,
       "stable_since": 1796785054
     },
     "vk-api-docs": {
       "baseline": {
         "text_sha256": "fb5c3c1500b45f74bb420d32b5b720a2194497221ad96e525a38d5b22b2c1f1c"
       },
-      "checked_at": 1796882252,
-      "last_success": 1796882252,
+      "checked_at": 1796910384,
+      "last_success": 1796910384,
       "stable_since": 1796785055
     },
     "vk-api-schema": {
@@ -2177,8 +2219,8 @@
         "users/objects.json": "0d4df8488483d3d00c4e3751a229f5376135107d",
         "users/responses.json": "291594eed33dcc3911b1643812383059009adac1"
       },
-      "checked_at": 1796882251,
-      "last_success": 1796882251,
+      "checked_at": 1796910383,
+      "last_success": 1796910383,
       "stable_since": 1796785058
     },
     "vk-appgallery": {
@@ -2187,8 +2229,8 @@
         "version": "10.1",
         "version_code": 62555
       },
-      "checked_at": 1796882259,
-      "last_success": 1796882259,
+      "checked_at": 1796910391,
+      "last_success": 1796910391,
       "stable_since": 1796785058
     },
     "vk-appgallery-am": {
@@ -2415,8 +2457,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796882274,
-      "last_success": 1796882274,
+      "checked_at": 1796910413,
+      "last_success": 1796910413,
       "stable_since": 1796785084
     },
     "vk-apple-tj": {
@@ -2447,8 +2489,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796882275,
-      "last_success": 1796882275,
+      "checked_at": 1796910413,
+      "last_success": 1796910413,
       "stable_since": 1796785085
     },
     "vk-apple-uz": {
@@ -2463,8 +2505,8 @@
       "baseline": {
         "coverage": "706835986706911483651b6cfa7106c5bde5b022786bd8e5bd56244a3c06463c"
       },
-      "checked_at": 1796882272,
-      "last_success": 1796882272,
+      "checked_at": 1796910410,
+      "last_success": 1796910410,
       "stable_since": 1796830332
     },
     "vk-contract-friends": {
@@ -2481,8 +2523,8 @@
         "param/friends.get/user_id": "4b25bbfd2597096e4334f25b32af2b1b0c1f22ba13dc6c029fc34fa8460bf407",
         "responses/friends.get": "a515c366d9fa4a7e4fd305ba31cd1a42da7950739f2b40da5734b74b1b56c43a"
       },
-      "checked_at": 1796882272,
-      "last_success": 1796882272,
+      "checked_at": 1796910410,
+      "last_success": 1796910410,
       "stable_since": 1796830332
     },
     "vk-contract-users": {
@@ -2496,8 +2538,8 @@
         "param/users.get/user_ids": "cb203358deb1aa5c67457331f610bf91e4c7abf7bea1b47de67e8d73814013ad",
         "responses/users.get": "4befb4008dc92146a89085f12329ae2b915a560048809c8697d5330dbed02238"
       },
-      "checked_at": 1796882271,
-      "last_success": 1796882271,
+      "checked_at": 1796910409,
+      "last_success": 1796910409,
       "stable_since": 1796830332
     },
     "vk-galaxy-store": {
@@ -2505,8 +2547,8 @@
         "developer_sha256": "979d2436cbbf88831105f3a787e28a23e21e6f95d0cc0db8cdbfb1410df928d0",
         "version": "10.1"
       },
-      "checked_at": 1796882260,
-      "last_success": 1796882260,
+      "checked_at": 1796910392,
+      "last_success": 1796910392,
       "stable_since": 1796830320
     },
     "vk-galaxy-store-am": {
@@ -3046,6 +3088,108 @@
       "last_success": 1796882331,
       "stable_since": 1796882331
     },
+    "vk-google-play-cn": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796910698,
+      "last_success": 1796910698,
+      "stable_since": 1796910698
+    },
+    "vk-google-play-co": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796910699,
+      "last_success": 1796910699,
+      "stable_since": 1796910699
+    },
+    "vk-google-play-cr": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796910699,
+      "last_success": 1796910699,
+      "stable_since": 1796910699
+    },
+    "vk-google-play-cu": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796910699,
+      "last_success": 1796910699,
+      "stable_since": 1796910699
+    },
+    "vk-google-play-cv": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796910699,
+      "last_success": 1796910699,
+      "stable_since": 1796910699
+    },
+    "vk-google-play-cw": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796910699,
+      "last_success": 1796910699,
+      "stable_since": 1796910699
+    },
+    "vk-google-play-cx": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796910699,
+      "last_success": 1796910699,
+      "stable_since": 1796910699
+    },
+    "vk-google-play-cy": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796910700,
+      "last_success": 1796910700,
+      "stable_since": 1796910700
+    },
+    "vk-google-play-cz": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796910700,
+      "last_success": 1796910700,
+      "stable_since": 1796910700
+    },
+    "vk-google-play-de": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796910700,
+      "last_success": 1796910700,
+      "stable_since": 1796910700
+    },
+    "vk-google-play-dj": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796910700,
+      "last_success": 1796910700,
+      "stable_since": 1796910700
+    },
+    "vk-google-play-dk": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796910700,
+      "last_success": 1796910700,
+      "stable_since": 1796910700
+    },
     "vk-google-play-ee": {
       "baseline": {
         "listing": "not-listed"
@@ -3106,8 +3250,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796882274,
-      "last_success": 1796882274,
+      "checked_at": 1796910413,
+      "last_success": 1796910413,
       "stable_since": 1796830336
     },
     "vk-google-play-tj": {
@@ -3139,8 +3283,8 @@
         "listing": "listed",
         "updated_date": "2026-11-30"
       },
-      "checked_at": 1796882274,
-      "last_success": 1796882274,
+      "checked_at": 1796910413,
+      "last_success": 1796910413,
       "stable_since": 1796830336
     },
     "vk-google-play-uz": {
@@ -3155,8 +3299,8 @@
       "baseline": {
         "edge": "reachable"
       },
-      "checked_at": 1796882250,
-      "last_success": 1796882250,
+      "checked_at": 1796910382,
+      "last_success": 1796910382,
       "stable_since": 1796830309
     },
     "vk-id-android-releases": {
@@ -3183,8 +3327,8 @@
         "release/392974183": "9eed72d6d4fa3141b1169e415e5b06739c2c3bec7bb47ab32853e16217228cf1",
         "window": "bf43230155b443cc8e4eee16f02ecf9c9b9a9bbc3b37ef3ac1b095fba2fa548e"
       },
-      "checked_at": 1796882273,
-      "last_success": 1796882273,
+      "checked_at": 1796910411,
+      "last_success": 1796910411,
       "stable_since": 1796830334
     },
     "vk-id-android-tree": {
@@ -3344,8 +3488,8 @@
         "sdk/onetap/onetap-compose/src/main/kotlin/com/vk/id/onetap/compose/onetap/sheet/content/SheetContentAuthInProgress.kt": "d245c0ef8fc3a1e06375657bf949a882bb1909ad",
         "sdk/onetap/onetap-compose/src/main/kotlin/com/vk/id/onetap/compose/onetap/sheet/content/SheetContentAuthSuccess.kt": "f94148c28f4ac1db335ce08163fb1f1da582ce6f"
       },
-      "checked_at": 1796882273,
-      "last_success": 1796882273,
+      "checked_at": 1796910411,
+      "last_success": 1796910411,
       "stable_since": 1796830334
     },
     "vk-id-legal-privacy": {
@@ -4253,8 +4397,8 @@
         ],
         "document_sha256": "c118d40077b85e1710f859388fdf248cfc7561b654226d0074e9aac517eeb4e1"
       },
-      "checked_at": 1796882316,
-      "last_success": 1796882316,
+      "checked_at": 1796910521,
+      "last_success": 1796910521,
       "stable_since": 1796843828
     },
     "vk-id-legal-terms": {
@@ -5101,8 +5245,8 @@
         ],
         "document_sha256": "2c74c3a8ac7c43c778a3e1789439bb3fe46916d7219b121a7c9caa8e0e84e8c1"
       },
-      "checked_at": 1796882308,
-      "last_success": 1796882308,
+      "checked_at": 1796910509,
+      "last_success": 1796910509,
       "stable_since": 1796843821
     },
     "vk-id-sdk": {
@@ -5118,8 +5262,8 @@
         "e923247eca7fc35ee65507aa2b1a329d3f02f263728b024f779ac412485aafe8": "0528231f965d62263f0a06626126a782eb298772",
         "f96a10e74c0780cf9b8e73e4bd0dac0432334281116782242e2ebd6b3b3dd2dc": "701cac0bf429a9060a00ec1c930adc080cdd4c85"
       },
-      "checked_at": 1796882251,
-      "last_success": 1796882251,
+      "checked_at": 1796910383,
+      "last_success": 1796910383,
       "stable_since": 1796830310
     },
     "vk-id-web-releases": {
@@ -5146,8 +5290,8 @@
         "release/246698221": "6d6096ff1a4ef9fcad797a653f7070b3d26af6d4c6666c83f5ced7539cfcdc49",
         "window": "bf43230155b443cc8e4eee16f02ecf9c9b9a9bbc3b37ef3ac1b095fba2fa548e"
       },
-      "checked_at": 1796882272,
-      "last_success": 1796882272,
+      "checked_at": 1796910411,
+      "last_success": 1796910411,
       "stable_since": 1796830333
     },
     "vk-id-web-sdk": {
@@ -5163,8 +5307,8 @@
         "e21a21155c87884794453ac73e8bffca1e2a3d0a0710783fdc8ed5ec330c013a": "8ff76cfe59ea72e370c4c6c3b40712ecfd43aadd",
         "e952333039f255d34a4ae1e0eee9ae5fe46bb2a94aea4768af587a3e58cdfef1": "9a14f6e4b51eed8448e2fefe2790f116d207e2fa"
       },
-      "checked_at": 1796882272,
-      "last_success": 1796882272,
+      "checked_at": 1796910410,
+      "last_success": 1796910410,
       "stable_since": 1796830332
     },
     "vk-id-web-tree": {
@@ -5195,8 +5339,8 @@
         "src/widgets/oauthList/template.ts": "400fc2afa93327279119e358a4ec692463c45d6f",
         "src/widgets/oauthList/types.ts": "d3908da5e9c0ed263d56981ea055c83ac9d19dc9"
       },
-      "checked_at": 1796882272,
-      "last_success": 1796882272,
+      "checked_at": 1796910410,
+      "last_success": 1796910410,
       "stable_since": 1796830333
     },
     "vk-legal-privacy": {
@@ -5966,10 +6110,12 @@
         ],
         "document_sha256": "2a8c47b62f71e58ea11ad99a76aebb9bf115f9dd228a121b158fef502a77cade"
       },
-      "checked_at": 1796882294,
-      "failure": "legal-browser-document-redirect",
-      "failure_count": 1,
+      "checked_at": 1796910488,
+      "failure": "legal-browser-document-unverifiable",
+      "failure_count": 2,
+      "incident": "legal-browser-document-unverifiable",
       "last_success": 1796843808,
+      "sequence": 1,
       "stable_since": 1796843808
     },
     "vk-legal-terms": {
@@ -6998,7 +7144,9 @@
         ],
         "document_sha256": "0f8d92023a9437e2427b2167a39abce9bab1e8bbcd48f45e3154753c8c07a0fe"
       },
-      "checked_at": 1796882276,
+      "checked_at": 1796910414,
+      "failure": "legal-browser-document-unverifiable",
+      "failure_count": 1,
       "last_success": 1796882276,
       "stable_since": 1796843791
     },
@@ -7006,8 +7154,8 @@
       "baseline": {
         "edge": "reachable"
       },
-      "checked_at": 1796882250,
-      "last_success": 1796882250,
+      "checked_at": 1796910381,
+      "last_success": 1796910381,
       "stable_since": 1796830308
     },
     "vk-method-audio-get": {
@@ -7019,8 +7167,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796882265,
-      "last_success": 1796882265,
+      "checked_at": 1796910398,
+      "last_success": 1796910398,
       "stable_since": 1796830325
     },
     "vk-method-audio-getaudiosbyartist": {
@@ -7032,8 +7180,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796882268,
-      "last_success": 1796882268,
+      "checked_at": 1796910404,
+      "last_success": 1796910404,
       "stable_since": 1796830328
     },
     "vk-method-audio-getbyid": {
@@ -7045,8 +7193,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796882265,
-      "last_success": 1796882265,
+      "checked_at": 1796910399,
+      "last_success": 1796910399,
       "stable_since": 1796830325
     },
     "vk-method-audio-getfollowedartists": {
@@ -7059,8 +7207,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796882268,
-      "last_success": 1796882268,
+      "checked_at": 1796910405,
+      "last_success": 1796910405,
       "stable_since": 1796830328
     },
     "vk-method-audio-getplaylistbyid": {
@@ -7072,8 +7220,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796882267,
-      "last_success": 1796882267,
+      "checked_at": 1796910403,
+      "last_success": 1796910403,
       "stable_since": 1796830327
     },
     "vk-method-audio-getplaylists": {
@@ -7085,8 +7233,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796882266,
-      "last_success": 1796882266,
+      "checked_at": 1796910402,
+      "last_success": 1796910402,
       "stable_since": 1796830327
     },
     "vk-method-audio-search": {
@@ -7098,8 +7246,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796882266,
-      "last_success": 1796882266,
+      "checked_at": 1796910401,
+      "last_success": 1796910401,
       "stable_since": 1796830326
     },
     "vk-method-catalog-getaudio": {
@@ -7111,8 +7259,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796882269,
-      "last_success": 1796882269,
+      "checked_at": 1796910405,
+      "last_success": 1796910405,
       "stable_since": 1796830329
     },
     "vk-method-catalog-getaudioartist": {
@@ -7124,8 +7272,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796882270,
-      "last_success": 1796882270,
+      "checked_at": 1796910406,
+      "last_success": 1796910406,
       "stable_since": 1796830330
     },
     "vk-method-catalog-getblockitems": {
@@ -7137,8 +7285,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796882271,
-      "last_success": 1796882271,
+      "checked_at": 1796910408,
+      "last_success": 1796910408,
       "stable_since": 1796830331
     },
     "vk-method-catalog-getsection": {
@@ -7150,8 +7298,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796882270,
-      "last_success": 1796882270,
+      "checked_at": 1796910407,
+      "last_success": 1796910407,
       "stable_since": 1796830330
     },
     "vk-method-friends-get": {
@@ -7163,8 +7311,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796882264,
-      "last_success": 1796882264,
+      "checked_at": 1796910397,
+      "last_success": 1796910397,
       "stable_since": 1796830324
     },
     "vk-music-appgallery": {
@@ -7173,24 +7321,144 @@
         "version": "8.54",
         "version_code": 15328
       },
-      "checked_at": 1796882262,
-      "last_success": 1796882262,
+      "checked_at": 1796910394,
+      "last_success": 1796910394,
       "stable_since": 1796830322
+    },
+    "vk-music-appgallery-am": {
+      "baseline": {
+        "listing": "listed",
+        "size_bytes": 82055868,
+        "version": "8.54",
+        "version_code": 15328
+      },
+      "checked_at": 1796910678,
+      "last_success": 1796910678
+    },
+    "vk-music-appgallery-az": {
+      "baseline": {
+        "listing": "listed",
+        "size_bytes": 82055868,
+        "version": "8.54",
+        "version_code": 15328
+      },
+      "checked_at": 1796910679,
+      "last_success": 1796910679
+    },
+    "vk-music-appgallery-by": {
+      "baseline": {
+        "listing": "listed",
+        "size_bytes": 82055868,
+        "version": "8.54",
+        "version_code": 15328
+      },
+      "checked_at": 1796910681,
+      "last_success": 1796910681
+    },
+    "vk-music-appgallery-ee": {
+      "baseline": {
+        "listing": "listed",
+        "size_bytes": 82055868,
+        "version": "8.54",
+        "version_code": 15328
+      },
+      "checked_at": 1796910683,
+      "last_success": 1796910683
+    },
+    "vk-music-appgallery-ge": {
+      "baseline": {
+        "listing": "listed",
+        "size_bytes": 82055868,
+        "version": "8.54",
+        "version_code": 15328
+      },
+      "checked_at": 1796910685,
+      "last_success": 1796910685
+    },
+    "vk-music-appgallery-kg": {
+      "baseline": {
+        "listing": "listed",
+        "size_bytes": 82055868,
+        "version": "8.54",
+        "version_code": 15328
+      },
+      "checked_at": 1796910686,
+      "last_success": 1796910686
+    },
+    "vk-music-appgallery-kz": {
+      "baseline": {
+        "listing": "listed",
+        "size_bytes": 82055868,
+        "version": "8.54",
+        "version_code": 15328
+      },
+      "checked_at": 1796910688,
+      "last_success": 1796910688
+    },
+    "vk-music-appgallery-lt": {
+      "baseline": {
+        "listing": "listed",
+        "size_bytes": 82055868,
+        "version": "8.54",
+        "version_code": 15328
+      },
+      "checked_at": 1796910690,
+      "last_success": 1796910690
+    },
+    "vk-music-appgallery-lv": {
+      "baseline": {
+        "listing": "listed",
+        "size_bytes": 82055868,
+        "version": "8.54",
+        "version_code": 15328
+      },
+      "checked_at": 1796910691,
+      "last_success": 1796910691
+    },
+    "vk-music-appgallery-md": {
+      "baseline": {
+        "listing": "listed",
+        "size_bytes": 82055868,
+        "version": "8.54",
+        "version_code": 15328
+      },
+      "checked_at": 1796910693,
+      "last_success": 1796910693
+    },
+    "vk-music-appgallery-tj": {
+      "baseline": {
+        "listing": "listed",
+        "size_bytes": 82055868,
+        "version": "8.54",
+        "version_code": 15328
+      },
+      "checked_at": 1796910695,
+      "last_success": 1796910695
+    },
+    "vk-music-appgallery-tm": {
+      "baseline": {
+        "listing": "listed",
+        "size_bytes": 82055868,
+        "version": "8.54",
+        "version_code": 15328
+      },
+      "checked_at": 1796910696,
+      "last_success": 1796910696
     },
     "vk-music-apple-ru": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796882275,
-      "last_success": 1796882275,
+      "checked_at": 1796910414,
+      "last_success": 1796910414,
       "stable_since": 1796830336
     },
     "vk-music-apple-us": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796882276,
-      "last_success": 1796882276,
+      "checked_at": 1796910414,
+      "last_success": 1796910414,
       "stable_since": 1796830337
     },
     "vk-music-galaxy-store": {
@@ -7198,16 +7466,16 @@
         "developer_sha256": "979d2436cbbf88831105f3a787e28a23e21e6f95d0cc0db8cdbfb1410df928d0",
         "version": "8.54"
       },
-      "checked_at": 1796882263,
-      "last_success": 1796882263,
+      "checked_at": 1796910396,
+      "last_success": 1796910396,
       "stable_since": 1796830323
     },
     "vk-music-google-play-ru": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796882275,
-      "last_success": 1796882275,
+      "checked_at": 1796910414,
+      "last_success": 1796910414,
       "stable_since": 1796830336
     },
     "vk-music-google-play-us": {
@@ -7215,30 +7483,475 @@
         "listing": "listed",
         "updated_date": "2026-10-22"
       },
-      "checked_at": 1796882275,
-      "last_success": 1796882275,
+      "checked_at": 1796910414,
+      "last_success": 1796910414,
       "stable_since": 1796830336
     },
     "vk-music-legal-license": {
-      "checked_at": 1796882325,
-      "failure": "legal-document-redirect",
-      "failure_count": 3,
+      "checked_at": 1796910532,
+      "failure": "legal-browser-document-unverifiable",
+      "failure_count": 4,
       "incident": "legal-browser-document-redirect",
       "sequence": 1
     },
     "vk-music-legal-privacy": {
-      "checked_at": 1796882326,
-      "failure": "legal-document-redirect",
-      "failure_count": 3,
+      "checked_at": 1796910594,
+      "failure": "legal-browser-document-unverifiable",
+      "failure_count": 4,
       "incident": "legal-document-redirect",
       "sequence": 1
     },
     "vk-music-legal-terms": {
-      "checked_at": 1796882327,
-      "failure": "legal-document-redirect",
-      "failure_count": 3,
-      "incident": "legal-document-redirect",
-      "sequence": 1
+      "candidate": {
+        "blocks": [
+          {
+            "clause": "",
+            "sha256": "a5cb772b9bbbc6a77391226d46509e050853f776a36e22fa2853405f9592e177",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "b62a809aaa0f951be447a23e66d9412fce768e1f1326de008a5a2b7b3d36c5f5",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "9a9dd796dbaa763879889c04a413171111d55db3772a3fe3192680e68b28ead4",
+            "topics": [
+              "content-rights",
+              "liability"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "b742e4b5903df9ff607dc96aa5dee236d430fbc456bec09283b8f3599196ff2f",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "ed5dae893e16998d4f9f57c47a413cb1dd5bc3c0531320d6933841ecfaf3b534",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "16f7633f2c6e91e2a7ecb2d88d0bc9b7b577cfe800cde71b7d5fd2a77fd6761d",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "31660b43095c5fe749bccb568aed4437a4d5ab07dafbab28cbca1afb4cd4d0aa",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "fdd0daf80d3d9d6676f358470c792c5f6ca90f1722ddd9b649c86e6a4481cf1a",
+            "topics": [
+              "authentication",
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "1",
+            "sha256": "c6778a24ed8444406a07c4837b47876e402224452524450d1265803e1c4bcb3c",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "e99dd7f33451c44e3fd92dc9617aa5b86e07ad035cdc118a5a9be7d5735a98dd",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "fcbf3ee1a2979de329e16f3a1e0019514b198ac49d91bd55475b51a457796522",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "661b96776f91e6ebf2f11b25a0dd0a9c7a7d068163948aba0c1967df5ffbd19a",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "7e7c5b75daff313861ea6be4fc74edb5369c087e6914758c27d46cfc1ec706bb",
+            "topics": [
+              "content-rights",
+              "liability"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "39a7c7ac0686e428d79af7e58936a3c97c6a72e00cf795d2f5f607135dccab05",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "fad00c3be9a8ead0cd5c599727314d48a51e1934e463443fc121753e6e685fdb",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "98fd92a4cb180ff6cb42bbb10810d8d850817b78107f8660f85e4c536b9e2b5a",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "4582a3f08e70288943ed42ff431a3335f7cf3f4efd44de0eb8234bc8b3085209",
+            "topics": [
+              "authentication"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "2269a3b3b2a86fadaa9872a3337448b42cf89238354b36909cb05c115a22e72d",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "6f1546917bc0f251293400f310d59791fd1f696e40271f8cffe0a2d5b563a967",
+            "topics": [
+              "data-privacy"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "50b3ec328c4505270fb30911ecc0c3af95249a3d484de0a647f6cbee79ce4f42",
+            "topics": [
+              "content-rights",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "c5bd4a310b5759f1d9243b742d232a8733844c3fcbb2239ed462b56db6100779",
+            "topics": [
+              "content-rights",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "303f9ae3ad9938b6c6447a56dc9685cc4965e177752b48b24b2a06ff894981f6",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "27f7eaef2741185d4b05848175ba57170f67a89e35099c5bfaf3be56fe06ae1d",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "2",
+            "sha256": "00479d350887cb229fe854fb3ea28f6bfd74a2126db5d65df2d5a92af78335e5",
+            "topics": []
+          },
+          {
+            "clause": "2.1",
+            "sha256": "e42ef7163d6451b2e86bafcceab12ffeea668eab821066d896928a81e3dc9ed6",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "8d430d12a4103e18e8eb33bc817bb455ae52bff9802283c1337e50fd76a6c521",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "81c14c31d289122beff9a4664e47eec0310a725f33f0c37c6f8c230d8cd30925",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "729a38b5eef2833b8b5abbfc6ba3db2a8d2d5d6e7496a9e6533d8418fc33ccd8",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "2.2",
+            "sha256": "3b82ea8e8067d0f79c9d1a9908ad5b4c41f3722b8fccc0e7bde2a380bef906dd",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "2.3",
+            "sha256": "fb43bc9dcd23ae5846f324b66135cfe6a9a7e8cca15afaff71acfaae29c3da7c",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "2.4",
+            "sha256": "7353115f8242b4581b966ab3938da0b9376967ffbbcef09d058f3ef2f1871719",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "3",
+            "sha256": "66cc93a9d8beab57dffe5d11dda7fb8f3688ea8b527dae4d1129e002b199a5d6",
+            "topics": []
+          },
+          {
+            "clause": "3.1",
+            "sha256": "d763c2e401f438097767e2034f790f8a757949f5439a7f3b6031bc2e11e992cd",
+            "topics": []
+          },
+          {
+            "clause": "3.2",
+            "sha256": "7c6d21557d1f760f0a12cc2f87e9b827c0f62d52ce19e9935d15f5e1ad8f894b",
+            "topics": [
+              "content-rights",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "3.3",
+            "sha256": "8bf4f1f7bf20bf13af36b8eb62beeb82b05f9960c2079d417e33127486fafacf",
+            "topics": [
+              "content-rights",
+              "restrictions",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "3.4",
+            "sha256": "a81e22f0c50544ab08f24e752aeff4e9dd1b8166a3a8a008591b9e5b247a58d5",
+            "topics": []
+          },
+          {
+            "clause": "3.5",
+            "sha256": "e8aea45713efd1dfa5a3c06064b2a63a744b1a48d56163eea2a1788d223b3d62",
+            "topics": []
+          },
+          {
+            "clause": "4",
+            "sha256": "af91aa9d6a7f24112635e3bf27de582e86532f32208a7205be01542e3e6d567e",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "4.1",
+            "sha256": "ecc464f4bb037dddbf5c8fa4db87f293fe0a1e3f7fae60a0e66da3e2a5a5d000",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "4591ac5f303fa72c0dabc793bc7e6332220d0c1ffce8d2d9e5fd24a4673d0400",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "8e1b9ee1ae3b04492151aa0adf3327777dbccfaf84988f2e5cf249b3fc6a4ded",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "eaaa4ef67bd51a292f58dc956ab323665214ecb493d2cd5d3f07c8f8e84dd700",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "0c653d72b4ee5f3909705276161f900c5a9b6e67a2aeaaada3bbf051bb5ef6a9",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "0e17f13e5be6b6cfa0c0323ee4e2e05be93f9c3f93cc2103c5c0adbb64cdbb99",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "5",
+            "sha256": "ba5310c8ba9f5e437b5d1b45600dbf59c8f4c2b7d3a5f41338143e8fc20044ea",
+            "topics": []
+          },
+          {
+            "clause": "5.1",
+            "sha256": "8ad05ee255b7a5a3074e171fa3754945c8c1344e3c7189472fea91004eba7dd3",
+            "topics": [
+              "content-rights",
+              "download-offline",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "5.2",
+            "sha256": "36efa633e644e431cb10d69cea86bd3f8aa140d8cef4e94141d2ea90e49586a5",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "5.3",
+            "sha256": "2358d829305d93d433912f163bb8f25dd69f3903d0f64f0e8d413a69ac4bf37e",
+            "topics": [
+              "content-rights",
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "6",
+            "sha256": "9c1eed11d345af3215557a8088d6c37c19a2695f4a22b4cd20d01a8a4867c650",
+            "topics": [
+              "liability"
+            ]
+          },
+          {
+            "clause": "6.1",
+            "sha256": "f58a92119a1f47cedda7789fe716401d6adfce96aa2eac4bfc72b44f5068c196",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "6.2",
+            "sha256": "dc6779df1f3c07d1e31e7d0d0abbc9223e88cf3c86b30ffc117e6e6aeee09d0a",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "6.3",
+            "sha256": "d3b7a3d99641d53e8b00f8f098258a7364c577cf426c744eeb7d629f4ce6779d",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "6.4",
+            "sha256": "0d7294c582c7ab7c4c3870c74017a04a99c0a77a4061bc41e32c7f8885dba146",
+            "topics": [
+              "content-rights",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "6.5",
+            "sha256": "031e66ecc94d6b2501e71cbf5c80863f7abeda736fd1acbab25bc2afa6fa8b62",
+            "topics": [
+              "content-rights",
+              "restrictions",
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "6.6",
+            "sha256": "13fa17579dba634b8132831e70edfafd1448a002dae6b0512cb3e914d0ac0c4f",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "6.7",
+            "sha256": "7311836817a08f6ac7e43a93aa5a0b893d95e14f15795960cf1af16fe66eeeff",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "6.8",
+            "sha256": "b9b37f94f0ac66fe533cc526f1edcfe02712dbd7b625962483422b426db71980",
+            "topics": [
+              "automation",
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "6.9",
+            "sha256": "084c385f039644e6e4d94c33c1c4ca7fb5f437a6088d646eeabfce75d76ffa1e",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "7",
+            "sha256": "de74396b9713e7a2b2463e5d51189d691cecd8c643852e9ed0e0387e2aa27c12",
+            "topics": []
+          },
+          {
+            "clause": "7.1",
+            "sha256": "8daf993dff128bb8199374e2096086f8a4441e53802a934f412cf24091228a0f",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "8",
+            "sha256": "45887a5f788ce13af3205f9b3b6d5a99dcbee04ecdc2ac03ae6f090e6a84f67d",
+            "topics": []
+          },
+          {
+            "clause": "8.1",
+            "sha256": "9d9b7c7f14e907fcb31fbf25900a72aca937075fc758dae364bd9b62bd9834e3",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "9",
+            "sha256": "2e54816aa1e2bae1a240758411ad011fa373ac161dd951e9070da065e8a5edcc",
+            "topics": []
+          },
+          {
+            "clause": "9.1",
+            "sha256": "436e2d299a94cbfd940b4b5bbc375edefefedde7d7a83bccde073089f9744fe1",
+            "topics": []
+          },
+          {
+            "clause": "9.2",
+            "sha256": "eba8202bb9a4239c0408e616674e3d22d6521cc9965fb9ba51ef638fe0b79ed0",
+            "topics": []
+          },
+          {
+            "clause": "9.3",
+            "sha256": "c4bfb965ca445f80bc9ac201a1a07117b467784e005335728688bf919c6c0a23",
+            "topics": [
+              "storage-transfer"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "2c9c120d65a1e6dbc2e7f14c3911061abb34236376b7bbb3438a80c2a46d5635",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "f8b41853423024426173f2db0388bb19c7be756fe7fa38543b197c4b00b09485",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9b29e3ea839546764bbe4878a6f08096d48b7a22bcbfb6a85855dcee39a38139",
+            "topics": []
+          }
+        ],
+        "document_sha256": "0f1fb0ead8f38b23bd0fc7f446993e71bccf0c3cf56b4c8b57cdc916f21281fc"
+      },
+      "checked_at": 1796910657,
+      "last_success": 1796910657,
+      "sequence": 2
     },
     "vk-music-rustore": {
       "baseline": {
@@ -7251,8 +7964,8 @@
         "version": "8.54",
         "version_code": 15329
       },
-      "checked_at": 1796882261,
-      "last_success": 1796882261,
+      "checked_at": 1796910393,
+      "last_success": 1796910393,
       "stable_since": 1796830321
     },
     "vk-rules": {
@@ -7932,8 +8645,8 @@
         ],
         "document_sha256": "1483c7da32c7242e6118eff84d9fbe590302a1954f755db115c2cbfa2fbd6854"
       },
-      "checked_at": 1796882255,
-      "last_success": 1796882255,
+      "checked_at": 1796910385,
+      "last_success": 1796910385,
       "stable_since": 1796843789
     },
     "vk-rustore": {
@@ -7947,8 +8660,8 @@
         "version": "10.1",
         "version_code": 62556
       },
-      "checked_at": 1796882258,
-      "last_success": 1796882258,
+      "checked_at": 1796910390,
+      "last_success": 1796910390,
       "stable_since": 1796830317
     }
   },
