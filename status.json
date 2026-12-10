@@ -16,9 +16,9 @@
     "unobserved": 242,
     "verified": 334
   },
-  "delivered_at": 1796928406,
+  "delivered_at": 1796932962,
   "first_heartbeat": 1796785085,
-  "generated_at": 1796932956,
+  "generated_at": 1796932962,
   "heartbeat": 1796932956,
   "history": [
     {
@@ -117,7 +117,7 @@
     "failed": 3,
     "total": 8
   },
-  "pending": 1,
+  "pending": 0,
   "periods": {
     "1": {
       "changes": 2,
@@ -12893,7 +12893,7 @@
       "version": ""
     }
   ],
-  "state_bytes": 508932,
+  "state_bytes": 508694,
   "summary": {
     "error": 3,
     "experimental": 28,

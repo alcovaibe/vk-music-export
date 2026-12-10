@@ -22,7 +22,7 @@
         "seconds": 706
       }
     },
-    "delivered_at": 1796928406,
+    "delivered_at": 1796932962,
     "first_heartbeat": 1796785085,
     "heartbeat": 1796932956,
     "history": [
@@ -116,7 +116,7 @@
     "last_manual": 0,
     "last_scheduled": 1796932956,
     "last_trigger": "cloudflare",
-    "pending": 1,
+    "pending": 0,
     "runs": [
       {
         "at": 1796785085,
@@ -250,15 +250,7 @@
       }
     ]
   },
-  "pending": [
-    {
-      "detail": "Public signal available again",
-      "id": "1b18a6d867f0075264651758fa23f346636da057e169c9cf9df076559149d104",
-      "kind": "recovery",
-      "observed_at": 1796932895,
-      "source": "vk-legal-privacy"
-    }
-  ],
+  "pending": [],
   "sources": {
     "vk-android-releases": {
       "baseline": {
