@@ -49,8 +49,8 @@ class GradlePreflightTest(unittest.TestCase):
 
     def test_direct_implementation_requires_exact_pinned_version_and_coordinate(self):
         for output, version in [
-            (implementation_error("99.0"), "99.0"),
-            (implementation_error(artifact_version="2.4.21"), PUBLISHED_VERSION),
+            (implementation_error("2.5.0"), "2.5.0"),
+            (implementation_error(artifact_version="2.5.0"), PUBLISHED_VERSION),
             (implementation_error().replace(IMPLEMENTATION, "other:plugin"), PUBLISHED_VERSION),
             (implementation_error().replace(PLUGIN, "other.plugin"), PUBLISHED_VERSION),
             (implementation_error().replace(", apply: false", ""), PUBLISHED_VERSION),

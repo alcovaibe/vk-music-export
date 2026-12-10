@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PLUGIN = "org.jetbrains.kotlin.plugin.compose"
 IMPLEMENTATION = "org.jetbrains.kotlin:compose-compiler-gradle-plugin"
 # Verified on the official plugin portal; unknown future versions fail normally.
-PUBLISHED_VERSION = "2.5.0"
+PUBLISHED_VERSION = "2.4.21"
 FOOJAY = "org.gradle.toolchains.foojay-resolver-convention"
 FOOJAY_VERSION = "1.0.0"
 BLOCKERS = re.compile(

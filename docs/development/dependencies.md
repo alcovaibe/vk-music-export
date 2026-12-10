@@ -23,3 +23,13 @@ KGP по объявленным Kotlin-плагинам; отдельный `org
 сборки, так и `-Pr8PlaybackCheck=true`: часть classpath тестов release
 появляется только во втором режиме. Совместимый с AGP отдельный classpath
 `kotlinAbiValidationCompatClasspath` сохраняет собственную версию компилятора.
+
+Kotlin остаётся на 2.4.21: стабильный CodeQL 2.27.6 поддерживает Kotlin
+1.8.0–2.4.2x и отвергает компилятор 2.5.0. См.
+[поддерживаемые языки CodeQL](https://codeql.github.com/docs/codeql-overview/supported-languages-and-frameworks/).
+В Dependabot временно отложены minor/major обновления Compose Compiler и
+плагина сериализации, которые меняют общую версию Kotlin. Patch-обновления
+остаются доступны. После появления поддержки в стабильном CodeQL нужно снять
+эти два ограничения и обновить Kotlin, плагины, lockfile и контрольные суммы
+вместе. Переход на новый Compose BOM проверяется отдельно. SCA и уведомления
+об уязвимостях остаются включены; исправления требуют той же полной проверки.
