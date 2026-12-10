@@ -13,18 +13,18 @@
       },
       "2026-12-10": {
         "changes": 2,
-        "failures": 10,
+        "failures": 12,
         "incidents": 2,
-        "probes": 419,
-        "recoveries": 1,
-        "requests": 474,
+        "probes": 524,
+        "recoveries": 2,
+        "requests": 584,
         "retries": 0,
-        "seconds": 625
+        "seconds": 706
       }
     },
     "delivered_at": 1796928406,
     "first_heartbeat": 1796785085,
-    "heartbeat": 1796928404,
+    "heartbeat": 1796932956,
     "history": [
       {
         "at": 1796843836,
@@ -102,14 +102,21 @@
         "id": "a51581a1ed4d0c7a7f2f2024988fd7144a865ddb68ac60333b7cc96becad9d41",
         "kind": "change",
         "source": "vk-music-galaxy-store-lt"
+      },
+      {
+        "at": 1796932895,
+        "detail": "Public signal available again",
+        "id": "1b18a6d867f0075264651758fa23f346636da057e169c9cf9df076559149d104",
+        "kind": "recovery",
+        "source": "vk-legal-privacy"
       }
     ],
-    "last_cloudflare_scheduled": 1796928404,
+    "last_cloudflare_scheduled": 1796932956,
     "last_github_scheduled": 1796882332,
     "last_manual": 0,
-    "last_scheduled": 1796928404,
+    "last_scheduled": 1796932956,
     "last_trigger": "cloudflare",
-    "pending": 0,
+    "pending": 1,
     "runs": [
       {
         "at": 1796785085,
@@ -227,10 +234,31 @@
           "retries": 0,
           "seconds": 29
         }
+      },
+      {
+        "at": 1796932956,
+        "counts": {
+          "changes": 0,
+          "failures": 2,
+          "incidents": 0,
+          "probes": 105,
+          "recoveries": 1,
+          "requests": 110,
+          "retries": 0,
+          "seconds": 81
+        }
       }
     ]
   },
-  "pending": [],
+  "pending": [
+    {
+      "detail": "Public signal available again",
+      "id": "1b18a6d867f0075264651758fa23f346636da057e169c9cf9df076559149d104",
+      "kind": "recovery",
+      "observed_at": 1796932895,
+      "source": "vk-legal-privacy"
+    }
+  ],
   "sources": {
     "vk-android-releases": {
       "baseline": {
@@ -249,8 +277,8 @@
         "release/61767262": "a67943f75a119ca8e2c6fc70f85ac635dc97315c05dd6fa3d78060d502ee9370",
         "window": "bf43230155b443cc8e4eee16f02ecf9c9b9a9bbc3b37ef3ac1b095fba2fa548e"
       },
-      "checked_at": 1796910412,
-      "last_success": 1796910412,
+      "checked_at": 1796932889,
+      "last_success": 1796932889,
       "stable_since": 1796785052
     },
     "vk-android-sdk": {
@@ -266,8 +294,8 @@
         "ea254d59fe826533ec9445ed70af64af0f23293d0ec915281c4ef89161903755": "07f2adf0dbb5a4ada01ce0f23be262ce74d4e890",
         "fe204b9b8b9d045effd41fa43b159aff33f94f1f4ede184cbff8400d4554a944": "e5ef9f63070c038c9cfbb8667ed463cadabf9ad7"
       },
-      "checked_at": 1796910384,
-      "last_success": 1796910384,
+      "checked_at": 1796932875,
+      "last_success": 1796932875,
       "stable_since": 1796785053
     },
     "vk-android-tree": {
@@ -2238,8 +2266,8 @@
         "host/src/main/java/com/vk/api/sdk/host/VKHost.kt": "c0d7c8b9aedfaeae0230f1f5e4a5c94812ee325d",
         "samples/app/src/main/res/xml/network_security_config.xml": "8ec516879652aca37138bf9f85d92f607b36686c"
       },
-      "checked_at": 1796910412,
-      "last_success": 1796910412,
+      "checked_at": 1796932890,
+      "last_success": 1796932890,
       "stable_since": 1796785053
     },
     "vk-api-contract": {
@@ -2251,16 +2279,16 @@
           "request_params"
         ]
       },
-      "checked_at": 1796928389,
-      "last_success": 1796928389,
+      "checked_at": 1796932939,
+      "last_success": 1796932939,
       "stable_since": 1796785054
     },
     "vk-api-docs": {
       "baseline": {
         "text_sha256": "fb5c3c1500b45f74bb420d32b5b720a2194497221ad96e525a38d5b22b2c1f1c"
       },
-      "checked_at": 1796910384,
-      "last_success": 1796910384,
+      "checked_at": 1796932876,
+      "last_success": 1796932876,
       "stable_since": 1796785055
     },
     "vk-api-schema": {
@@ -2277,8 +2305,8 @@
         "users/objects.json": "0d4df8488483d3d00c4e3751a229f5376135107d",
         "users/responses.json": "291594eed33dcc3911b1643812383059009adac1"
       },
-      "checked_at": 1796928391,
-      "last_success": 1796928391,
+      "checked_at": 1796932941,
+      "last_success": 1796932941,
       "stable_since": 1796785058
     },
     "vk-appgallery": {
@@ -2287,8 +2315,8 @@
         "version": "10.1",
         "version_code": 62555
       },
-      "checked_at": 1796928394,
-      "last_success": 1796928394,
+      "checked_at": 1796932944,
+      "last_success": 1796932944,
       "stable_since": 1796785058
     },
     "vk-appgallery-am": {
@@ -2515,8 +2543,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796910413,
-      "last_success": 1796910413,
+      "checked_at": 1796932890,
+      "last_success": 1796932890,
       "stable_since": 1796785084
     },
     "vk-apple-tj": {
@@ -2539,24 +2567,24 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796785085,
-      "last_success": 1796785085,
+      "checked_at": 1796932876,
+      "last_success": 1796932876,
       "stable_since": 1796785085
     },
     "vk-apple-us": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796910413,
-      "last_success": 1796910413,
+      "checked_at": 1796932891,
+      "last_success": 1796932891,
       "stable_since": 1796785085
     },
     "vk-apple-uz": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796830408,
-      "last_success": 1796830408,
+      "checked_at": 1796932881,
+      "last_success": 1796932881,
       "stable_since": 1796830408
     },
     "vk-contract-auth": {
@@ -2605,8 +2633,8 @@
         "developer_sha256": "979d2436cbbf88831105f3a787e28a23e21e6f95d0cc0db8cdbfb1410df928d0",
         "version": "10.1"
       },
-      "checked_at": 1796928396,
-      "last_success": 1796928396,
+      "checked_at": 1796932946,
+      "last_success": 1796932946,
       "stable_since": 1796830320
     },
     "vk-galaxy-store-am": {
@@ -2615,8 +2643,8 @@
         "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
         "listing": "unresolved"
       },
-      "checked_at": 1796830409,
-      "last_success": 1796830409
+      "checked_at": 1796932884,
+      "failure": "store-catalog-unresolved-9901"
     },
     "vk-galaxy-store-az": {
       "baseline": {
@@ -2624,8 +2652,8 @@
         "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
         "listing": "unresolved"
       },
-      "checked_at": 1796830409,
-      "last_success": 1796830409
+      "checked_at": 1796932886,
+      "failure": "store-catalog-unresolved-9901"
     },
     "vk-galaxy-store-by": {
       "baseline": {
@@ -2633,8 +2661,8 @@
         "listing": "listed",
         "version": "10.1"
       },
-      "checked_at": 1796830410,
-      "last_success": 1796830410,
+      "checked_at": 1796932886,
+      "last_success": 1796932886,
       "stable_since": 1796830410
     },
     "vk-galaxy-store-ee": {
@@ -2643,8 +2671,8 @@
         "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
         "listing": "unresolved"
       },
-      "checked_at": 1796843853,
-      "last_success": 1796843853,
+      "checked_at": 1796932891,
+      "failure": "store-catalog-unresolved-9901",
       "sequence": 1,
       "stable_since": 1796843853
     },
@@ -2654,8 +2682,8 @@
         "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
         "listing": "unresolved"
       },
-      "checked_at": 1796830411,
-      "last_success": 1796830411
+      "checked_at": 1796932887,
+      "failure": "store-catalog-unresolved-9901"
     },
     "vk-galaxy-store-kg": {
       "baseline": {
@@ -2663,8 +2691,8 @@
         "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
         "listing": "unresolved"
       },
-      "checked_at": 1796830411,
-      "last_success": 1796830411
+      "checked_at": 1796932888,
+      "failure": "store-catalog-unresolved-9901"
     },
     "vk-galaxy-store-kz": {
       "baseline": {
@@ -2672,8 +2700,8 @@
         "listing": "listed",
         "version": "10.1"
       },
-      "checked_at": 1796830412,
-      "last_success": 1796830412,
+      "checked_at": 1796932889,
+      "last_success": 1796932889,
       "stable_since": 1796830412
     },
     "vk-galaxy-store-lt": {
@@ -2682,8 +2710,8 @@
         "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
         "listing": "unresolved"
       },
-      "checked_at": 1796843853,
-      "last_success": 1796843853,
+      "checked_at": 1796932892,
+      "failure": "store-catalog-unresolved-9901",
       "sequence": 1,
       "stable_since": 1796843853
     },
@@ -2693,8 +2721,8 @@
         "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
         "listing": "unresolved"
       },
-      "checked_at": 1796843854,
-      "last_success": 1796843854,
+      "checked_at": 1796932893,
+      "failure": "store-catalog-unresolved-9901",
       "sequence": 1,
       "stable_since": 1796843854
     },
@@ -2704,8 +2732,8 @@
         "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
         "listing": "unresolved"
       },
-      "checked_at": 1796830413,
-      "last_success": 1796830413
+      "checked_at": 1796932890,
+      "failure": "store-catalog-unresolved-9901"
     },
     "vk-galaxy-store-tj": {
       "baseline": {
@@ -2713,8 +2741,8 @@
         "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
         "listing": "unresolved"
       },
-      "checked_at": 1796830413,
-      "last_success": 1796830413
+      "checked_at": 1796932891,
+      "failure": "store-catalog-unresolved-9901"
     },
     "vk-galaxy-store-tm": {
       "baseline": {
@@ -2722,8 +2750,8 @@
         "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
         "listing": "unresolved"
       },
-      "checked_at": 1796843854,
-      "last_success": 1796843854
+      "checked_at": 1796932893,
+      "failure": "store-catalog-unresolved-9901"
     },
     "vk-galaxy-store-ua": {
       "baseline": {
@@ -2731,8 +2759,8 @@
         "listing": "listed",
         "version": "10.1"
       },
-      "checked_at": 1796843854,
-      "last_success": 1796843854,
+      "checked_at": 1796932894,
+      "last_success": 1796932894,
       "stable_since": 1796843854
     },
     "vk-galaxy-store-uz": {
@@ -2741,8 +2769,8 @@
         "catalog_message_sha256": "528c5c807dbc7306f4e1fdb936e187a1a5e7dc78eb9fa0b48d5ee8fc9d457453",
         "listing": "unresolved"
       },
-      "checked_at": 1796843855,
-      "last_success": 1796843855
+      "checked_at": 1796932894,
+      "failure": "store-catalog-unresolved-9901"
     },
     "vk-google-play-ad": {
       "baseline": {
@@ -2800,8 +2828,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796843855,
-      "last_success": 1796843855,
+      "checked_at": 1796932895,
+      "last_success": 1796932895,
       "stable_since": 1796843855
     },
     "vk-google-play-ao": {
@@ -2877,8 +2905,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796843856,
-      "last_success": 1796843856,
+      "checked_at": 1796932918,
+      "last_success": 1796932918,
       "stable_since": 1796843856
     },
     "vk-google-play-ba": {
@@ -3048,8 +3076,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796882329,
-      "last_success": 1796882329,
+      "checked_at": 1796932927,
+      "last_success": 1796932927,
       "stable_since": 1796882329
     },
     "vk-google-play-bz": {
@@ -3287,8 +3315,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796882329,
-      "last_success": 1796882329,
+      "checked_at": 1796932935,
+      "last_success": 1796932935,
       "stable_since": 1796882329
     },
     "vk-google-play-eg": {
@@ -3413,8 +3441,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796882329,
-      "last_success": 1796882329,
+      "checked_at": 1796932937,
+      "last_success": 1796932937,
       "stable_since": 1796882329
     },
     "vk-google-play-gf": {
@@ -3726,8 +3754,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796882329,
-      "last_success": 1796882329,
+      "checked_at": 1796932939,
+      "last_success": 1796932939,
       "stable_since": 1796882329
     },
     "vk-google-play-kh": {
@@ -3803,8 +3831,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796882329,
-      "last_success": 1796882329,
+      "checked_at": 1796932940,
+      "last_success": 1796932940,
       "stable_since": 1796882329
     },
     "vk-google-play-la": {
@@ -3871,8 +3899,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796882329,
-      "last_success": 1796882329,
+      "checked_at": 1796932941,
+      "last_success": 1796932941,
       "stable_since": 1796882329
     },
     "vk-google-play-lu": {
@@ -4328,13 +4356,272 @@
       "last_success": 1796928404,
       "stable_since": 1796928404
     },
+    "vk-google-play-qa": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932876,
+      "last_success": 1796932876,
+      "stable_since": 1796932876
+    },
+    "vk-google-play-re": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932881,
+      "last_success": 1796932881,
+      "stable_since": 1796932881
+    },
+    "vk-google-play-ro": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932885,
+      "last_success": 1796932885,
+      "stable_since": 1796932885
+    },
+    "vk-google-play-rs": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932886,
+      "last_success": 1796932886,
+      "stable_since": 1796932886
+    },
     "vk-google-play-ru": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796910413,
-      "last_success": 1796910413,
+      "checked_at": 1796932892,
+      "last_success": 1796932892,
       "stable_since": 1796830336
+    },
+    "vk-google-play-rw": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932887,
+      "last_success": 1796932887,
+      "stable_since": 1796932887
+    },
+    "vk-google-play-sa": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932888,
+      "last_success": 1796932888,
+      "stable_since": 1796932888
+    },
+    "vk-google-play-sb": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932888,
+      "last_success": 1796932888,
+      "stable_since": 1796932888
+    },
+    "vk-google-play-sc": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932889,
+      "last_success": 1796932889,
+      "stable_since": 1796932889
+    },
+    "vk-google-play-sd": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932890,
+      "last_success": 1796932890,
+      "stable_since": 1796932890
+    },
+    "vk-google-play-se": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932891,
+      "last_success": 1796932891,
+      "stable_since": 1796932891
+    },
+    "vk-google-play-sg": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932891,
+      "last_success": 1796932891,
+      "stable_since": 1796932891
+    },
+    "vk-google-play-sh": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932892,
+      "last_success": 1796932892,
+      "stable_since": 1796932892
+    },
+    "vk-google-play-si": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932893,
+      "last_success": 1796932893,
+      "stable_since": 1796932893
+    },
+    "vk-google-play-sj": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932893,
+      "last_success": 1796932893,
+      "stable_since": 1796932893
+    },
+    "vk-google-play-sk": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932894,
+      "last_success": 1796932894,
+      "stable_since": 1796932894
+    },
+    "vk-google-play-sl": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932894,
+      "last_success": 1796932894,
+      "stable_since": 1796932894
+    },
+    "vk-google-play-sm": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932895,
+      "last_success": 1796932895,
+      "stable_since": 1796932895
+    },
+    "vk-google-play-sn": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932918,
+      "last_success": 1796932918,
+      "stable_since": 1796932918
+    },
+    "vk-google-play-so": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932927,
+      "last_success": 1796932927,
+      "stable_since": 1796932927
+    },
+    "vk-google-play-sr": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932935,
+      "last_success": 1796932935,
+      "stable_since": 1796932935
+    },
+    "vk-google-play-ss": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932937,
+      "last_success": 1796932937,
+      "stable_since": 1796932937
+    },
+    "vk-google-play-st": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932939,
+      "last_success": 1796932939,
+      "stable_since": 1796932939
+    },
+    "vk-google-play-sv": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932940,
+      "last_success": 1796932940,
+      "stable_since": 1796932940
+    },
+    "vk-google-play-sx": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932941,
+      "last_success": 1796932941,
+      "stable_since": 1796932941
+    },
+    "vk-google-play-sy": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932941,
+      "last_success": 1796932941,
+      "stable_since": 1796932941
+    },
+    "vk-google-play-sz": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932942,
+      "last_success": 1796932942,
+      "stable_since": 1796932942
+    },
+    "vk-google-play-tc": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932943,
+      "last_success": 1796932943,
+      "stable_since": 1796932943
+    },
+    "vk-google-play-td": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932944,
+      "last_success": 1796932944,
+      "stable_since": 1796932944
+    },
+    "vk-google-play-tf": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932946,
+      "last_success": 1796932946,
+      "stable_since": 1796932946
+    },
+    "vk-google-play-tg": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932948,
+      "last_success": 1796932948,
+      "stable_since": 1796932948
+    },
+    "vk-google-play-th": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932949,
+      "last_success": 1796932949,
+      "stable_since": 1796932949
     },
     "vk-google-play-tj": {
       "baseline": {
@@ -4344,6 +4631,24 @@
       "last_success": 1796882329,
       "stable_since": 1796882329
     },
+    "vk-google-play-tk": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932951,
+      "last_success": 1796932951,
+      "stable_since": 1796932951
+    },
+    "vk-google-play-tl": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932952,
+      "last_success": 1796932952,
+      "stable_since": 1796932952
+    },
     "vk-google-play-tm": {
       "baseline": {
         "listing": "not-listed"
@@ -4351,6 +4656,66 @@
       "checked_at": 1796882329,
       "last_success": 1796882329,
       "stable_since": 1796882329
+    },
+    "vk-google-play-tn": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932953,
+      "last_success": 1796932953,
+      "stable_since": 1796932953
+    },
+    "vk-google-play-to": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932953,
+      "last_success": 1796932953,
+      "stable_since": 1796932953
+    },
+    "vk-google-play-tr": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932953,
+      "last_success": 1796932953,
+      "stable_since": 1796932953
+    },
+    "vk-google-play-tt": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932953,
+      "last_success": 1796932953,
+      "stable_since": 1796932953
+    },
+    "vk-google-play-tv": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932953,
+      "last_success": 1796932953,
+      "stable_since": 1796932953
+    },
+    "vk-google-play-tw": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932954,
+      "last_success": 1796932954,
+      "stable_since": 1796932954
+    },
+    "vk-google-play-tz": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932954,
+      "last_success": 1796932954,
+      "stable_since": 1796932954
     },
     "vk-google-play-ua": {
       "baseline": {
@@ -4360,14 +4725,40 @@
       "last_success": 1796882330,
       "stable_since": 1796882330
     },
+    "vk-google-play-ug": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932954,
+      "last_success": 1796932954,
+      "stable_since": 1796932954
+    },
+    "vk-google-play-um": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932954,
+      "last_success": 1796932954,
+      "stable_since": 1796932954
+    },
     "vk-google-play-us": {
       "baseline": {
         "listing": "listed",
         "updated_date": "2026-11-30"
       },
-      "checked_at": 1796910413,
-      "last_success": 1796910413,
+      "checked_at": 1796932892,
+      "last_success": 1796932892,
       "stable_since": 1796830336
+    },
+    "vk-google-play-uy": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932954,
+      "last_success": 1796932954,
+      "stable_since": 1796932954
     },
     "vk-google-play-uz": {
       "baseline": {
@@ -4377,12 +4768,56 @@
       "last_success": 1796882330,
       "stable_since": 1796882330
     },
+    "vk-google-play-va": {
+      "baseline": {
+        "listing": "not-listed"
+      },
+      "checked_at": 1796932955,
+      "last_success": 1796932955,
+      "stable_since": 1796932955
+    },
+    "vk-google-play-vc": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932955,
+      "last_success": 1796932955,
+      "stable_since": 1796932955
+    },
+    "vk-google-play-ve": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932955,
+      "last_success": 1796932955,
+      "stable_since": 1796932955
+    },
+    "vk-google-play-vg": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932956,
+      "last_success": 1796932956,
+      "stable_since": 1796932956
+    },
+    "vk-google-play-vi": {
+      "baseline": {
+        "listing": "listed",
+        "updated_date": "2026-11-30"
+      },
+      "checked_at": 1796932956,
+      "last_success": 1796932956,
+      "stable_since": 1796932956
+    },
     "vk-id": {
       "baseline": {
         "edge": "reachable"
       },
-      "checked_at": 1796928390,
-      "last_success": 1796928390,
+      "checked_at": 1796932940,
+      "last_success": 1796932940,
       "stable_since": 1796830309
     },
     "vk-id-android-releases": {
@@ -4409,8 +4844,8 @@
         "release/392974183": "9eed72d6d4fa3141b1169e415e5b06739c2c3bec7bb47ab32853e16217228cf1",
         "window": "bf43230155b443cc8e4eee16f02ecf9c9b9a9bbc3b37ef3ac1b095fba2fa548e"
       },
-      "checked_at": 1796910411,
-      "last_success": 1796910411,
+      "checked_at": 1796932886,
+      "last_success": 1796932886,
       "stable_since": 1796830334
     },
     "vk-id-android-tree": {
@@ -4570,8 +5005,8 @@
         "sdk/onetap/onetap-compose/src/main/kotlin/com/vk/id/onetap/compose/onetap/sheet/content/SheetContentAuthInProgress.kt": "d245c0ef8fc3a1e06375657bf949a882bb1909ad",
         "sdk/onetap/onetap-compose/src/main/kotlin/com/vk/id/onetap/compose/onetap/sheet/content/SheetContentAuthSuccess.kt": "f94148c28f4ac1db335ce08163fb1f1da582ce6f"
       },
-      "checked_at": 1796910411,
-      "last_success": 1796910411,
+      "checked_at": 1796932887,
+      "last_success": 1796932887,
       "stable_since": 1796830334
     },
     "vk-id-legal-privacy": {
@@ -5479,8 +5914,8 @@
         ],
         "document_sha256": "c118d40077b85e1710f859388fdf248cfc7561b654226d0074e9aac517eeb4e1"
       },
-      "checked_at": 1796910521,
-      "last_success": 1796910521,
+      "checked_at": 1796932927,
+      "last_success": 1796932927,
       "stable_since": 1796843828
     },
     "vk-id-legal-terms": {
@@ -6327,8 +6762,8 @@
         ],
         "document_sha256": "2c74c3a8ac7c43c778a3e1789439bb3fe46916d7219b121a7c9caa8e0e84e8c1"
       },
-      "checked_at": 1796910509,
-      "last_success": 1796910509,
+      "checked_at": 1796932919,
+      "last_success": 1796932919,
       "stable_since": 1796843821
     },
     "vk-id-sdk": {
@@ -6344,8 +6779,8 @@
         "e923247eca7fc35ee65507aa2b1a329d3f02f263728b024f779ac412485aafe8": "0528231f965d62263f0a06626126a782eb298772",
         "f96a10e74c0780cf9b8e73e4bd0dac0432334281116782242e2ebd6b3b3dd2dc": "701cac0bf429a9060a00ec1c930adc080cdd4c85"
       },
-      "checked_at": 1796928392,
-      "last_success": 1796928392,
+      "checked_at": 1796932942,
+      "last_success": 1796932942,
       "stable_since": 1796830310
     },
     "vk-id-web-releases": {
@@ -6372,8 +6807,8 @@
         "release/246698221": "6d6096ff1a4ef9fcad797a653f7070b3d26af6d4c6666c83f5ced7539cfcdc49",
         "window": "bf43230155b443cc8e4eee16f02ecf9c9b9a9bbc3b37ef3ac1b095fba2fa548e"
       },
-      "checked_at": 1796910411,
-      "last_success": 1796910411,
+      "checked_at": 1796932888,
+      "last_success": 1796932888,
       "stable_since": 1796830333
     },
     "vk-id-web-sdk": {
@@ -6421,8 +6856,8 @@
         "src/widgets/oauthList/template.ts": "400fc2afa93327279119e358a4ec692463c45d6f",
         "src/widgets/oauthList/types.ts": "d3908da5e9c0ed263d56981ea055c83ac9d19dc9"
       },
-      "checked_at": 1796910410,
-      "last_success": 1796910410,
+      "checked_at": 1796932885,
+      "last_success": 1796932885,
       "stable_since": 1796830333
     },
     "vk-legal-privacy": {
@@ -7192,12 +7627,9 @@
         ],
         "document_sha256": "2a8c47b62f71e58ea11ad99a76aebb9bf115f9dd228a121b158fef502a77cade"
       },
-      "checked_at": 1796910488,
-      "failure": "legal-browser-document-unverifiable",
-      "failure_count": 2,
-      "incident": "legal-browser-document-unverifiable",
-      "last_success": 1796843808,
-      "sequence": 1,
+      "checked_at": 1796932895,
+      "last_success": 1796932895,
+      "sequence": 2,
       "stable_since": 1796843808
     },
     "vk-legal-terms": {
@@ -8234,8 +8666,8 @@
       "baseline": {
         "edge": "reachable"
       },
-      "checked_at": 1796928391,
-      "last_success": 1796928391,
+      "checked_at": 1796932941,
+      "last_success": 1796932941,
       "stable_since": 1796830308
     },
     "vk-method-audio-get": {
@@ -8401,8 +8833,8 @@
         "version": "8.54",
         "version_code": 15328
       },
-      "checked_at": 1796928398,
-      "last_success": 1796928398,
+      "checked_at": 1796932950,
+      "last_success": 1796932950,
       "stable_since": 1796830322
     },
     "vk-music-appgallery-am": {
@@ -8629,8 +9061,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796910414,
-      "last_success": 1796910414,
+      "checked_at": 1796932893,
+      "last_success": 1796932893,
       "stable_since": 1796830336
     },
     "vk-music-apple-tj": {
@@ -8661,8 +9093,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796910414,
-      "last_success": 1796910414,
+      "checked_at": 1796932893,
+      "last_success": 1796932893,
       "stable_since": 1796830337
     },
     "vk-music-apple-uz": {
@@ -8678,8 +9110,8 @@
         "developer_sha256": "979d2436cbbf88831105f3a787e28a23e21e6f95d0cc0db8cdbfb1410df928d0",
         "version": "8.54"
       },
-      "checked_at": 1796928399,
-      "last_success": 1796928399,
+      "checked_at": 1796932952,
+      "last_success": 1796932952,
       "stable_since": 1796830323
     },
     "vk-music-galaxy-store-am": {
@@ -8899,8 +9331,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796910414,
-      "last_success": 1796910414,
+      "checked_at": 1796932894,
+      "last_success": 1796932894,
       "stable_since": 1796830336
     },
     "vk-music-google-play-tj": {
@@ -8932,8 +9364,8 @@
         "listing": "listed",
         "updated_date": "2026-10-22"
       },
-      "checked_at": 1796910414,
-      "last_success": 1796910414,
+      "checked_at": 1796932894,
+      "last_success": 1796932894,
       "stable_since": 1796830336
     },
     "vk-music-google-play-uz": {
@@ -8945,16 +9377,16 @@
       "stable_since": 1796928392
     },
     "vk-music-legal-license": {
-      "checked_at": 1796910532,
-      "failure": "legal-browser-document-unverifiable",
-      "failure_count": 4,
+      "checked_at": 1796932936,
+      "failure": "legal-document-redirect",
+      "failure_count": 5,
       "incident": "legal-browser-document-redirect",
       "sequence": 1
     },
     "vk-music-legal-privacy": {
-      "checked_at": 1796910594,
-      "failure": "legal-browser-document-unverifiable",
-      "failure_count": 4,
+      "checked_at": 1796932937,
+      "failure": "legal-document-redirect",
+      "failure_count": 5,
       "incident": "legal-document-redirect",
       "sequence": 1
     },
@@ -8977,8 +9409,8 @@
         "version": "8.54",
         "version_code": 15329
       },
-      "checked_at": 1796928397,
-      "last_success": 1796928397,
+      "checked_at": 1796932948,
+      "last_success": 1796932948,
       "stable_since": 1796830321
     },
     "vk-rules": {
@@ -9658,8 +10090,8 @@
         ],
         "document_sha256": "1483c7da32c7242e6118eff84d9fbe590302a1954f755db115c2cbfa2fbd6854"
       },
-      "checked_at": 1796910385,
-      "last_success": 1796910385,
+      "checked_at": 1796932881,
+      "last_success": 1796932881,
       "stable_since": 1796843789
     },
     "vk-rustore": {
@@ -9673,8 +10105,8 @@
         "version": "10.1",
         "version_code": 62556
       },
-      "checked_at": 1796928392,
-      "last_success": 1796928392,
+      "checked_at": 1796932943,
+      "last_success": 1796932943,
       "stable_since": 1796830317
     }
   },
