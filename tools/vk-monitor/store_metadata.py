@@ -87,6 +87,8 @@ SAMSUNG = {"version_code":"contentBinaryVersionCode", "size_bytes":"contentBinar
 APPLE = {"size_bytes":"fileSizeBytes", "updated_date":"currentVersionReleaseDate",
          "min_os":"minimumOsVersion", "developer_sha256":"sellerName",
          "release_notes_sha256":"releaseNotes"}
+XIAOMI = {"version_code":"versionCode", "size_bytes":"apkSize",
+          "developer_sha256":"developerName", "release_notes_sha256":"changeLog"}
 
 
 def valid_snapshot(value, catalog=False):
