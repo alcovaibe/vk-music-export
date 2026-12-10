@@ -37,14 +37,55 @@ async function github(path, token, options = {}) {
   return response.json();
 }
 
+// Web Crypto imports PKCS#8, while GitHub downloads PKCS#1 RSA PEM files.
+// Wrap the existing RSA key in PrivateKeyInfo; never upload or log key bytes.
+function der(tag, bytes) {
+  let size = bytes.length;
+  const length = [];
+  if (size < 128) length.push(size);
+  else {
+    while (size) { length.unshift(size & 255); size = Math.floor(size / 256); }
+    length.unshift(128 | length.length);
+  }
+  return new Uint8Array([tag, ...length, ...bytes]);
+}
+
+async function signingKey(value) {
+  const formatError = "Expected an unencrypted RSA PEM private key (PKCS#1 or PKCS#8)";
+  if (typeof value !== "string" || value.length > 16384) throw new Error(formatError);
+  // Some secret-entry fields strip line breaks or encode them as literal \\n.
+  // Only normalize line separators; PEM boundaries and key bytes stay strict.
+  const normalized = value.replace(/\\r\\n|\\n|\\r/g, "\n").trim();
+  const pem = normalized.match(/^-----BEGIN (RSA PRIVATE KEY|PRIVATE KEY)-----\s*([A-Za-z0-9+/=\s]+)-----END \1-----$/);
+  if (!pem) {
+    // Fixed labels, length and booleans only. Never include any input substring.
+    const begin = /^-----BEGIN (?:RSA PRIVATE KEY|PRIVATE KEY)-----/.test(normalized);
+    const end = /-----END (?:RSA PRIVATE KEY|PRIVATE KEY)-----$/.test(normalized);
+    throw new Error(formatError + "; characters=" + normalized.length + "; begin=" + begin + "; end=" + end);
+  }
+  const base64 = pem[2].replace(/\s/g, "");
+  if (!base64 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(base64))
+    throw new Error(formatError);
+  try {
+    let bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+    if (pem[1] === "RSA PRIVATE KEY") {
+      const version = [0x02, 0x01, 0x00];
+      // rsaEncryption (1.2.840.113549.1.1.1), with NULL parameters.
+      const algorithm = [0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86,
+        0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00];
+      bytes = der(0x30, new Uint8Array([...version, ...algorithm, ...der(0x04, bytes)]));
+    }
+    return await crypto.subtle.importKey("pkcs8", bytes,
+      {name: "RSASSA-PKCS1-v1_5", hash: "SHA-256"}, false, ["sign"]);
+  } catch {
+    throw new Error("Invalid GitHub App RSA private key");
+  }
+}
+
 async function installationToken(env, now) {
   if (!env.GITHUB_APP_ID || !/^\d+$/.test(env.GITHUB_INSTALLATION_ID || "") || !env.GITHUB_APP_PRIVATE_KEY)
     throw new Error("GitHub App configuration missing");
-  const pem = env.GITHUB_APP_PRIVATE_KEY.trim();
-  if (!pem.startsWith("-----BEGIN PRIVATE KEY-----")) throw new Error("Expected PKCS#8 private key");
-  const binary = atob(pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, ""));
-  const key = await crypto.subtle.importKey("pkcs8", Uint8Array.from(binary, c => c.charCodeAt(0)),
-    {name: "RSASSA-PKCS1-v1_5", hash: "SHA-256"}, false, ["sign"]);
+  const key = await signingKey(env.GITHUB_APP_PRIVATE_KEY);
   const unsigned = json64({alg:"RS256",typ:"JWT"}) + "." + json64({iat:now-60,exp:now+540,iss:String(env.GITHUB_APP_ID)});
   const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, encoder.encode(unsigned));
   const result = await github("/app/installations/" + env.GITHUB_INSTALLATION_ID + "/access_tokens",
