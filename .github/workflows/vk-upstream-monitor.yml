@@ -138,8 +138,8 @@ jobs:
             diagnostics) python3 tools/vk-monitor/ops_cli.py diagnostics --state "$state" ;;
             backup) test -f "$state" ;;
             restore) python3 tools/vk-monitor/ops_cli.py restore --state "$state" --parent "$(cat "$RUNNER_TEMP/vk-monitor-parent")" --date "$TARGET" --sha256 "$RESTORE_SHA" ;;
-            scheduled) python3 tools/vk-monitor/monitor.py --state "$state" --regional-budget 12 --world-budget 12 --trigger github ;;
-            fallback) python3 tools/vk-monitor/monitor.py --state "$state" --regional-budget 12 --world-budget 12 --trigger cloudflare ;;
+            scheduled) python3 tools/vk-monitor/monitor.py --state "$state" --regional-budget 24 --world-budget 48 --max-seconds 900 --trigger github ;;
+            fallback) python3 tools/vk-monitor/monitor.py --state "$state" --regional-budget 24 --world-budget 48 --max-seconds 900 --trigger cloudflare ;;
             *) python3 tools/vk-monitor/monitor.py --state "$state" --force --mode "$MODE" --target "$TARGET" ;;
           esac
       - name: Persist pending events before sending
