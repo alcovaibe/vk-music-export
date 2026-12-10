@@ -98,8 +98,30 @@ test("invalid, encrypted and non-RSA keys fail without API calls or secret diagn
   for (const pem of cases) {
     await assert.rejects(tick({GITHUB_APP_ID:"123",GITHUB_INSTALLATION_ID:"456",GITHUB_APP_PRIVATE_KEY:pem},now),
       error => {
-        assert.ok(["Expected an unencrypted RSA PEM private key (PKCS#1 or PKCS#8)",
-          "Invalid GitHub App RSA private key"].includes(error.message));
+        assert.ok(error.message.startsWith("Expected an unencrypted RSA PEM private key (PKCS#1 or PKCS#8)") ||
+          error.message === "Invalid GitHub App RSA private key");
+        assert.ok(!error.message.includes(pem));
+        return true;
+      });
+  }
+  assert.equal(request.mock.callCount(),0);
+});
+
+test("incomplete PEM diagnostics reveal only size and boundary presence", async t => {
+  const {privateKey} = generateKeyPairSync("rsa",{modulusLength:2048});
+  const pem = privateKey.export({type:"pkcs1",format:"pem"});
+  const header = "-----BEGIN RSA PRIVATE KEY-----";
+  const footer = "-----END RSA PRIVATE KEY-----";
+  const request = t.mock.method(globalThis,"fetch",()=>assert.fail("Incomplete PEM must fail before GitHub"));
+  for (const [input, begin, end] of [[pem.replace(footer,""),true,false],
+    [pem.replace(header,""),false,true],["masked-value",false,false]]) {
+    const normalized = input.trim();
+    await assert.rejects(tick({GITHUB_APP_ID:"123",GITHUB_INSTALLATION_ID:"456",GITHUB_APP_PRIVATE_KEY:input},now),
+      error => {
+        assert.equal(error.message,"Expected an unencrypted RSA PEM private key (PKCS#1 or PKCS#8)" +
+          "; characters=" + normalized.length + "; begin=" + begin + "; end=" + end);
+        const payload = pem.split("\n")[1];
+        assert.ok(!error.message.includes(payload));
         return true;
       });
   }

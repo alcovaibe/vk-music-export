@@ -57,7 +57,12 @@ async function signingKey(value) {
   // Only normalize line separators; PEM boundaries and key bytes stay strict.
   const normalized = value.replace(/\\r\\n|\\n|\\r/g, "\n").trim();
   const pem = normalized.match(/^-----BEGIN (RSA PRIVATE KEY|PRIVATE KEY)-----\s*([A-Za-z0-9+/=\s]+)-----END \1-----$/);
-  if (!pem) throw new Error(formatError);
+  if (!pem) {
+    // Fixed labels, length and booleans only. Never include any input substring.
+    const begin = /^-----BEGIN (?:RSA PRIVATE KEY|PRIVATE KEY)-----/.test(normalized);
+    const end = /-----END (?:RSA PRIVATE KEY|PRIVATE KEY)-----$/.test(normalized);
+    throw new Error(formatError + "; characters=" + normalized.length + "; begin=" + begin + "; end=" + end);
+  }
   const base64 = pem[2].replace(/\s/g, "");
   if (!base64 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(base64))
     throw new Error(formatError);
