@@ -22,7 +22,7 @@
         "seconds": 596
       }
     },
-    "delivered_at": 1796919434,
+    "delivered_at": 1796923966,
     "first_heartbeat": 1796785085,
     "heartbeat": 1796923959,
     "history": [
@@ -109,7 +109,7 @@
     "last_manual": 0,
     "last_scheduled": 1796923959,
     "last_trigger": "cloudflare",
-    "pending": 3,
+    "pending": 0,
     "runs": [
       {
         "at": 1796785085,
@@ -217,29 +217,7 @@
       }
     ]
   },
-  "pending": [
-    {
-      "detail": "legal-browser-document-redirect",
-      "id": "077fbf9d94480a92202e620cb9ae9cacf2cd0ca966d13181ed97f9508a7b71ec",
-      "kind": "availability",
-      "observed_at": 1796923875,
-      "source": "vk-music-legal-terms"
-    },
-    {
-      "detail": "APP_CATALOG_UNRESOLVED\nSamsung public response code: 9904\nThe response was recognized but listing availability and version are not established.",
-      "id": "fc85eee0d85623a169deafa87b4c8eb3e09767c5694d06969f762d200accf023",
-      "kind": "change",
-      "observed_at": 1796923901,
-      "source": "vk-music-galaxy-store-ee"
-    },
-    {
-      "detail": "APP_CATALOG_UNRESOLVED\nSamsung public response code: 9904\nThe response was recognized but listing availability and version are not established.",
-      "id": "a51581a1ed4d0c7a7f2f2024988fd7144a865ddb68ac60333b7cc96becad9d41",
-      "kind": "change",
-      "observed_at": 1796923906,
-      "source": "vk-music-galaxy-store-lt"
-    }
-  ],
+  "pending": [],
   "sources": {
     "vk-android-releases": {
       "baseline": {
