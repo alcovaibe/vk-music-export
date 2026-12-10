@@ -87,6 +87,48 @@ class OperationsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ops.record_run(state,NOW,NOW,counts,[],scheduled=False,trigger="cloudflare")
 
+    def test_fallback_rechecks_saved_automatic_progress_after_lock_wait(self):
+        state={"version":1,"sources":{},"pending":[]}
+        counts=dict.fromkeys(ops.COUNTERS,0)
+        ops.record_run(state,NOW-4001,NOW-4000,counts,[])
+        self.assertTrue(ops.fallback_due(state,NOW))
+        # Another automatic job finishes while this dispatch waits for the lock.
+        for trigger in ("github", "cloudflare"):
+            with self.subTest(trigger=trigger):
+                ops.record_run(state,NOW-1,NOW,counts,[],trigger=trigger)
+                self.assertFalse(ops.fallback_due(state,NOW+1))
+                self.assertFalse(ops.fallback_due(state,NOW+3599))
+                self.assertTrue(ops.fallback_due(state,NOW+3600))
+
+    def test_fallback_ignores_manual_progress_and_preserves_state_bytes(self):
+        state={"version":1,"sources":{},"pending":[]}
+        counts=dict.fromkeys(ops.COUNTERS,0)
+        ops.record_run(state,NOW-4001,NOW-4000,counts,[])
+        ops.record_run(state,NOW-1,NOW,counts,[],scheduled=False,trigger="manual")
+        with tempfile.TemporaryDirectory() as temp:
+            path=Path(temp)/"state.json"
+            state_store.save(path,state,[])
+            original=path.read_bytes()
+            with patch("monitor.load_config",return_value=[]):
+                self.assertTrue(ops_cli.fallback_gate(path,NOW))
+            self.assertEqual(path.read_bytes(),original)
+
+    def test_fallback_bootstrap_and_invalid_timestamps(self):
+        self.assertTrue(ops.fallback_due(None,NOW))
+        self.assertTrue(ops.fallback_due({"version":1,"sources":{},"pending":[]},NOW))
+        for last in (-1,True,"0",None,NOW+61):
+            with self.subTest(last=last), self.assertRaises(ValueError):
+                ops.fallback_due({"ops":{"last_scheduled":last}},NOW)
+        self.assertFalse(ops.fallback_due({"ops":{"last_scheduled":NOW+60}},NOW))
+
+    def test_fallback_gate_fails_closed_on_corruption_and_allows_missing_state(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path=Path(temp)/"state.json"
+            self.assertTrue(ops_cli.fallback_gate(path,NOW))
+            path.write_text('{"version":999,"sources":{},"pending":[]}')
+            with patch("monitor.load_config",return_value=[]), self.assertRaises(ValueError):
+                ops_cli.fallback_gate(path,NOW)
+
     def test_bounds_and_invalid_ops(self):
         state={"version":1,"sources":{},"pending":[]}
         counts=dict.fromkeys(ops.COUNTERS,0)

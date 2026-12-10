@@ -123,15 +123,7 @@ jobs:
               echo "::error::Fallback requires the configured GitHub App actor"
               exit 1
             fi
-            python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json, os, time
-          from pathlib import Path
-          path = Path(os.environ["RUNNER_TEMP"]) / "vk-monitor-state.json"
-          if path.exists():
-              last = json.loads(path.read_text()) .get("ops", {}).get("last_scheduled", 0)
-              if last and time.time() - last < 3600:
-                  print("skip=true")
-          PY
+            python3 tools/vk-monitor/ops_cli.py fallback-gate --state "$RUNNER_TEMP/vk-monitor-state.json" >> "$GITHUB_OUTPUT"
           fi
       - name: Collect public signals without write credentials
         if: steps.gate.outputs.skip != 'true'
