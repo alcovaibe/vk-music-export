@@ -22,7 +22,7 @@
         "seconds": 403
       }
     },
-    "delivered_at": 1796882334,
+    "delivered_at": 1796910706,
     "first_heartbeat": 1796785085,
     "heartbeat": 1796910700,
     "history": [
@@ -88,7 +88,7 @@
     "last_manual": 0,
     "last_scheduled": 1796910700,
     "last_trigger": "cloudflare",
-    "pending": 2,
+    "pending": 0,
     "runs": [
       {
         "at": 1796785085,
@@ -157,22 +157,7 @@
       }
     ]
   },
-  "pending": [
-    {
-      "detail": "legal-browser-document-unverifiable",
-      "id": "e340084674ce88c6f2479b211fefaf19dc1b74e78400455699f25ed8baa21d24",
-      "kind": "availability",
-      "observed_at": 1796910488,
-      "source": "vk-legal-privacy"
-    },
-    {
-      "detail": "Public signal available again",
-      "id": "5cc44d28caa6fe6f0bce4093e1463bde7090830069676925a8e47f5d72dd73e2",
-      "kind": "recovery",
-      "observed_at": 1796910657,
-      "source": "vk-music-legal-terms"
-    }
-  ],
+  "pending": [],
   "sources": {
     "vk-android-releases": {
       "baseline": {
