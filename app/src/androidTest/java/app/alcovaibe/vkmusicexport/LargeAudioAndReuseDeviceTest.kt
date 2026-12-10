@@ -412,7 +412,7 @@ class LargeAudioAndReuseDeviceTest {
             assertEquals(AudioTransfer.MAX_SEGMENT.toLong(),cipherFile.length())
             for(encrypted in listOf(false,true)) {
                 val source=if(encrypted)cipherFile else plain;var largest=0L
-                val manifest="#EXTM3U\n"+(if(encrypted)"#EXT-X-KEY:METHOD=AES-128,URI=\"key\"\n"else "")+"#EXTINF:1,\nsegment\n#EXT-X-ENDLIST\n"
+                val manifest="#EXTM3U\n"+(if(encrypted)"#EXT-X-KEY:METHOD=AES-128,URI=\"key\"\n" else "")+"#EXTINF:1,\nsegment\n#EXT-X-ENDLIST\n"
                 val client=NetworkClients.media(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
                     val body=when(chain.request().url.encodedPath) {
                         "/list"->manifest.toByteArray().toResponseBody("application/vnd.apple.mpegurl".toMediaType())

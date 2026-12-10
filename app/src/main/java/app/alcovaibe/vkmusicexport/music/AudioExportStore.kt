@@ -251,7 +251,7 @@ internal class AudioExportStore(context: Context,private val queueQuery: ((Strin
         for(task in merged) {
             val changed=task.source in affected
             val before=previous[task.key]
-            val state=if(changed){if(before?.second=="DONE")"DONE"else "PENDING"}else before?.second?:"PENDING"
+            val state=if(changed){if(before?.second=="DONE")"DONE" else "PENDING"}else before?.second?:"PENDING"
             writableDatabase.insertOrThrow("tasks",null,ContentValues().apply{
                 put("task_key",task.key);put("payload",json.encodeToString(task));put("state",state)
                 if(!changed){put("error",preserved[task.key]?.first);put("prepared",preserved[task.key]?.second)}

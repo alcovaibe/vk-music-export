@@ -5,6 +5,13 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # CodeQL 2.27.6 supports Kotlin 2.4.2x, not 2.5.0.
+    # Revisit these compiler minor/major holds with stable extractor support.
+    ignore:
+      - dependency-name: org.jetbrains.kotlin.plugin.compose
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: org.jetbrains.kotlin.plugin.serialization
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
