@@ -40,6 +40,19 @@ def integer(x):
     return type(x) is int and 0 <= x < 2**53
 
 
+def fallback_due(state, now):
+    """Recheck automatic freshness after acquiring the monitor state lock."""
+    if state is None:
+        return True
+    op = state.get("ops", {}) if isinstance(state, dict) else None
+    if not isinstance(op, dict):
+        raise ValueError("Invalid scheduler timestamp")
+    last = op.get("last_scheduled", 0)
+    if not integer(last) or last > now + 60:
+        raise ValueError("Invalid scheduler timestamp")
+    return not last or now - last >= 3600
+
+
 def valid(value, ids):
     if not isinstance(value, dict) or (set(value) != LEGACY_FIELDS and set(value) != set(blank())):
         return False

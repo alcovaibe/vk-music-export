@@ -228,6 +228,12 @@ def restore(path,parent,day,expected):
     state_store.save(path,backup,sources)
 
 
+def fallback_gate(path, now=None):
+    now = int(time.time()) if now is None else now
+    state = state_store.load(path, monitor.load_config()) if path.exists() else None
+    return ops.fallback_due(state, now)
+
+
 def watchdog(path,repo,now=None,parent="",load_failed=False):
     now=int(time.time()) if now is None else now
     try:
@@ -273,7 +279,7 @@ def watchdog(path,repo,now=None,parent="",load_failed=False):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    p.add_argument("command",choices=("tree","diagnostics","restore","watchdog"))
+    p.add_argument("command",choices=("tree","diagnostics","restore","watchdog","fallback-gate"))
     p.add_argument("--state",type=Path,required=True)
     p.add_argument("--parent",default="")
     p.add_argument("--final",action="store_true")
@@ -287,6 +293,8 @@ if __name__=="__main__":
         print(json.dumps(ops.report(state_store.load(a.state,monitor.load_config()),monitor.load_config(),int(time.time())),indent=2))
     elif a.command=="restore":
         restore(a.state,a.parent,a.date,a.sha256)
+    elif a.command=="fallback-gate":
+        print("skip=" + str(not fallback_gate(a.state)).lower())
     else:
         if watchdog(a.state,os.environ["GITHUB_REPOSITORY"],parent=a.parent,load_failed=a.load_failed)=="critical":
             raise SystemExit(1)
