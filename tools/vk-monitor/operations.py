@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import time
+import store_metadata
 
 MAX_HISTORY = 2000
 MAX_DAYS = 366
@@ -83,8 +84,10 @@ def valid(value, ids):
 
 def interval(source, record):
     base = source["minutes"]
-    if "candidate" in record or record.get("failure_count") == 1:
+    if ("candidate" in record and not store_metadata.unresolved_code(record["candidate"])) or record.get("failure_count") == 1:
         return 30
+    if record.get("incident") and store_metadata.unresolved_failure_code(record.get("failure")):
+        return min(base, 360)
     if record.get("failure_count", 0) >= 2:
         return min(base, 360)
     if ("world_shard" in source and record.get("baseline", {}).get("listing") == "not-listed"
@@ -109,7 +112,7 @@ def choose(sources, records, budget, now, force=False):
     ready = [s for s in sources if due(s, records.get(s["id"], {}), now, force)]
     def pending(s):
         r = records.get(s["id"], {})
-        return "candidate" in r or r.get("failure_count") == 1
+        return ("candidate" in r and not store_metadata.unresolved_code(r["candidate"])) or r.get("failure_count") == 1
     def oldest(s):
         return (records.get(s["id"], {}).get("checked_at", 0), s["id"])
     urgent = sorted((s for s in ready if pending(s)), key=oldest)
@@ -172,10 +175,13 @@ def report(state, sources, now):
     for s in sources:
         r = state["sources"].get(s["id"], {})
         b = r.get("baseline", {})
+        diagnostic = store_metadata.unresolved_failure_code(r.get("failure")) if s.get("store") == "galaxy-store" else None
+        legacy = store_metadata.unresolved_code(r.get("candidate")) or store_metadata.unresolved_code(b)
+        legacy_unresolved = b.get("listing") == "unresolved" or r.get("candidate",{}).get("listing") == "unresolved"
         checked = r.get("checked_at", 0)
         overdue = bool(checked and now > checked + interval(s,r)*60 + 3600 and now > r.get("retry_at",0))
-        status = ("unobserved" if not checked else "error" if r.get("failure") else
-                  "unresolved" if b.get("listing") == "unresolved" else
+        status = ("unobserved" if not checked else "unresolved" if diagnostic else "error" if r.get("failure") else
+                  "unresolved" if legacy_unresolved else
                   "experimental" if s.get("scope","").startswith("experimental-") else
                   "pending-confirmation" if r.get("candidate") else "observed")
         summary[status] += 1
@@ -184,12 +190,13 @@ def report(state, sources, now):
         if r.get("incident"):
             summary["incidents"] += 1
         rows.append({"id":s["id"],"group":s.get("store",s["kind"]),"region":s.get("region",""),
-                     "status":status,"listing":b.get("listing",""),"version":b.get("version",""),
-                     "checked_at":checked,"last_success":r.get("last_success",0),
+                     "status":status,"listing":b.get("listing","") if b.get("listing") != "unresolved" else "","version":b.get("version",""),
+                     "checked_at":checked,"last_success":r.get("last_success",0) if not legacy_unresolved else 0,
                      "next_due":max(checked+interval(s,r)*60 if checked else 0,r.get("retry_at",0)),
                      "cooldown":r.get("retry_at",0)>now,"due":due(s,r,now),
                      "overdue":overdue,"failure":r.get("failure",""),"incident":r.get("incident",""),
-                     "candidate":bool(r.get("candidate")),"legal_sha256":b.get("document_sha256",""),"legal_blocks":len(b.get("blocks",[]))})
+                     "candidate":bool(r.get("candidate")) and not bool(store_metadata.unresolved_code(r.get("candidate"))),
+                     "catalog_error":diagnostic or legacy or "","legal_sha256":b.get("document_sha256",""),"legal_blocks":len(b.get("blocks",[]))})
     coverage = {"total":len(rows),"attempted":sum(bool(r["checked_at"]) for r in rows),
                 "verified":sum(r["status"]=="observed" and bool(r["last_success"]) for r in rows),
                 "unobserved":summary["unobserved"]}

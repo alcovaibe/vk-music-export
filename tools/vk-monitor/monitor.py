@@ -233,6 +233,26 @@ def transition(previous, snapshot, failure, now, source=None):
     state = dict(previous)
     state["checked_at"] = now
     events = []
+    if source and source.get("store") == "galaxy-store":
+        code = store_metadata.unresolved_code(snapshot) or store_metadata.unresolved_failure_code(failure)
+        if code:
+            # A recognized, inconclusive storefront response is neither a
+            # release baseline nor a transport outage. Keep any real incident
+            # and last verified version until a conclusive observation arrives.
+            state["failure"] = store_metadata.CATALOG_UNRESOLVED_PREFIX + code
+            if store_metadata.unresolved_code(previous.get("baseline")) or store_metadata.unresolved_code(previous.get("candidate")):
+                # Old collectors advanced last_success on inconclusive data.
+                # Its true verified time cannot be reconstructed from this record.
+                state.pop("last_success",None)
+            state.pop("candidate",None)
+            state.pop("failure_count",None)
+            return state, events
+        if not failure and store_metadata.unresolved_code(previous.get("baseline")):
+            # Older collectors promoted this diagnostic to baseline. It contains
+            # no verified app data: reinitialize on the first conclusive result.
+            previous = {k:v for k,v in previous.items() if k not in {"baseline","candidate"}}
+            state.pop("baseline",None)
+            state.pop("candidate",None)
     if failure:
         state.pop("candidate", None)
         count = previous.get("failure_count", 0) + 1
@@ -264,16 +284,8 @@ def transition(previous, snapshot, failure, now, source=None):
             else:
                 state["candidate"] = snapshot
             return state,events
-        if source and source["kind"] == "store_catalog" and snapshot.get("listing") == "unresolved":
-            if previous.get("candidate") == snapshot:
-                state["baseline"] = snapshot
-                state.pop("candidate", None)
-                events.append(("change", store_metadata.describe({}, snapshot)))
-            else:
-                state["candidate"] = snapshot
-        else:
-            state["baseline"] = snapshot
-            state.pop("candidate", None)
+        state["baseline"] = snapshot
+        state.pop("candidate", None)
     elif previous["baseline"] == snapshot:
         state.pop("candidate", None)
     elif previous.get("candidate") == snapshot:
@@ -520,11 +532,24 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
             counts["failures"] += 1
         if failure and not source.get("scope", "").startswith("experimental-"):
             all_available = False
+        if source.get("store") == "galaxy-store" and store_metadata.unresolved_code(snapshot):
+            all_available = False
         # Experimental region selection is not verified. Do not generate region
         # availability incidents or claims based on an undocumented selector.
-        if source.get("scope", "").startswith("experimental-"):
+        if source.get("scope", "").startswith("experimental-") and not (source.get("store") == "galaxy-store" and store_metadata.unresolved_code(snapshot)):
             print(f"{name}: experimental {failure or (snapshot.get('listing', 'observed') if snapshot else 'unknown')}; no region assertion")
-            state["sources"][name] = {"checked_at": now, **({"failure": failure} if failure else {"last_success": now, "baseline": snapshot})}
+            if source.get("store") == "galaxy-store":
+                observed_record = {**previous,"checked_at":now}
+                observed_record.pop("candidate",None)
+                observed_record.pop("failure_count",None)
+                if failure:
+                    observed_record["failure"] = failure
+                else:
+                    observed_record.update(last_success=now,baseline=snapshot)
+                    observed_record.pop("failure",None)
+                state["sources"][name] = observed_record
+            else:
+                state["sources"][name] = {"checked_at": now, **({"failure": failure} if failure else {"last_success": now, "baseline": snapshot})}
             if net.RETRY_AT > now:
                 state["sources"][name]["retry_at"] = net.RETRY_AT
             continue
@@ -552,7 +577,7 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
                 state["pending"].append({"id": digest([name, sequence, now, kind, detail]),
                                          "source": name, "kind": kind, "detail": detail,
                                          "observed_at": now})
-        if not failure and updated.get("baseline") is not None:
+        if not failure and not store_metadata.unresolved_code(snapshot) and updated.get("baseline") is not None:
             updated["stable_since"] = previous.get("stable_since", now) if updated.get("baseline") == previous.get("baseline") else now
         state["sources"][name] = updated
     if not dry_run:

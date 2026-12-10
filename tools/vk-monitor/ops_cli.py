@@ -162,11 +162,11 @@ def markdown(report, manifest, state_bytes):
     for days in ("1","7","30"):
         c=report["periods"][days]
         lines.append("| "+days+" | "+" | ".join(str(c[k]) for k in ops.COUNTERS)+" |")
-    lines += ["","## Перечень источников","","| Источник | Регион | Состояние | Наличие в каталоге | Версия | Последняя проверка (UTC) | Последняя успешная проверка (UTC) | Следующая проверка (UTC) | Код ошибки |",
-              "|---|---|---|---|---|---|---|---|---|"]
+    lines += ["","## Перечень источников","","| Источник | Регион | Состояние | Последнее подтверждённое наличие | Последняя подтверждённая версия | Последняя проверка (UTC) | Последняя успешная проверка (UTC) | Следующая проверка (UTC) | Код ошибки | Код каталога |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
     for r in report["sources"]:
         status=STATUS_RU.get(r["status"],r["status"])+(" / просрочена проверка" if r["overdue"] else "")
-        lines.append("| "+" | ".join([r["id"],r["region"],status,LISTING_RU.get(r["listing"],r["listing"]),r["version"],timestamp(r["checked_at"]),timestamp(r["last_success"]),timestamp(r["next_due"]),r["failure"]])+" |")
+        lines.append("| "+" | ".join([r["id"],r["region"],status,LISTING_RU.get(r["listing"],r["listing"]),r["version"],timestamp(r["checked_at"]),timestamp(r["last_success"]),timestamp(r["next_due"]),r["failure"],r.get("catalog_error","")])+" |")
     lines += ["","## Резервные копии состояния","","| Дата (UTC) | SHA-256 | Размер, байт |","|---|---|---:|"]
     for day,meta in sorted(manifest.items(),reverse=True):
         lines.append(f"| {day} | {meta['sha256']} | {meta['bytes']} |")

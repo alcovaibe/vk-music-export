@@ -10,6 +10,21 @@ VERSION = re.compile(r"[0-9][0-9A-Za-z._+-]{0,63}\Z")
 HASH = re.compile(r"[a-f0-9]{64}\Z")
 FIELDS = {"version_code", "size_bytes", "min_sdk", "target_sdk", "updated_date",
           "min_os", "developer_sha256", "release_notes_sha256"}
+CATALOG_UNRESOLVED_CODES = ("9901", "9904")
+CATALOG_UNRESOLVED_PREFIX = "store-catalog-unresolved-"
+
+
+def unresolved_code(snapshot):
+    if isinstance(snapshot, dict) and snapshot.get("listing") == "unresolved" and snapshot.get("catalog_error") in CATALOG_UNRESOLVED_CODES:
+        return snapshot["catalog_error"]
+    return None
+
+
+def unresolved_failure_code(reason):
+    if isinstance(reason, str) and reason.startswith(CATALOG_UNRESOLVED_PREFIX):
+        code = reason[len(CATALOG_UNRESOLVED_PREFIX):]
+        return code if code in CATALOG_UNRESOLVED_CODES else None
+    return None
 
 
 def text_hash(value):
@@ -80,7 +95,7 @@ def valid_snapshot(value, catalog=False):
     if catalog:
         if value.get("listing") == "unresolved":
             return (set(value) == {"listing", "catalog_error", "catalog_message_sha256"}
-                    and value["catalog_error"] in ("9901", "9904")
+                    and value["catalog_error"] in CATALOG_UNRESOLVED_CODES
                     and isinstance(value["catalog_message_sha256"], str)
                     and bool(HASH.fullmatch(value["catalog_message_sha256"])))
         if value.get("listing") == "not-listed":
@@ -125,12 +140,8 @@ def comparable(previous, observed):
 
 
 def describe(old, new):
-    if new.get("listing") == "unresolved":
-        return ("APP_CATALOG_UNRESOLVED\nSamsung public response code: " + new["catalog_error"]
-                + "\nThe response was recognized but listing availability and version are not established.")
-    if old.get("listing") == "unresolved":
-        return ("APP_CATALOG_RESOLVED\nObserved listing status: " + new.get("listing", "unknown")
-                + "\nObserved version: " + new.get("version", "unknown"))
+    if old.get("listing") == "unresolved" or new.get("listing") == "unresolved":
+        raise ValueError("Unresolved catalog observations are not app changes")
     if old.get("listing") != new.get("listing"):
         return ("APP_LISTING_RETURNED" if new.get("listing") == "listed" else "APP_NOT_LISTED") + "\nRegion-specific catalog observation; not proof of global removal."
     a, b = old.get("version_code"), new.get("version_code")
