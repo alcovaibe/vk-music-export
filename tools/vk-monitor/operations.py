@@ -113,12 +113,27 @@ def choose(sources, records, budget, now, force=False):
     def oldest(s):
         return (records.get(s["id"], {}).get("checked_at", 0), s["id"])
     urgent = sorted((s for s in ready if pending(s)), key=oldest)
-    regular = sorted((s for s in ready if not pending(s)), key=oldest)
-    # Reserve at least half the budget for ordinary overdue work when both exist.
-    first = urgent[:max(1, budget // 2)] if regular else urgent[:budget]
-    second = regular[:budget-len(first)]
-    used = {s["id"] for s in first + second}
-    return first + second + [s for s in urgent + regular if s["id"] not in used][:budget-len(first)-len(second)]
+    refresh = sorted((s for s in ready if not pending(s) and records.get(s["id"], {}).get("checked_at")), key=oldest)
+    bootstrap = sorted((s for s in ready if not pending(s) and not records.get(s["id"], {}).get("checked_at")), key=oldest)
+    lanes = [lane for lane in (urgent, refresh, bootstrap) if lane]
+    if not lanes:
+        return []
+    if budget < len(lanes):
+        return sorted(ready, key=oldest)[:budget]
+    # Every nonempty lane gets capacity; first observations must not indefinitely
+    # postpone refreshes, and confirmations must not consume the entire batch.
+    chosen = []
+    offsets = [0] * len(lanes)
+    while len(chosen) < budget:
+        progressed = False
+        for i, lane in enumerate(lanes):
+            if offsets[i] < len(lane) and len(chosen) < budget:
+                chosen.append(lane[offsets[i]])
+                offsets[i] += 1
+                progressed = True
+        if not progressed:
+            break
+    return chosen
 
 
 def record_run(state, started, ended, counts, new_events, scheduled=True, trigger=None):
@@ -171,9 +186,24 @@ def report(state, sources, now):
         rows.append({"id":s["id"],"group":s.get("store",s["kind"]),"region":s.get("region",""),
                      "status":status,"listing":b.get("listing",""),"version":b.get("version",""),
                      "checked_at":checked,"last_success":r.get("last_success",0),
-                     "next_due":max(checked+interval(s,r)*60,r.get("retry_at",0)) if checked else 0,
+                     "next_due":max(checked+interval(s,r)*60 if checked else 0,r.get("retry_at",0)),
+                     "cooldown":r.get("retry_at",0)>now,"due":due(s,r,now),
                      "overdue":overdue,"failure":r.get("failure",""),"incident":r.get("incident",""),
                      "candidate":bool(r.get("candidate")),"legal_sha256":b.get("document_sha256",""),"legal_blocks":len(b.get("blocks",[]))})
+    coverage = {"total":len(rows),"attempted":sum(bool(r["checked_at"]) for r in rows),
+                "verified":sum(r["status"]=="observed" and bool(r["last_success"]) for r in rows),
+                "unobserved":summary["unobserved"]}
+    coverage["attempted_percent"] = round(100*coverage["attempted"]/len(rows),1) if rows else 0.0
+    queues = {}
+    for source,row in zip(sources,rows):
+        name = "world" if "world_shard" in source else "regional" if "regional_shard" in source else "core"
+        q = queues.setdefault(name,dict.fromkeys(("total","attempted","verified","unobserved","due","overdue","cooldown"),0))
+        q["total"] += 1
+        q["attempted"] += bool(row["checked_at"])
+        q["verified"] += row["status"]=="observed" and bool(row["last_success"])
+        q["unobserved"] += row["status"]=="unobserved"
+        for key in ("due","overdue","cooldown"):
+            q[key] += row[key]
     legal_rows = [r for r in rows if r["group"] == "legal"]
     legal_coverage = {"total":len(legal_rows), "confirmed":sum(bool(r["legal_sha256"]) for r in legal_rows),
                       "currently_verified":sum(r["status"]=="observed" and bool(r["legal_sha256"]) for r in legal_rows),
@@ -189,7 +219,7 @@ def report(state, sources, now):
                     sums[k] += counts[k]
         periods[str(days)] = sums
     return {"generated_at":now,"heartbeat":op["heartbeat"],"first_heartbeat":op["first_heartbeat"],"last_scheduled":op["last_scheduled"],**trigger_fields(op),"delivered_at":op["delivered_at"],
-            "total":len(sources),"summary":dict(summary),"legal_coverage":legal_coverage,"pending":len(state["pending"]),
+            "total":len(sources),"summary":dict(summary),"coverage":coverage,"queues":queues,"legal_coverage":legal_coverage,"pending":len(state["pending"]),
             "periods":periods,"sources":rows,"history":op["history"],"runs":op["runs"]}
 
 
