@@ -5,7 +5,7 @@ pluginManagement {
             // implementation dependency. Resolve it directly so intermittent
             // marker requests cannot break a build before compilation.
             if (requested.id.id == "org.jetbrains.kotlin.plugin.compose" && requested.version == "2.4.21") {
-                useModule("org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.4.21")
+                useModule("org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.5.0")
             }
         }
     }
