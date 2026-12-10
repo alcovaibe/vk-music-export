@@ -1,11 +1,11 @@
 pluginManagement {
     resolutionStrategy {
         eachPlugin {
-            // The SHA-256-verified Compose 2.4.21 marker POM contains only this
-            // implementation dependency. Resolve it directly so intermittent
-            // marker requests cannot break a build before compilation.
-            if (requested.id.id == "org.jetbrains.kotlin.plugin.compose" && requested.version == "2.4.21") {
-                useModule("org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.5.0")
+            // Resolve the implementation at exactly the version requested by
+            // the shared Kotlin catalog. Strict dependency verification still
+            // checks its artifacts; never substitute a different compiler.
+            if (requested.id.id == "org.jetbrains.kotlin.plugin.compose" && requested.version != null) {
+                useModule("org.jetbrains.kotlin:compose-compiler-gradle-plugin:${requested.version}")
             }
         }
     }

@@ -3,7 +3,7 @@ import subprocess
 import unittest
 from unittest.mock import Mock, patch
 
-from gradle_preflight import (FOOJAY, FOOJAY_VERSION, PLUGIN, PUBLISHED_VERSION,
+from gradle_preflight import (FOOJAY, FOOJAY_VERSION, IMPLEMENTATION, PLUGIN, PUBLISHED_VERSION,
                               central_marker_rate_limited, preflight, retryable)
 
 
@@ -15,6 +15,13 @@ def failure(version=PUBLISHED_VERSION, plugin=PLUGIN):
     )
 
 
+def implementation_error(version=PUBLISHED_VERSION, artifact_version=None):
+    artifact = f"{IMPLEMENTATION}:{artifact_version or version}"
+    return (f"Plugin [id: '{PLUGIN}', version: '{version}', artifact: '{artifact}', apply: false] "
+            "was not found in any of the following sources:\n"
+            f"- Plugin Repositories (could not resolve plugin artifact '{artifact}')\n")
+
+
 class GradlePreflightTest(unittest.TestCase):
     def setUp(self):
         self.output = patch("sys.stdout", new_callable=io.StringIO)
@@ -23,6 +30,36 @@ class GradlePreflightTest(unittest.TestCase):
 
     def test_observed_plugin_resolution_error_is_recognized(self):
         self.assertTrue(retryable(failure(), PUBLISHED_VERSION))
+
+    def test_observed_direct_implementation_failure_retries_configuration_only(self):
+        # Regression: main SAST fails before tasks, with an explicit useModule
+        # artifact in the error header rather than the old plugin marker form.
+        output = implementation_error()
+        self.assertTrue(retryable(output, PUBLISHED_VERSION))
+        run = Mock(side_effect=[subprocess.CompletedProcess([], 1, output),
+                                subprocess.CompletedProcess([], 0, "recovered")])
+        sleep = Mock()
+        self.assertEqual(preflight(PUBLISHED_VERSION, run, sleep), 0)
+        self.assertEqual(run.call_count, 2)
+        sleep.assert_called_once_with(10)
+        first, second = [call.args[0] for call in run.call_args_list]
+        self.assertEqual(second, first + ["--refresh-dependencies"])
+        self.assertIn("help", second)
+        self.assertIn("strict", second)
+
+    def test_direct_implementation_requires_exact_pinned_version_and_coordinate(self):
+        for output, version in [
+            (implementation_error("2.5.0"), "2.5.0"),
+            (implementation_error(artifact_version="2.5.0"), PUBLISHED_VERSION),
+            (implementation_error().replace(IMPLEMENTATION, "other:plugin"), PUBLISHED_VERSION),
+            (implementation_error().replace(PLUGIN, "other.plugin"), PUBLISHED_VERSION),
+            (implementation_error().replace(", apply: false", ""), PUBLISHED_VERSION),
+        ]:
+            with self.subTest(output=output):
+                run, sleep = Mock(return_value=subprocess.CompletedProcess([], 1, output)), Mock()
+                self.assertEqual(preflight(version, run, sleep), 1)
+                self.assertEqual(run.call_count, 1)
+                sleep.assert_not_called()
 
     def test_unknown_versions_plugins_and_failures_are_not_retried(self):
         for output, version in [
@@ -44,12 +81,38 @@ class GradlePreflightTest(unittest.TestCase):
             "> Task :testDebugUnitTest FAILED", "> Task :help FAILED",
             "Compilation error", "Script compilation error",
         ]:
-            with self.subTest(error=error):
-                run = Mock(return_value=subprocess.CompletedProcess([], 1, failure() + error))
-                sleep = Mock()
-                self.assertEqual(preflight(PUBLISHED_VERSION, run, sleep), 1)
-                self.assertEqual(run.call_count, 1)
-                sleep.assert_not_called()
+            for output in (failure(), implementation_error()):
+                with self.subTest(error=error, output=output):
+                    run = Mock(return_value=subprocess.CompletedProcess([], 1, output + error))
+                    sleep = Mock()
+                    self.assertEqual(preflight(PUBLISHED_VERSION, run, sleep), 1)
+                    self.assertEqual(run.call_count, 1)
+                    sleep.assert_not_called()
+
+    def test_direct_implementation_rate_limit_retries_without_refresh(self):
+        for filename in (".pom", ".module", ".jar", "-gradle96.jar"):
+            url = ("https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/"
+                   f"compose-compiler-gradle-plugin/{PUBLISHED_VERSION}/"
+                   f"compose-compiler-gradle-plugin-{PUBLISHED_VERSION}{filename}")
+            output = f"Failed to get resource: HEAD. [HTTP 429: {url})]\n" + implementation_error()
+            with self.subTest(filename=filename):
+                run = Mock(side_effect=[subprocess.CompletedProcess([], 1, output),
+                                        subprocess.CompletedProcess([], 0, "recovered")])
+                sleep, jitter = Mock(), Mock(return_value=43)
+                self.assertEqual(preflight(PUBLISHED_VERSION, run, sleep, jitter), 0)
+                self.assertEqual(run.call_args_list[0].args[0], run.call_args_list[1].args[0])
+                sleep.assert_called_once_with(43)
+                jitter.assert_called_once_with(35, 55)
+            for bad in (output.replace("repo.maven.apache.org", "example.com"),
+                        output.replace("HTTP 429", "HTTP 403"),
+                        output + "Checksum verification failed"):
+                with self.subTest(bad=bad):
+                    self.assertFalse(central_marker_rate_limited(bad, PUBLISHED_VERSION))
+
+    def test_persistent_direct_implementation_failure_remains_red(self):
+        run = Mock(return_value=subprocess.CompletedProcess([], 7, implementation_error()))
+        self.assertEqual(preflight(PUBLISHED_VERSION, run, Mock()), 7)
+        self.assertEqual(run.call_count, 2)
 
     def test_success_runs_only_help_once_with_strict_verification(self):
         run = Mock(return_value=subprocess.CompletedProcess([], 0, "ok\n"))
