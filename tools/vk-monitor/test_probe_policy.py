@@ -8,6 +8,8 @@ import monitor
 import probe_report
 import state_store
 import operations
+import ops_cli
+import legal_documents
 
 
 class ProbePolicyTests(unittest.TestCase):
@@ -73,3 +75,39 @@ class ProbePolicyTests(unittest.TestCase):
         state={"version":1,"sources":{"test-a":{"checked_at":100,"failure":"legal-document-redirect"}},"pending":[]}
         result=operations.report(state,sources,100)
         self.assertEqual(result["legal_coverage"],{"total":1,"confirmed":0,"currently_verified":0,"failed":1})
+
+    def test_legal_recovery_pending_is_not_verified_and_is_refreshed_soon(self):
+        source={**self.sources[0],"kind":"legal","minutes":360}
+        blocks=[{"sha256":"a"*64,"clause":str(i),"topics":[]} for i in range(3)]
+        value={"blocks":blocks,"document_sha256":legal_documents.digest(blocks)}
+        old={"baseline":value,"incident":"legal-document-redirect","failure":"legal-document-redirect","failure_count":2}
+        first,events=monitor.transition(old,value,None,100,source)
+        self.assertEqual(events,[])
+        state={"version":1,"sources":{"test-a":first},"pending":[]}
+        report=operations.report(state,[source],100)
+        self.assertEqual(report["summary"],{"pending-confirmation":1,"incidents":1})
+        self.assertEqual(report["coverage"]["verified"],0)
+        self.assertEqual(report["legal_coverage"]["currently_verified"],0)
+        self.assertEqual(report["sources"][0]["next_due"],1900)
+        text=ops_cli.markdown(report,{},0).decode()
+        self.assertIn("test-a",text)
+        self.assertIn("Текст получен один раз",text)
+        self.assertIn("Инцидент пока не закрывается",text)
+        second,events=monitor.transition(first,value,None,1900,source)
+        report=operations.report({**state,"sources":{"test-a":second}},[source],1900)
+        self.assertEqual(report["legal_coverage"]["currently_verified"],1)
+        self.assertEqual(report["summary"],{"observed":1})
+        self.assertEqual([kind for kind,_ in events],["recovery"])
+
+    def test_legal_failure_report_explains_current_reason_without_guessing(self):
+        source={**self.sources[0],"kind":"legal"}
+        for reason,expected in [("legal-document-redirect","Причина перенаправления не установлена"),
+                                ("http-403","HTTP 403"),
+                                ("legal-browser-document-unverifiable","Не удалось подтвердить содержимое")]:
+            state={"version":1,"sources":{"test-a":{"checked_at":100,"failure":reason,"incident":"legal-document-redirect"}},"pending":[]}
+            report=operations.report(state,[source],100)
+            text=ops_cli.markdown(report,{},0).decode()
+            self.assertIn("Неподтверждённые документы и открытые инциденты",text)
+            self.assertIn(expected,text)
+            self.assertIn(reason,text)
+            self.assertEqual(report["coverage"]["verified"],0)

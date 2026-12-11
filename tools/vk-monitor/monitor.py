@@ -261,21 +261,31 @@ def transition(previous, snapshot, failure, now, source=None):
             state["incident"] = failure
             events.append(("availability", failure))
         return state, events
-    state.pop("retry_at", None)
-    state["last_success"] = now
-    state.pop("failure", None)
-    state.pop("failure_count", None)
-    if state.pop("incident", None):
-        events.append(("recovery", "Public signal available again"))
-    if source and source["kind"] in {"store", "store_catalog"} and "baseline" in previous:
-        baseline, snapshot = store_metadata.comparable(previous["baseline"], snapshot)
-        previous = {**previous, "baseline": baseline}
-        state["baseline"] = baseline
-    # Old whole-page hash from pre-stage-5 API rules is not comparable.
+    # Migrate old whole-page fingerprints before confirming a recovery. A
+    # legacy baseline must not make one newly extracted document sufficient.
     if source and source["kind"] == "legal" and "text_sha256" in previous.get("baseline",{}):
         previous = {k:v for k,v in previous.items() if k not in {"baseline","candidate"}}
         state.pop("baseline",None)
         state.pop("candidate",None)
+    state.pop("retry_at", None)
+    state["last_success"] = now
+    state.pop("failure", None)
+    state.pop("failure_count", None)
+    # A successful legal-page retrieval is not yet a confirmed recovery.
+    # Reuse the normal document candidate so a failure clears the evidence and
+    # a different fingerprint restarts confirmation. No new state fields.
+    if source and source["kind"] == "legal" and previous.get("incident"):
+        if previous.get("candidate") != snapshot:
+            state["candidate"] = snapshot
+            return state, events
+    if state.pop("incident", None):
+        detail = ("Legal document verified in two consecutive matching observations"
+                  if source and source["kind"] == "legal" else "Public signal available again")
+        events.append(("recovery", detail))
+    if source and source["kind"] in {"store", "store_catalog"} and "baseline" in previous:
+        baseline, snapshot = store_metadata.comparable(previous["baseline"], snapshot)
+        previous = {**previous, "baseline": baseline}
+        state["baseline"] = baseline
     if "baseline" not in previous:
         if source and source["kind"] == "legal":
             if previous.get("candidate") == snapshot:
@@ -342,6 +352,10 @@ def notify(repo, source, kind, detail, event_id):
             + f"Requested region: {source.get('region', 'not specified')} ({source.get('scope', 'public signal')})\n\n"
             f"Signal: {kind}\n\n"
             + "\n".join("    " + line for line in detail.splitlines())
+            + ("\n\nLegal document verification failed. This does not establish that the document was removed "
+               "or that VK Music is unavailable. The incident remains open until two consecutive "
+               "observations verify matching document content."
+               if source.get("kind") == "legal" and kind == "availability" else "")
             + f"\n\n[Workflow run]({run})\n\n"
             "Public probe only. Not proof of a VK-wide outage, successful login, "
             "or music access. Review manually.\n\n" + marker)

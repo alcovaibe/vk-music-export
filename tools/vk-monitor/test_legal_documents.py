@@ -86,6 +86,83 @@ class LegalTests(unittest.TestCase):
         self.assertEqual(s["baseline"],a)
         self.assertEqual(e[0][0],"availability")
 
+    def test_incident_without_baseline_recovers_only_after_matching_documents(self):
+        value=legal.extract(fixture(),"api-rules")
+        record={"incident":"legal-document-redirect","failure":"legal-document-redirect","failure_count":2}
+        first,events=monitor.transition(record,value,None,10,self.source)
+        self.assertEqual(events,[])
+        self.assertEqual(first["incident"],record["incident"])
+        self.assertEqual(first["candidate"],value)
+        self.assertNotIn("baseline",first)
+        state_store.validate({"version":1,"sources":{"vk-rules":first},"pending":[]},[self.source])
+        second,events=monitor.transition(first,value,None,11,self.source)
+        self.assertEqual([kind for kind,_ in events],["recovery"])
+        self.assertIn("two consecutive",events[0][1])
+        self.assertNotIn("incident",second)
+        self.assertNotIn("candidate",second)
+        self.assertEqual(second["baseline"],value)
+        self.assertEqual(monitor.transition(second,value,None,12,self.source)[1],[])
+
+    def test_recovery_requires_two_successes_even_for_unchanged_baseline(self):
+        value=legal.extract(fixture(),"api-rules")
+        record={"baseline":value,"incident":"network","failure":"network","failure_count":3}
+        first,events=monitor.transition(record,value,None,10,self.source)
+        self.assertEqual(events,[])
+        self.assertEqual(first["baseline"],value)
+        second,events=monitor.transition(first,value,None,11,self.source)
+        self.assertEqual([kind for kind,_ in events],["recovery"])
+        self.assertNotIn("incident",second)
+        self.assertNotIn("candidate",second)
+
+    def test_failure_or_changed_text_restarts_recovery_confirmation(self):
+        a=legal.extract(fixture(),"api-rules")
+        b=legal.extract(fixture(clause="1.6. Пользователю запрещено хранить данные."),"api-rules")
+        record={"baseline":a,"incident":"network","failure":"network","failure_count":2}
+        first,_=monitor.transition(record,b,None,10,self.source)
+        failed,events=monitor.transition(first,None,"http-403",11,self.source)
+        self.assertEqual(events,[])
+        self.assertNotIn("candidate",failed)
+        restarted,events=monitor.transition(failed,b,None,12,self.source)
+        self.assertEqual(events,[])
+        changed,events=monitor.transition(restarted,a,None,13,self.source)
+        self.assertEqual(events,[])
+        self.assertEqual(changed.get("candidate"),a)
+        second,events=monitor.transition(changed,a,None,14,self.source)
+        self.assertEqual([kind for kind,_ in events],["recovery"])
+        self.assertEqual(second["baseline"],a)
+
+    def test_confirmed_changed_document_recovers_and_reports_text_change_once(self):
+        a=legal.extract(fixture(),"api-rules")
+        b=legal.extract(fixture(clause="1.6. Пользователю запрещено хранить данные."),"api-rules")
+        record={"baseline":a,"incident":"network","failure":"network","failure_count":2}
+        first,_=monitor.transition(record,b,None,10,self.source)
+        self.assertEqual(first["baseline"],a)
+        second,events=monitor.transition(first,b,None,11,self.source)
+        self.assertEqual([kind for kind,_ in events],["recovery","change"])
+        self.assertEqual(second["baseline"],b)
+        self.assertEqual(monitor.transition(second,b,None,12,self.source)[1],[])
+
+    def test_legacy_baseline_does_not_skip_recovery_confirmation(self):
+        value=legal.extract(fixture(),"api-rules")
+        record={"baseline":{"text_sha256":"a"*64},"incident":"network"}
+        first,events=monitor.transition(record,value,None,10,self.source)
+        self.assertEqual(events,[])
+        self.assertNotIn("baseline",first)
+        second,events=monitor.transition(first,value,None,11,self.source)
+        self.assertEqual([kind for kind,_ in events],["recovery"])
+        self.assertEqual(second["baseline"],value)
+
+    @patch("monitor.gh_api")
+    @patch.dict("os.environ", {"GITHUB_RUN_ID":"123"})
+    def test_legal_issue_explains_verification_gap_without_claiming_service_outage(self,gh):
+        gh.side_effect=[[[]],{}]
+        source={**self.source,"severity":"high","url":"https://dev.vk.ru/ru/rules","component":"VK API rules"}
+        monitor.notify("owner/repo",source,"availability","legal-document-redirect","a"*64)
+        body=gh.call_args.args[2]["body"]
+        self.assertIn("does not establish that the document was removed",body)
+        self.assertIn("two consecutive",body)
+        self.assertIn("<!-- vk-monitor:"+"a"*64+" -->",body)
+
     def test_hash_integrity(self):
         a=legal.extract(fixture(),"api-rules")
         a["blocks"][0]["sha256"]="0"*64

@@ -122,6 +122,23 @@ HEALTH_REASON_RU = {
 }
 
 
+def legal_problem(row):
+    """Explain recorded evidence without guessing why VK redirected a request."""
+    reason = row.get("failure", "")
+    if not reason and row["status"] == "pending-confirmation":
+        return ("Текст получен один раз; ожидается повторное совпадение."
+                + (" Инцидент пока не закрывается." if row.get("incident") else ""))
+    if reason in {"legal-document-redirect", "legal-browser-document-redirect"}:
+        return "Переход на другую страницу: текст нужного документа не подтверждён. Причина перенаправления не установлена."
+    if reason == "legal-browser-challenge":
+        return "Получена страница проверки доступа вместо документа."
+    if reason in {"legal-document-unverifiable", "legal-browser-document-unverifiable"}:
+        return "Не удалось подтвердить содержимое и принадлежность текста нужному документу."
+    if re.fullmatch(r"http-[345]\d\d", reason):
+        return "HTTP " + reason[5:] + ": документ не получен; этот код сам по себе не доказывает удаление документа."
+    return "Проверка не завершена достоверным результатом; см. код и журнал соответствующего запуска."
+
+
 def markdown(report, manifest, state_bytes):
     level,reason = ops.health(report,report["generated_at"])
     lines=["# VK Upstream Monitor — состояние мониторинга","",
@@ -156,6 +173,17 @@ def markdown(report, manifest, state_bytes):
         lines += ["","## Покрытие юридических документов","",
                   f"Подтверждены по последнему состоянию: {coverage['currently_verified']}/{coverage['total']}; ранее подтверждённые эталоны: {coverage['confirmed']}; ошибки проверки: {coverage['failed']}.",
                   "Сигнал активности мониторинга не означает, что все документы доступны."]
+        review = [r for r in report["sources"] if r["group"] == "legal"
+                  and (r["status"] != "observed" or r.get("incident"))]
+        if review:
+            lines += ["", "Неподтверждённые документы и открытые инциденты:", "",
+                      "| Источник | Последняя попытка (UTC) | Текущий код | Что установлено |",
+                      "|---|---|---|---|"]
+            for row in review:
+                lines.append("| " + " | ".join([row["id"], timestamp(row["checked_at"]),
+                             row["failure"] or row["status"], legal_problem(row)]) + " |")
+            lines += ["", "Ошибка чтения документа не доказывает его удаление или недоступность VK Музыки. "
+                      "Юридический инцидент закрывается только после двух последовательных проверок с одинаковым подтверждённым текстом."]
     lines += ["","## Статистика работы (календарные периоды UTC)","",
               "| Дни | Проверки | Ошибки | HTTP-запросы | Повторные попытки | Изменения | Инциденты | Восстановления | Время сбора, с |",
               "|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
