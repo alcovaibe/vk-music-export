@@ -32,7 +32,7 @@
         "seconds": 536
       }
     },
-    "delivered_at": 1796982548,
+    "delivered_at": 1796986914,
     "first_heartbeat": 1796785085,
     "heartbeat": 1796986910,
     "history": [
@@ -140,7 +140,7 @@
     "last_manual": 0,
     "last_scheduled": 1796986910,
     "last_trigger": "cloudflare",
-    "pending": 2,
+    "pending": 0,
     "runs": [
       {
         "at": 1796785085,
@@ -443,22 +443,7 @@
       }
     ]
   },
-  "pending": [
-    {
-      "detail": "legal-document-redirect",
-      "id": "b2aeda79a6ef4b33a53c7e9209efd6b6180ef6723f4823cc3e6db3e948fa9520",
-      "kind": "availability",
-      "observed_at": 1796986900,
-      "source": "vk-legal-privacy"
-    },
-    {
-      "detail": "legal-document-redirect",
-      "id": "75719f5ede259bd191fb23e9d8849a64183ef98239ad2ef9c78cc0b406d21b1b",
-      "kind": "availability",
-      "observed_at": 1796986901,
-      "source": "vk-legal-terms"
-    }
-  ],
+  "pending": [],
   "sources": {
     "vk-android-releases": {
       "baseline": {
