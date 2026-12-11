@@ -171,3 +171,37 @@ PR live jobs now use --ci-probe instead of --require-all: all configured sources
 Strict --require-all remains available; dispatch mode legal-audit runs the eight legal sources read-only with strict coverage failure and no production writes. This is separate from the PR execution acceptance criterion. Do not equate green PR CI with 8/8 legal document coverage. The historical strict-CI descriptions above describe the previous policy.
 
 Production behavior is unchanged: all sources remain scheduled, failures retain last valid baselines, repeated failures create Issues, successful recovery closes incidents. Dashboard now reports legal coverage separately from infrastructure heartbeat. The watchdog also flags recorded internal probe exceptions. No new URL guessing, login automation or challenge bypass. Actual full legal coverage remains an unresolved acceptance requirement; a trusted current public source or a separately authorized lawful retrieval environment is needed for the three unverified documents.
+
+### Подтверждение восстановления юридических документов
+
+Юридический инцидент остаётся открытым после первого успешного чтения. Текст
+сохраняется как `candidate`, а источник показывается как «Ожидает подтверждения»
+и повторно проверяется через 30 минут. Только два последовательных успешных
+наблюдения с одинаковым отпечатком документа создают событие `recovery`.
+Это правило действует и при совпадении с прежним эталоном. Ошибка между
+наблюдениями очищает кандидата; другой текст начинает подтверждение заново.
+Неподтверждённое восстановление не увеличивает показатель подтверждённого охвата.
+`last_success` при этом обозначает последнее успешное чтение, а не закрытие
+инцидента: для подтверждения нужно учитывать статус источника и эталон.
+
+Если подтверждённый текст изменился, второй одинаковый результат создаёт
+события восстановления и изменения текста. Последний достоверный эталон
+сохраняется до подтверждения. Для остальных типов источников прежнее правило
+восстановления не меняется. Формат состояния и идентификаторы источников
+сохранены; миграция старого отпечатка страницы не пропускает подтверждение.
+
+Dashboard отдельно перечисляет неподтверждённые юридические источники,
+текущую причину и время последней попытки. `legal-document-redirect` и
+`legal-browser-document-redirect` означают переход за пределы распознанного
+маршрута документа. Эти коды сами по себе не устанавливают причину перехода,
+удаление документа или недоступность музыкального сервиса. В уведомлениях
+о юридических инцидентах также указано это ограничение.
+
+Диагностика 11 декабря 2026 года: Issues #141, #142 и #152 остаются пробелами
+охвата, а не устранёнными сбоями. В [проверке исходной версии #160](https://github.com/alcovaibe/vk-music-export/actions/runs/48689134338/job/149659825937)
+все три музыкальных документа получили `legal-document-redirect`; отчёт
+производственного состояния от 03:32 UTC подтверждал 5/8 документов, без
+эталонов этих трёх источников. Эта доработка исправляет преждевременное
+закрытие инцидентов и поясняет диагностику, но не восстанавливает получение
+трёх документов. Она не меняет адреса, правила идентификации текста,
+политику CI или критерии строгого аудита и не закрывает эти Issues при слиянии.
