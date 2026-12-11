@@ -25,16 +25,16 @@
         "changes": 0,
         "failures": 12,
         "incidents": 2,
-        "probes": 419,
+        "probes": 479,
         "recoveries": 0,
-        "requests": 468,
+        "requests": 535,
         "retries": 0,
-        "seconds": 604
+        "seconds": 680
       }
     },
     "delivered_at": 1796998615,
     "first_heartbeat": 1796785085,
-    "heartbeat": 1796998613,
+    "heartbeat": 1797003153,
     "history": [
       {
         "at": 1796843836,
@@ -135,10 +135,10 @@
         "source": "vk-legal-terms"
       }
     ],
-    "last_cloudflare_scheduled": 1796998613,
+    "last_cloudflare_scheduled": 1797003153,
     "last_github_scheduled": 1796989739,
     "last_manual": 0,
-    "last_scheduled": 1796998613,
+    "last_scheduled": 1797003153,
     "last_trigger": "cloudflare",
     "pending": 0,
     "runs": [
@@ -479,6 +479,19 @@
           "retries": 0,
           "seconds": 31
         }
+      },
+      {
+        "at": 1797003153,
+        "counts": {
+          "changes": 0,
+          "failures": 0,
+          "incidents": 0,
+          "probes": 60,
+          "recoveries": 0,
+          "requests": 67,
+          "retries": 0,
+          "seconds": 76
+        }
       }
     ]
   },
@@ -501,8 +514,8 @@
         "release/61767262": "a67943f75a119ca8e2c6fc70f85ac635dc97315c05dd6fa3d78060d502ee9370",
         "window": "bf43230155b443cc8e4eee16f02ecf9c9b9a9bbc3b37ef3ac1b095fba2fa548e"
       },
-      "checked_at": 1796977887,
-      "last_success": 1796977887,
+      "checked_at": 1797003096,
+      "last_success": 1797003096,
       "stable_since": 1796785052
     },
     "vk-android-sdk": {
@@ -518,8 +531,8 @@
         "ea254d59fe826533ec9445ed70af64af0f23293d0ec915281c4ef89161903755": "07f2adf0dbb5a4ada01ce0f23be262ce74d4e890",
         "fe204b9b8b9d045effd41fa43b159aff33f94f1f4ede184cbff8400d4554a944": "e5ef9f63070c038c9cfbb8667ed463cadabf9ad7"
       },
-      "checked_at": 1796977878,
-      "last_success": 1796977878,
+      "checked_at": 1797003077,
+      "last_success": 1797003077,
       "stable_since": 1796785053
     },
     "vk-android-tree": {
@@ -2490,8 +2503,8 @@
         "host/src/main/java/com/vk/api/sdk/host/VKHost.kt": "c0d7c8b9aedfaeae0230f1f5e4a5c94812ee325d",
         "samples/app/src/main/res/xml/network_security_config.xml": "8ec516879652aca37138bf9f85d92f607b36686c"
       },
-      "checked_at": 1796977887,
-      "last_success": 1796977887,
+      "checked_at": 1797003097,
+      "last_success": 1797003097,
       "stable_since": 1796785053
     },
     "vk-api-contract": {
@@ -2503,16 +2516,16 @@
           "request_params"
         ]
       },
-      "checked_at": 1796998612,
-      "last_success": 1796998612,
+      "checked_at": 1797003150,
+      "last_success": 1797003150,
       "stable_since": 1796785054
     },
     "vk-api-docs": {
       "baseline": {
         "text_sha256": "fb5c3c1500b45f74bb420d32b5b720a2194497221ad96e525a38d5b22b2c1f1c"
       },
-      "checked_at": 1796977879,
-      "last_success": 1796977879,
+      "checked_at": 1797003080,
+      "last_success": 1797003080,
       "stable_since": 1796785055
     },
     "vk-api-schema": {
@@ -2529,8 +2542,8 @@
         "users/objects.json": "0d4df8488483d3d00c4e3751a229f5376135107d",
         "users/responses.json": "291594eed33dcc3911b1643812383059009adac1"
       },
-      "checked_at": 1796998604,
-      "last_success": 1796998604,
+      "checked_at": 1797003141,
+      "last_success": 1797003141,
       "stable_since": 1796785058
     },
     "vk-appgallery": {
@@ -2539,8 +2552,8 @@
         "version": "10.1",
         "version_code": 62555
       },
-      "checked_at": 1796998607,
-      "last_success": 1796998607,
+      "checked_at": 1797003145,
+      "last_success": 1797003145,
       "stable_since": 1796785058
     },
     "vk-appgallery-am": {
@@ -2767,8 +2780,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796977888,
-      "last_success": 1796977888,
+      "checked_at": 1797003098,
+      "last_success": 1797003098,
       "stable_since": 1796785084
     },
     "vk-apple-tj": {
@@ -2799,8 +2812,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796977889,
-      "last_success": 1796977889,
+      "checked_at": 1797003101,
+      "last_success": 1797003101,
       "stable_since": 1796785085
     },
     "vk-apple-uz": {
@@ -2815,8 +2828,8 @@
       "baseline": {
         "coverage": "706835986706911483651b6cfa7106c5bde5b022786bd8e5bd56244a3c06463c"
       },
-      "checked_at": 1796989730,
-      "last_success": 1796989730,
+      "checked_at": 1797003141,
+      "last_success": 1797003141,
       "stable_since": 1796830332
     },
     "vk-contract-friends": {
@@ -2833,8 +2846,8 @@
         "param/friends.get/user_id": "4b25bbfd2597096e4334f25b32af2b1b0c1f22ba13dc6c029fc34fa8460bf407",
         "responses/friends.get": "a515c366d9fa4a7e4fd305ba31cd1a42da7950739f2b40da5734b74b1b56c43a"
       },
-      "checked_at": 1796989730,
-      "last_success": 1796989730,
+      "checked_at": 1797003141,
+      "last_success": 1797003141,
       "stable_since": 1796830332
     },
     "vk-contract-users": {
@@ -2848,8 +2861,8 @@
         "param/users.get/user_ids": "cb203358deb1aa5c67457331f610bf91e4c7abf7bea1b47de67e8d73814013ad",
         "responses/users.get": "4befb4008dc92146a89085f12329ae2b915a560048809c8697d5330dbed02238"
       },
-      "checked_at": 1796989730,
-      "last_success": 1796989730,
+      "checked_at": 1797003141,
+      "last_success": 1797003141,
       "stable_since": 1796830332
     },
     "vk-galaxy-store": {
@@ -2857,8 +2870,8 @@
         "developer_sha256": "979d2436cbbf88831105f3a787e28a23e21e6f95d0cc0db8cdbfb1410df928d0",
         "version": "10.1"
       },
-      "checked_at": 1796998608,
-      "last_success": 1796998608,
+      "checked_at": 1797003146,
+      "last_success": 1797003146,
       "stable_since": 1796830320
     },
     "vk-galaxy-store-am": {
@@ -3001,16 +3014,16 @@
         "listing": "listed",
         "updated_date": "2026-11-30"
       },
-      "checked_at": 1796830413,
-      "last_success": 1796830413,
+      "checked_at": 1797003079,
+      "last_success": 1797003079,
       "stable_since": 1796830413
     },
     "vk-google-play-ae": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796830413,
-      "last_success": 1796830413,
+      "checked_at": 1797003085,
+      "last_success": 1797003085,
       "stable_since": 1796830413
     },
     "vk-google-play-af": {
@@ -3018,8 +3031,8 @@
         "listing": "listed",
         "updated_date": "2026-11-30"
       },
-      "checked_at": 1796830413,
-      "last_success": 1796830413,
+      "checked_at": 1797003088,
+      "last_success": 1797003088,
       "stable_since": 1796830413
     },
     "vk-google-play-ag": {
@@ -3027,8 +3040,8 @@
         "listing": "listed",
         "updated_date": "2026-11-30"
       },
-      "checked_at": 1796830414,
-      "last_success": 1796830414,
+      "checked_at": 1797003091,
+      "last_success": 1797003091,
       "stable_since": 1796830414
     },
     "vk-google-play-ai": {
@@ -3036,16 +3049,16 @@
         "listing": "listed",
         "updated_date": "2026-11-30"
       },
-      "checked_at": 1796830414,
-      "last_success": 1796830414,
+      "checked_at": 1797003092,
+      "last_success": 1797003092,
       "stable_since": 1796830414
     },
     "vk-google-play-al": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796830414,
-      "last_success": 1796830414,
+      "checked_at": 1797003096,
+      "last_success": 1797003096,
       "stable_since": 1796830414
     },
     "vk-google-play-am": {
@@ -3060,8 +3073,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796830414,
-      "last_success": 1796830414,
+      "checked_at": 1797003097,
+      "last_success": 1797003097,
       "stable_since": 1796830414
     },
     "vk-google-play-aq": {
@@ -3069,8 +3082,8 @@
         "listing": "listed",
         "updated_date": "2026-11-30"
       },
-      "checked_at": 1796830414,
-      "last_success": 1796830414,
+      "checked_at": 1797003098,
+      "last_success": 1797003098,
       "stable_since": 1796830414
     },
     "vk-google-play-ar": {
@@ -3078,8 +3091,8 @@
         "listing": "listed",
         "updated_date": "2026-11-30"
       },
-      "checked_at": 1796830414,
-      "last_success": 1796830414,
+      "checked_at": 1797003099,
+      "last_success": 1797003099,
       "stable_since": 1796830414
     },
     "vk-google-play-as": {
@@ -3087,16 +3100,16 @@
         "listing": "listed",
         "updated_date": "2026-11-30"
       },
-      "checked_at": 1796830415,
-      "last_success": 1796830415,
+      "checked_at": 1797003101,
+      "last_success": 1797003101,
       "stable_since": 1796830415
     },
     "vk-google-play-at": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796830415,
-      "last_success": 1796830415,
+      "checked_at": 1797003101,
+      "last_success": 1797003101,
       "stable_since": 1796830415
     },
     "vk-google-play-au": {
@@ -3104,8 +3117,8 @@
         "listing": "listed",
         "updated_date": "2026-11-30"
       },
-      "checked_at": 1796830415,
-      "last_success": 1796830415,
+      "checked_at": 1797003102,
+      "last_success": 1797003102,
       "stable_since": 1796830415
     },
     "vk-google-play-aw": {
@@ -4616,8 +4629,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796977889,
-      "last_success": 1796977889,
+      "checked_at": 1797003101,
+      "last_success": 1797003101,
       "stable_since": 1796830336
     },
     "vk-google-play-rw": {
@@ -4971,8 +4984,8 @@
         "listing": "listed",
         "updated_date": "2026-11-30"
       },
-      "checked_at": 1796977889,
-      "last_success": 1796977889,
+      "checked_at": 1797003102,
+      "last_success": 1797003102,
       "stable_since": 1796830336
     },
     "vk-google-play-uy": {
@@ -5115,8 +5128,8 @@
       "baseline": {
         "edge": "reachable"
       },
-      "checked_at": 1796998612,
-      "last_success": 1796998612,
+      "checked_at": 1797003151,
+      "last_success": 1797003151,
       "stable_since": 1796830309
     },
     "vk-id-android-releases": {
@@ -5143,8 +5156,8 @@
         "release/392974183": "9eed72d6d4fa3141b1169e415e5b06739c2c3bec7bb47ab32853e16217228cf1",
         "window": "bf43230155b443cc8e4eee16f02ecf9c9b9a9bbc3b37ef3ac1b095fba2fa548e"
       },
-      "checked_at": 1796977883,
-      "last_success": 1796977883,
+      "checked_at": 1797003088,
+      "last_success": 1797003088,
       "stable_since": 1796830334
     },
     "vk-id-android-tree": {
@@ -5304,8 +5317,8 @@
         "sdk/onetap/onetap-compose/src/main/kotlin/com/vk/id/onetap/compose/onetap/sheet/content/SheetContentAuthInProgress.kt": "d245c0ef8fc3a1e06375657bf949a882bb1909ad",
         "sdk/onetap/onetap-compose/src/main/kotlin/com/vk/id/onetap/compose/onetap/sheet/content/SheetContentAuthSuccess.kt": "f94148c28f4ac1db335ce08163fb1f1da582ce6f"
       },
-      "checked_at": 1796977885,
-      "last_success": 1796977885,
+      "checked_at": 1797003091,
+      "last_success": 1797003091,
       "stable_since": 1796830334
     },
     "vk-id-legal-privacy": {
@@ -6213,8 +6226,8 @@
         ],
         "document_sha256": "c118d40077b85e1710f859388fdf248cfc7561b654226d0074e9aac517eeb4e1"
       },
-      "checked_at": 1796977903,
-      "last_success": 1796977903,
+      "checked_at": 1797003113,
+      "last_success": 1797003113,
       "stable_since": 1796843828
     },
     "vk-id-legal-terms": {
@@ -7061,8 +7074,8 @@
         ],
         "document_sha256": "2c74c3a8ac7c43c778a3e1789439bb3fe46916d7219b121a7c9caa8e0e84e8c1"
       },
-      "checked_at": 1796977891,
-      "last_success": 1796977891,
+      "checked_at": 1797003103,
+      "last_success": 1797003103,
       "stable_since": 1796843821
     },
     "vk-id-sdk": {
@@ -7078,8 +7091,8 @@
         "e923247eca7fc35ee65507aa2b1a329d3f02f263728b024f779ac412485aafe8": "0528231f965d62263f0a06626126a782eb298772",
         "f96a10e74c0780cf9b8e73e4bd0dac0432334281116782242e2ebd6b3b3dd2dc": "701cac0bf429a9060a00ec1c930adc080cdd4c85"
       },
-      "checked_at": 1796998606,
-      "last_success": 1796998606,
+      "checked_at": 1797003143,
+      "last_success": 1797003143,
       "stable_since": 1796830310
     },
     "vk-id-web-releases": {
@@ -7106,8 +7119,8 @@
         "release/246698221": "6d6096ff1a4ef9fcad797a653f7070b3d26af6d4c6666c83f5ced7539cfcdc49",
         "window": "bf43230155b443cc8e4eee16f02ecf9c9b9a9bbc3b37ef3ac1b095fba2fa548e"
       },
-      "checked_at": 1796977889,
-      "last_success": 1796977889,
+      "checked_at": 1797003102,
+      "last_success": 1797003102,
       "stable_since": 1796830333
     },
     "vk-id-web-sdk": {
@@ -7155,8 +7168,8 @@
         "src/widgets/oauthList/template.ts": "400fc2afa93327279119e358a4ec692463c45d6f",
         "src/widgets/oauthList/types.ts": "d3908da5e9c0ed263d56981ea055c83ac9d19dc9"
       },
-      "checked_at": 1796977886,
-      "last_success": 1796977886,
+      "checked_at": 1797003092,
+      "last_success": 1797003092,
       "stable_since": 1796830333
     },
     "vk-legal-privacy": {
@@ -8972,8 +8985,8 @@
       "baseline": {
         "edge": "reachable"
       },
-      "checked_at": 1796998613,
-      "last_success": 1796998613,
+      "checked_at": 1797003152,
+      "last_success": 1797003152,
       "stable_since": 1796830308
     },
     "vk-method-audio-get": {
@@ -9139,8 +9152,8 @@
         "version": "8.54",
         "version_code": 15328
       },
-      "checked_at": 1796998610,
-      "last_success": 1796998610,
+      "checked_at": 1797003149,
+      "last_success": 1797003149,
       "stable_since": 1796830322
     },
     "vk-music-appgallery-am": {
@@ -9270,8 +9283,8 @@
         "version": "8.54",
         "version_code": 15328
       },
-      "checked_at": 1796914929,
-      "last_success": 1796914929
+      "checked_at": 1797003078,
+      "last_success": 1797003078
     },
     "vk-music-appgallery-uz": {
       "baseline": {
@@ -9280,95 +9293,95 @@
         "version": "8.54",
         "version_code": 15328
       },
-      "checked_at": 1796914930,
-      "last_success": 1796914930
+      "checked_at": 1797003083,
+      "last_success": 1797003083
     },
     "vk-music-apple-am": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796959894,
-      "last_success": 1796959894,
+      "checked_at": 1797003086,
+      "last_success": 1797003086,
       "stable_since": 1796914932
     },
     "vk-music-apple-az": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796959909,
-      "last_success": 1796959909,
+      "checked_at": 1797003088,
+      "last_success": 1797003088,
       "stable_since": 1796914932
     },
     "vk-music-apple-by": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796959909,
-      "last_success": 1796959909,
+      "checked_at": 1797003092,
+      "last_success": 1797003092,
       "stable_since": 1796914932
     },
     "vk-music-apple-ee": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796959910,
-      "last_success": 1796959910,
+      "checked_at": 1797003093,
+      "last_success": 1797003093,
       "stable_since": 1796914932
     },
     "vk-music-apple-ge": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796959911,
-      "last_success": 1796959911,
+      "checked_at": 1797003096,
+      "last_success": 1797003096,
       "stable_since": 1796914932
     },
     "vk-music-apple-kg": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796959911,
-      "last_success": 1796959911,
+      "checked_at": 1797003098,
+      "last_success": 1797003098,
       "stable_since": 1796914933
     },
     "vk-music-apple-kz": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796959912,
-      "last_success": 1796959912,
+      "checked_at": 1797003098,
+      "last_success": 1797003098,
       "stable_since": 1796914933
     },
     "vk-music-apple-lt": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796959912,
-      "last_success": 1796959912,
+      "checked_at": 1797003101,
+      "last_success": 1797003101,
       "stable_since": 1796914933
     },
     "vk-music-apple-lv": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796959913,
-      "last_success": 1796959913,
+      "checked_at": 1797003101,
+      "last_success": 1797003101,
       "stable_since": 1796914933
     },
     "vk-music-apple-md": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796959914,
-      "last_success": 1796959914,
+      "checked_at": 1797003102,
+      "last_success": 1797003102,
       "stable_since": 1796914933
     },
     "vk-music-apple-ru": {
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796977890,
-      "last_success": 1796977890,
+      "checked_at": 1797003102,
+      "last_success": 1797003102,
       "stable_since": 1796830336
     },
     "vk-music-apple-tj": {
@@ -9399,8 +9412,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796977890,
-      "last_success": 1796977890,
+      "checked_at": 1797003103,
+      "last_success": 1797003103,
       "stable_since": 1796830337
     },
     "vk-music-apple-uz": {
@@ -9416,8 +9429,8 @@
         "developer_sha256": "979d2436cbbf88831105f3a787e28a23e21e6f95d0cc0db8cdbfb1410df928d0",
         "version": "8.54"
       },
-      "checked_at": 1796998611,
-      "last_success": 1796998611,
+      "checked_at": 1797003150,
+      "last_success": 1797003150,
       "stable_since": 1796830323
     },
     "vk-music-galaxy-store-am": {
@@ -11168,8 +11181,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796977890,
-      "last_success": 1796977890,
+      "checked_at": 1797003103,
+      "last_success": 1797003103,
       "stable_since": 1796830336
     },
     "vk-music-google-play-rw": {
@@ -11523,8 +11536,8 @@
         "listing": "listed",
         "updated_date": "2026-10-22"
       },
-      "checked_at": 1796977890,
-      "last_success": 1796977890,
+      "checked_at": 1797003103,
+      "last_success": 1797003103,
       "stable_since": 1796830336
     },
     "vk-music-google-play-uy": {
@@ -11664,10 +11677,702 @@
       "stable_since": 1796955375
     },
     "vk-music-legal-license": {
-      "checked_at": 1796977913,
-      "failure": "legal-browser-document-unverifiable",
-      "failure_count": 7,
+      "candidate": {
+        "blocks": [
+          {
+            "clause": "",
+            "sha256": "bde99b13e0a9d5a282291da3d8b0890f6f50ca24317c63d470623523c979ff96",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "a5cb772b9bbbc6a77391226d46509e050853f776a36e22fa2853405f9592e177",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "a64280cd11ba4d17b366b8c79e4d9eef9c8ff6102bfba49a2721f3dbff56c831",
+            "topics": [
+              "content-rights",
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "eca223687347f1a4240888c74b971b22139d9d280a8a3644b2abb62148cd3e4d",
+            "topics": [
+              "content-rights",
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "beb05c722e9b7e8eef67a3dcc72f66667a05fc6fdb64cb6486f4996ff09a89ab",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9aabbeba4716f123978027ebffc1a1817b332809c1dfed072239ca48f496cdba",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "1df19f92a911461b1f11380b4edc914f2f26b9352f1190dbc70d8842a2aeda88",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "362b60bef329c6707898f2e83bbeae321e79b0fe54f50bc703bb9767c1ad3ddb",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "7c6e738d85796e46b2f72b5f46d12e8bf32e12129537b8a971a87ab52c9778d4",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "1",
+            "sha256": "4d47e7976c1c68acba96d73e965a24bd9ef39f4f3921288d3ee76e028379aaf4",
+            "topics": []
+          },
+          {
+            "clause": "1.1",
+            "sha256": "8ad854593982cc433f641ec94079926e7ecbd41e8eb930b228ccdca1ccf06383",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "1.2",
+            "sha256": "82347d1d84fdc3d27789e5d0432fe54f966aa4243d49d29a1ff2cbb89e8be5bb",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "bb79d68899234b8994f97a73e98377ce0ee74c8c34207021aaced985bb4b07a8",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "1e7ca707b5e8f83ffcd88723ab6b58993de63bd98f45062fb77d14f459dc97d9",
+            "topics": [
+              "download-offline"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "d0a5d100a9122acbe53d20b27f4b28fd6579fa0cbc3d36f38e322cf190476eaa",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "b8283f3529d42f75b6a5d8a1ae3cd3e07b48b183ff08fa9102f7839636265e46",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "d618dc84f555bf638082ccd9803ea1e6fabe0a3423c6b91e43f0a78bd8ce354e",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "5fd20f6af895de46de8d8651e5e2b83805cbfc78e34796f54e62c114d7cdf80b",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "1.3",
+            "sha256": "6d217ee47e22ae770218a6c538e4d1ea706e223febece50fb5e7f0f825ce5388",
+            "topics": [
+              "content-rights",
+              "liability",
+              "subscription"
+            ]
+          },
+          {
+            "clause": "1.4",
+            "sha256": "78c5a35af894ee1c64df2abb70baa616e77f8395157b153cc25c1ca6e9745f2a",
+            "topics": [
+              "content-rights",
+              "subscription"
+            ]
+          },
+          {
+            "clause": "1.5",
+            "sha256": "fd220f50b48b867454f0f6f83a7ae5a2a7c6f14780765facc00fd7e4e088d217",
+            "topics": []
+          },
+          {
+            "clause": "1.6",
+            "sha256": "e77e600a861f35b4a31114dbb3bdb9ec2582e512ab34486142091da2d639f1f2",
+            "topics": []
+          },
+          {
+            "clause": "1.7",
+            "sha256": "19cac2885148274f48127d30b2bea1292adc2dea2d981f8df9e9ab927dc097a4",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "1.8",
+            "sha256": "f35fb56c3f9886db9b717d926ee49a820d284fa4cef08be106dfc6277e8a831b",
+            "topics": []
+          },
+          {
+            "clause": "1.9",
+            "sha256": "578e8eee1bf47d0eaebf82e57eb0c0edd8b5ac3dc8628a5a018704e4e8ec1120",
+            "topics": []
+          },
+          {
+            "clause": "1.10",
+            "sha256": "048f0ea47999cdac92390630b538d2cde777e7d6ad56c786e59b54f878ebc123",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "1.11",
+            "sha256": "174d51b66ac41e975e9d2149f7181c4f2cc07db76a1060b216ffd3835da421b9",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "2",
+            "sha256": "08061b4d320469e9b49ebfa405ea59c75dcd6c8a97667c386fb0863d36626d7e",
+            "topics": []
+          },
+          {
+            "clause": "2.1",
+            "sha256": "7f54487dc68a89425671ef464da78b56ef873f43fca34f210411dfa15cb988ff",
+            "topics": [
+              "content-rights",
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3",
+            "sha256": "82dd3e3fc98977b0af8a5f0652b802fc1731579147e8211ff3331598de21c483",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.1",
+            "sha256": "7329d22d578b9ba4ef7ef1530405212b3dc81736a3b6dbf71a332e74dcb223b7",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "7697054286bb85194be1c53eefb315d2feb3c2a89c022b26ea3c75b387e56528",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "0a45bfe27479e167aef378517d910050ca8d9f8d751cfbae637b4d4329fdd920",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "1322e5b411b77e45d1e3f8bf3c53cb105e565c5d70be6c6ea2e094a1bdbf9203",
+            "topics": [
+              "automation",
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "19e5d75ed33bd367db2babc35e1c0d515e10fc72272c69d093fd9a6f8118617c",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.2",
+            "sha256": "969344b738e286fe248c2c74cded44f6b4285381e602155a2e73edc40e8e0cea",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "d19f45e73688ae482d868d347babc47a9bba7d182784740eaa6c137d5678ab47",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "6200b4bb1df639a14d60fd714bdff987093a58b164c274bf6ba3ca446d2f846f",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "2ea09822d185e6967d64798a4574e37ba820be75718b8a551135b60e320bf119",
+            "topics": [
+              "automation",
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "07f75421f1139eefb5590de28795a7a62bb79ccc882422694c1fbaf2c4b71d29",
+            "topics": [
+              "restrictions",
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "a708eb9545ad36751beec237d49ac4ab3f8b018035de4f40bd50274201c2dec0",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "0d1a51532b8e9779907c51fddf8765264b8f30b6d5f27c015fc1d15e4219a177",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.2.1",
+            "sha256": "142349f97d0b2fd0991f141f6c3dd6d254958c1f349afa08a321e06d81cf9ab4",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.2.1.1",
+            "sha256": "de05015aa1dcf1653506b96092b60530956840c53e3eebec9804df82c41fb067",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.2.1.2",
+            "sha256": "a9910f4aabc88c720def9800d87a887b43525a437ae734f0517d04b81b7ee58c",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.2.1.3",
+            "sha256": "5b7d61e2c49c5ea31213b330d60759e24e02e857c087288e0dcd69aa034f9a25",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.2.2",
+            "sha256": "95dbb6fa71e187878109a2b7ede52e1278876108372331fdde1347dae29b4f35",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.2.2.1",
+            "sha256": "c24b47057789b7daec6c889f74afc0bd4aac19c9f3b59c869d2c661d0cb5a8c0",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.2.2.2",
+            "sha256": "e4d023d1e8c431e2a14801b3610225edef0ce8fe9fa070a01ad24bb138780099",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.2.3",
+            "sha256": "a1ba890bc3a6583ab68033bbd5b919e7caefb676e238e54ee9b10021396f72ea",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.2.3.1",
+            "sha256": "502a8f6e6c1bfea2cab7ccbb8aa564c4fe1b901b7b63d247dae66aef536c43bf",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.2.3.2",
+            "sha256": "5c7accea461f5ef9ecf5b77de365722dd0da47d9166cc2b423ede8b00940240f",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "93701236c2d7c6942fe716f33577be8e7ea093354fd2ae06130647e426f04ce7",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.3",
+            "sha256": "26018817342b07197d3ef6e97db967a083dfbffb5b27aa9df5d48906773829af",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.4",
+            "sha256": "b4f65dd616590f70d0ae62a718cf06493aa3f5f14730858e082eee03aee8b0eb",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.5",
+            "sha256": "b41fb25f0b3f35017289f0b4468aec47355e85ac1e2643e376e4d2538e23ba6e",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "83d3acf83b0c0061796398cedb789d87804eed091f5808fdc267630939e76f05",
+            "topics": [
+              "content-rights",
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "3edfb43268a4e0ee61f2e85d29602e3c111e99102db1b8f41dbb91a3fa51ee86",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "6f21340b75e3d46cb54b4f7553b40ee3473a764744b4aba3effbfece7f1e729e",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "e329484b9244efd2c113de723979ff5e6ce42f912cbd449451d2c16b0e4de662",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "3d4e802f5e7d7d0ad5a6c066b3f97ef119303c872ec38d0f5b3c2e330c8c2338",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.6",
+            "sha256": "33ed297e87d18ab440b3d13b3aa8cd67567f672f4b691f656105b9235b127875",
+            "topics": [
+              "restrictions",
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.7",
+            "sha256": "57e550035cfbd2732f6b63e3b9236525c82777990e1d88008f3f8631077bbdfc",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.8",
+            "sha256": "faa7f420adf0a2e0d246830be22799a468851e39fc73217c62da4f112d10e33e",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.9",
+            "sha256": "06a63e7e66a1084614ef16fd27938524e358dc7faf2df6dd0abd1b7de0091a04",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "be2ebcde46851f4d15c8e2344fe7aad372838db466accbaf98bf7761387ed188",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "378614579e85f124e87c3b8d35e4382b1c1c56e847d3164895fd9cfd9baac264",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "846a25e67a3c00933f20843d6434e68d24bc3d576f8fb1385a36288ca80c94e6",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "3.10",
+            "sha256": "feb7733386467683b68ae8366c5a1ff58171790cf062730b353612a6de5f63ae",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "4",
+            "sha256": "9a15024435e3daca78ebff92efe62c693a7510959cc1f74f3ab859ab8be31307",
+            "topics": [
+              "restrictions"
+            ]
+          },
+          {
+            "clause": "4.1",
+            "sha256": "aadad3d34b253df52b2675c0efd381fc0174e07adc3801a0d11ae506af71ddda",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "d85008bee42f2782225e42557e28c184dae27aa208fed76c4fe4fdea38c643d3",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "4a3a2bd3ff6d5e77ba47e72e17582c682eeaddf5c23dbb65556193598efb15f1",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "8b219b712dc4615e61cfefc4c10bfcb603f58836f1a5ef71f5dac4aff335864b",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "",
+            "sha256": "d5ac29326208755a192824083042b3ac3084f3d73aaf05c702382167c6dfdd05",
+            "topics": [
+              "content-rights"
+            ]
+          },
+          {
+            "clause": "5",
+            "sha256": "532fb52b81c3d99745b1ebb4f3556f6a70903b5040d2a935079454836a8b855d",
+            "topics": []
+          },
+          {
+            "clause": "5.1",
+            "sha256": "b5152a5f3a44f822429fa7d0e470935e5b56fe00bfaffa2131e3a1436870e980",
+            "topics": [
+              "download-offline",
+              "storage-transfer",
+              "subscription"
+            ]
+          },
+          {
+            "clause": "5.2",
+            "sha256": "3d86ebb7e9eb94252965c43761b0bfa208e24f865059547dd0bf234dd286de37",
+            "topics": [
+              "content-rights",
+              "subscription"
+            ]
+          },
+          {
+            "clause": "5.3",
+            "sha256": "e14060c1e9f3b1cdad793a95a9a6cb04fd7834106e4b94f7237015994134b63d",
+            "topics": [
+              "restrictions",
+              "subscription"
+            ]
+          },
+          {
+            "clause": "5.4",
+            "sha256": "8c68fec1a1e433b3e3a4935723ef5f306688fc470148101205d050087653c31b",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "5.5",
+            "sha256": "ed354cb4c1f438482b65a565cfaa74cc7aae4a161550c626f64d944277a9a6f8",
+            "topics": [
+              "content-rights",
+              "subscription"
+            ]
+          },
+          {
+            "clause": "6",
+            "sha256": "ddbb3357516407c57da9cf28721b8da14a8d995596f062e1fd5e112e988babc9",
+            "topics": [
+              "liability"
+            ]
+          },
+          {
+            "clause": "6.1",
+            "sha256": "b9bfe663b06397344553aad3b88b78337a400221e7bc921dcc5b526e695738d8",
+            "topics": []
+          },
+          {
+            "clause": "6.2",
+            "sha256": "75484c1c628875ec64abf119e886d2742434b0f8a60bf6f9e84b44662ffdcc6a",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "6.3",
+            "sha256": "aaf2bdacec94dce6c1f649beead599e4de45892209befc45316b7e80af6e2118",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "6.4",
+            "sha256": "7ed9e86e27074e7906fa3b2cfe4c2a74bf7aec726c686fc9d113298b7b81863a",
+            "topics": [
+              "liability",
+              "storage-transfer",
+              "subscription"
+            ]
+          },
+          {
+            "clause": "6.5",
+            "sha256": "8e4cbe3be92b3b598bfd244f69dad75e448499961846cb2a156cc8101cc989b6",
+            "topics": [
+              "restrictions",
+              "storage-transfer",
+              "subscription"
+            ]
+          },
+          {
+            "clause": "6.6",
+            "sha256": "879b8c988ab3174ebc962dba059ed591db34dc1171185fc183dd25dba3eaf15a",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "6.7",
+            "sha256": "1dfba3b854855aa8df4e56fdcaac9e92e256b4a7ae72bf1d0ce6cf863d9a903c",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "8aa9fd3ee1fe5cb323b1f54a26fc03a810cf0411a26ffd04ffa50194c20138da",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "8a333f4f9a60d9d882398a543750d14ae337c6c7e4b88b2aadab496de397950c",
+            "topics": []
+          },
+          {
+            "clause": "7",
+            "sha256": "21a1f87a0c6ea882f5d2666f2fe0973b2eb82174d370effaeced4f6f5dba8005",
+            "topics": []
+          },
+          {
+            "clause": "7.1",
+            "sha256": "34bb67a884a076e88350ef7a95f1889e4b75359d82f33262e7f8cdbb719f1b05",
+            "topics": [
+              "content-rights",
+              "subscription"
+            ]
+          },
+          {
+            "clause": "8",
+            "sha256": "bb410174479517d7518a4c807649a42c76a5f518869f15cf491658830bfb0e93",
+            "topics": []
+          },
+          {
+            "clause": "8.1",
+            "sha256": "6be6837e2ad0b1fc62bea2e466805140277bfcd6c36aa9f6168a80ff9a553910",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "8.2",
+            "sha256": "d13e81513aa05bd8bd20afe1fbd4aa91fa45243934c527060942ac327fcee94e",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "8.3",
+            "sha256": "8615a6d37d9d55cd17dcd7e37377a99ec714e634281c39e69590cba5de65658b",
+            "topics": [
+              "subscription"
+            ]
+          },
+          {
+            "clause": "9",
+            "sha256": "b2f33027d01ab8aa4f5b3868c5f49ad9c6fd2565ad2170c9df24865c771a54a5",
+            "topics": []
+          },
+          {
+            "clause": "9.1",
+            "sha256": "86507394770730c5838a6d6ecfb031672b6e8c99bbf966eb1007bccebe1de99a",
+            "topics": []
+          },
+          {
+            "clause": "9.2",
+            "sha256": "53656e682fa382501540a32b76025c804a8fc38b900a2d68d85ce896642f7628",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "2c9c120d65a1e6dbc2e7f14c3911061abb34236376b7bbb3438a80c2a46d5635",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "f8b41853423024426173f2db0388bb19c7be756fe7fa38543b197c4b00b09485",
+            "topics": []
+          },
+          {
+            "clause": "",
+            "sha256": "9b29e3ea839546764bbe4878a6f08096d48b7a22bcbfb6a85855dcee39a38139",
+            "topics": []
+          }
+        ],
+        "document_sha256": "0385b449a757b2c212852a9071b6b1c110bb0fac8eb57a81bc70e68e2c0571ac"
+      },
+      "checked_at": 1797003121,
       "incident": "legal-browser-document-redirect",
+      "last_success": 1797003121,
       "sequence": 1
     },
     "vk-music-legal-privacy": {
@@ -11697,8 +12402,8 @@
         "version": "8.54",
         "version_code": 15329
       },
-      "checked_at": 1796998609,
-      "last_success": 1796998609,
+      "checked_at": 1797003147,
+      "last_success": 1797003147,
       "stable_since": 1796830321
     },
     "vk-music-xiaomi-getapps": {
@@ -11710,8 +12415,8 @@
         "version": "8.52",
         "version_code": 15039
       },
-      "checked_at": 1796998604,
-      "last_success": 1796998604,
+      "checked_at": 1797003142,
+      "last_success": 1797003142,
       "stable_since": 1796937404
     },
     "vk-rules": {
@@ -12391,8 +13096,8 @@
         ],
         "document_sha256": "1483c7da32c7242e6118eff84d9fbe590302a1954f755db115c2cbfa2fbd6854"
       },
-      "checked_at": 1796977880,
-      "last_success": 1796977880,
+      "checked_at": 1797003085,
+      "last_success": 1797003085,
       "stable_since": 1796843789
     },
     "vk-rustore": {
@@ -12406,8 +13111,8 @@
         "version": "10.1",
         "version_code": 62556
       },
-      "checked_at": 1796998606,
-      "last_success": 1796998606,
+      "checked_at": 1797003144,
+      "last_success": 1797003144,
       "stable_since": 1796830317
     },
     "vk-xiaomi-getapps": {
@@ -12419,8 +13124,8 @@
         "version": "10.0",
         "version_code": 62291
       },
-      "checked_at": 1796998605,
-      "last_success": 1796998605,
+      "checked_at": 1797003143,
+      "last_success": 1797003143,
       "stable_since": 1796937405
     }
   },
