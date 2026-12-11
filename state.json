@@ -23,18 +23,18 @@
       },
       "2026-12-11": {
         "changes": 0,
-        "failures": 13,
+        "failures": 17,
         "incidents": 2,
-        "probes": 516,
+        "probes": 557,
         "recoveries": 0,
-        "requests": 575,
+        "requests": 630,
         "retries": 0,
-        "seconds": 771
+        "seconds": 847
       }
     },
     "delivered_at": 1797007667,
     "first_heartbeat": 1796785085,
-    "heartbeat": 1797007665,
+    "heartbeat": 1797012151,
     "history": [
       {
         "at": 1796843836,
@@ -135,10 +135,10 @@
         "source": "vk-legal-terms"
       }
     ],
-    "last_cloudflare_scheduled": 1797007665,
+    "last_cloudflare_scheduled": 1797012151,
     "last_github_scheduled": 1796989739,
     "last_manual": 0,
-    "last_scheduled": 1797007665,
+    "last_scheduled": 1797012151,
     "last_trigger": "cloudflare",
     "pending": 0,
     "runs": [
@@ -504,6 +504,19 @@
           "requests": 40,
           "retries": 0,
           "seconds": 91
+        }
+      },
+      {
+        "at": 1797012151,
+        "counts": {
+          "changes": 0,
+          "failures": 4,
+          "incidents": 0,
+          "probes": 41,
+          "recoveries": 0,
+          "requests": 55,
+          "retries": 0,
+          "seconds": 76
         }
       }
     ]
@@ -2529,8 +2542,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1797007661,
-      "last_success": 1797007661,
+      "checked_at": 1797012138,
+      "last_success": 1797012138,
       "stable_since": 1796785054
     },
     "vk-api-docs": {
@@ -2555,8 +2568,8 @@
         "users/objects.json": "0d4df8488483d3d00c4e3751a229f5376135107d",
         "users/responses.json": "291594eed33dcc3911b1643812383059009adac1"
       },
-      "checked_at": 1797007652,
-      "last_success": 1797007652,
+      "checked_at": 1797012117,
+      "last_success": 1797012117,
       "stable_since": 1796785058
     },
     "vk-appgallery": {
@@ -2565,8 +2578,8 @@
         "version": "10.1",
         "version_code": 62555
       },
-      "checked_at": 1797007656,
-      "last_success": 1797007656,
+      "checked_at": 1797012127,
+      "last_success": 1797012127,
       "stable_since": 1796785058
     },
     "vk-appgallery-am": {
@@ -2576,8 +2589,8 @@
         "version": "10.1",
         "version_code": 62555
       },
-      "checked_at": 1796923902,
-      "last_success": 1796923902
+      "checked_at": 1797012103,
+      "last_success": 1797012103
     },
     "vk-appgallery-az": {
       "baseline": {
@@ -2586,8 +2599,8 @@
         "version": "10.1",
         "version_code": 62555
       },
-      "checked_at": 1796923907,
-      "last_success": 1796923907
+      "checked_at": 1797012108,
+      "last_success": 1797012108
     },
     "vk-appgallery-by": {
       "baseline": {
@@ -2596,8 +2609,8 @@
         "version": "10.1",
         "version_code": 62555
       },
-      "checked_at": 1796923912,
-      "last_success": 1796923912
+      "checked_at": 1797012116,
+      "last_success": 1797012116
     },
     "vk-appgallery-ee": {
       "baseline": {
@@ -2606,8 +2619,8 @@
         "version": "10.1",
         "version_code": 62555
       },
-      "checked_at": 1796923916,
-      "last_success": 1796923916
+      "checked_at": 1797012119,
+      "last_success": 1797012119
     },
     "vk-appgallery-ge": {
       "baseline": {
@@ -2616,8 +2629,8 @@
         "version": "10.1",
         "version_code": 62555
       },
-      "checked_at": 1796923923,
-      "last_success": 1796923923
+      "checked_at": 1797012122,
+      "last_success": 1797012122
     },
     "vk-appgallery-kg": {
       "baseline": {
@@ -2626,8 +2639,8 @@
         "version": "10.1",
         "version_code": 62555
       },
-      "checked_at": 1796923930,
-      "last_success": 1796923930
+      "checked_at": 1797012126,
+      "last_success": 1797012126
     },
     "vk-appgallery-kz": {
       "baseline": {
@@ -2636,8 +2649,8 @@
         "version": "10.1",
         "version_code": 62555
       },
-      "checked_at": 1796923935,
-      "last_success": 1796923935
+      "checked_at": 1797012129,
+      "last_success": 1797012129
     },
     "vk-appgallery-lt": {
       "baseline": {
@@ -2646,8 +2659,8 @@
         "version": "10.1",
         "version_code": 62555
       },
-      "checked_at": 1796923937,
-      "last_success": 1796923937
+      "checked_at": 1797012133,
+      "last_success": 1797012133
     },
     "vk-appgallery-lv": {
       "baseline": {
@@ -2656,8 +2669,8 @@
         "version": "10.1",
         "version_code": 62555
       },
-      "checked_at": 1796923940,
-      "last_success": 1796923940
+      "checked_at": 1797012136,
+      "last_success": 1797012136
     },
     "vk-appgallery-md": {
       "baseline": {
@@ -2666,8 +2679,8 @@
         "version": "10.1",
         "version_code": 62555
       },
-      "checked_at": 1796923943,
-      "last_success": 1796923943
+      "checked_at": 1797012138,
+      "last_success": 1797012138
     },
     "vk-appgallery-tj": {
       "baseline": {
@@ -2676,8 +2689,8 @@
         "version": "10.1",
         "version_code": 62555
       },
-      "checked_at": 1796923946,
-      "last_success": 1796923946
+      "checked_at": 1797012141,
+      "last_success": 1797012141
     },
     "vk-appgallery-tm": {
       "baseline": {
@@ -2883,8 +2896,8 @@
         "developer_sha256": "979d2436cbbf88831105f3a787e28a23e21e6f95d0cc0db8cdbfb1410df928d0",
         "version": "10.1"
       },
-      "checked_at": 1797007657,
-      "last_success": 1797007657,
+      "checked_at": 1797012129,
+      "last_success": 1797012129,
       "stable_since": 1796830320
     },
     "vk-galaxy-store-am": {
@@ -5141,8 +5154,8 @@
       "baseline": {
         "edge": "reachable"
       },
-      "checked_at": 1797007663,
-      "last_success": 1797007663,
+      "checked_at": 1797012142,
+      "last_success": 1797012142,
       "stable_since": 1796830309
     },
     "vk-id-android-releases": {
@@ -7104,8 +7117,8 @@
         "e923247eca7fc35ee65507aa2b1a329d3f02f263728b024f779ac412485aafe8": "0528231f965d62263f0a06626126a782eb298772",
         "f96a10e74c0780cf9b8e73e4bd0dac0432334281116782242e2ebd6b3b3dd2dc": "701cac0bf429a9060a00ec1c930adc080cdd4c85"
       },
-      "checked_at": 1797007654,
-      "last_success": 1797007654,
+      "checked_at": 1797012121,
+      "last_success": 1797012121,
       "stable_since": 1796830310
     },
     "vk-id-web-releases": {
@@ -7952,9 +7965,9 @@
         ],
         "document_sha256": "2a8c47b62f71e58ea11ad99a76aebb9bf115f9dd228a121b158fef502a77cade"
       },
-      "checked_at": 1796986900,
+      "checked_at": 1797012112,
       "failure": "legal-document-redirect",
-      "failure_count": 2,
+      "failure_count": 3,
       "incident": "legal-document-redirect",
       "last_success": 1796959872,
       "sequence": 3,
@@ -8986,9 +8999,9 @@
         ],
         "document_sha256": "0f8d92023a9437e2427b2167a39abce9bab1e8bbcd48f45e3154753c8c07a0fe"
       },
-      "checked_at": 1796986901,
+      "checked_at": 1797012114,
       "failure": "legal-document-redirect",
-      "failure_count": 2,
+      "failure_count": 3,
       "incident": "legal-document-redirect",
       "last_success": 1796959894,
       "sequence": 1,
@@ -8998,8 +9011,8 @@
       "baseline": {
         "edge": "reachable"
       },
-      "checked_at": 1797007664,
-      "last_success": 1797007664,
+      "checked_at": 1797012144,
+      "last_success": 1797012144,
       "stable_since": 1796830308
     },
     "vk-method-audio-get": {
@@ -9165,8 +9178,8 @@
         "version": "8.54",
         "version_code": 15328
       },
-      "checked_at": 1797007660,
-      "last_success": 1797007660,
+      "checked_at": 1797012135,
+      "last_success": 1797012135,
       "stable_since": 1796830322
     },
     "vk-music-appgallery-am": {
@@ -9442,8 +9455,8 @@
         "developer_sha256": "979d2436cbbf88831105f3a787e28a23e21e6f95d0cc0db8cdbfb1410df928d0",
         "version": "8.54"
       },
-      "checked_at": 1797007662,
-      "last_success": 1797007662,
+      "checked_at": 1797012140,
+      "last_success": 1797012140,
       "stable_since": 1796830323
     },
     "vk-music-galaxy-store-am": {
@@ -9480,7 +9493,7 @@
         "catalog_message_sha256": "925c91b435c19bd6495b2c496fbd1a23d9a93926a57ed2c77135aea719eed03e",
         "listing": "unresolved"
       },
-      "checked_at": 1796968892,
+      "checked_at": 1797012143,
       "failure": "store-catalog-unresolved-9904",
       "sequence": 1,
       "stable_since": 1796923901
@@ -9519,13 +9532,13 @@
         "catalog_message_sha256": "925c91b435c19bd6495b2c496fbd1a23d9a93926a57ed2c77135aea719eed03e",
         "listing": "unresolved"
       },
-      "checked_at": 1796968894,
+      "checked_at": 1797012145,
       "failure": "store-catalog-unresolved-9904",
       "sequence": 1,
       "stable_since": 1796923906
     },
     "vk-music-galaxy-store-lv": {
-      "checked_at": 1796968893,
+      "checked_at": 1797012144,
       "failure": "store-catalog-unresolved-9904"
     },
     "vk-music-galaxy-store-md": {
@@ -9534,8 +9547,8 @@
         "catalog_message_sha256": "925c91b435c19bd6495b2c496fbd1a23d9a93926a57ed2c77135aea719eed03e",
         "listing": "unresolved"
       },
-      "checked_at": 1796923910,
-      "last_success": 1796923910
+      "checked_at": 1797012114,
+      "failure": "store-catalog-unresolved-9904"
     },
     "vk-music-galaxy-store-tj": {
       "baseline": {
@@ -9543,8 +9556,8 @@
         "catalog_message_sha256": "925c91b435c19bd6495b2c496fbd1a23d9a93926a57ed2c77135aea719eed03e",
         "listing": "unresolved"
       },
-      "checked_at": 1796923915,
-      "last_success": 1796923915
+      "checked_at": 1797012118,
+      "failure": "store-catalog-unresolved-9904"
     },
     "vk-music-galaxy-store-tm": {
       "baseline": {
@@ -9552,8 +9565,8 @@
         "catalog_message_sha256": "925c91b435c19bd6495b2c496fbd1a23d9a93926a57ed2c77135aea719eed03e",
         "listing": "unresolved"
       },
-      "checked_at": 1796923920,
-      "last_success": 1796923920
+      "checked_at": 1797012121,
+      "failure": "store-catalog-unresolved-9904"
     },
     "vk-music-galaxy-store-ua": {
       "baseline": {
@@ -9561,8 +9574,8 @@
         "listing": "listed",
         "version": "8.54"
       },
-      "checked_at": 1796968895,
-      "last_success": 1796968895,
+      "checked_at": 1797012145,
+      "last_success": 1797012145,
       "stable_since": 1796923927
     },
     "vk-music-galaxy-store-uz": {
@@ -9571,8 +9584,8 @@
         "catalog_message_sha256": "925c91b435c19bd6495b2c496fbd1a23d9a93926a57ed2c77135aea719eed03e",
         "listing": "unresolved"
       },
-      "checked_at": 1796923933,
-      "last_success": 1796923933
+      "checked_at": 1797012129,
+      "failure": "store-catalog-unresolved-9904"
     },
     "vk-music-google-play-ad": {
       "baseline": {
@@ -9630,8 +9643,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796968896,
-      "last_success": 1796968896,
+      "checked_at": 1797012146,
+      "last_success": 1797012146,
       "stable_since": 1796923937
     },
     "vk-music-google-play-ao": {
@@ -9707,8 +9720,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796968897,
-      "last_success": 1796968897,
+      "checked_at": 1797012146,
+      "last_success": 1797012146,
       "stable_since": 1796923939
     },
     "vk-music-google-play-ba": {
@@ -9878,8 +9891,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796968897,
-      "last_success": 1796968897,
+      "checked_at": 1797012146,
+      "last_success": 1797012146,
       "stable_since": 1796923943
     },
     "vk-music-google-play-bz": {
@@ -10117,8 +10130,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796968898,
-      "last_success": 1796968898,
+      "checked_at": 1797012146,
+      "last_success": 1797012146,
       "stable_since": 1796923945
     },
     "vk-music-google-play-eg": {
@@ -10243,8 +10256,8 @@
       "baseline": {
         "listing": "not-listed"
       },
-      "checked_at": 1796968899,
-      "last_success": 1796968899,
+      "checked_at": 1797012151,
+      "last_success": 1797012151,
       "stable_since": 1796923948
     },
     "vk-music-google-play-gf": {
@@ -11690,17 +11703,17 @@
       "stable_since": 1796955375
     },
     "vk-music-legal-license": {
-      "checked_at": 1797007574,
-      "failure": "legal-browser-document-unverifiable",
-      "failure_count": 1,
+      "checked_at": 1797012075,
+      "failure": "legal-browser-document-redirect",
+      "failure_count": 2,
       "incident": "legal-browser-document-redirect",
       "last_success": 1797003121,
       "sequence": 1
     },
     "vk-music-legal-privacy": {
-      "checked_at": 1796986875,
-      "failure": "legal-browser-document-redirect",
-      "failure_count": 2,
+      "checked_at": 1797012106,
+      "failure": "legal-document-redirect",
+      "failure_count": 3,
       "incident": "legal-document-redirect",
       "last_success": 1796977976,
       "sequence": 1
@@ -11724,8 +11737,8 @@
         "version": "8.54",
         "version_code": 15329
       },
-      "checked_at": 1797007659,
-      "last_success": 1797007659,
+      "checked_at": 1797012132,
+      "last_success": 1797012132,
       "stable_since": 1796830321
     },
     "vk-music-xiaomi-getapps": {
@@ -11737,8 +11750,8 @@
         "version": "8.52",
         "version_code": 15039
       },
-      "checked_at": 1797007653,
-      "last_success": 1797007653,
+      "checked_at": 1797012118,
+      "last_success": 1797012118,
       "stable_since": 1796937404
     },
     "vk-rules": {
@@ -12433,8 +12446,8 @@
         "version": "10.1",
         "version_code": 62556
       },
-      "checked_at": 1797007655,
-      "last_success": 1797007655,
+      "checked_at": 1797012124,
+      "last_success": 1797012124,
       "stable_since": 1796830317
     },
     "vk-xiaomi-getapps": {
@@ -12446,8 +12459,8 @@
         "version": "10.0",
         "version_code": 62291
       },
-      "checked_at": 1797007654,
-      "last_success": 1797007654,
+      "checked_at": 1797012121,
+      "last_success": 1797012121,
       "stable_since": 1796937405
     }
   },
