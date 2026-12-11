@@ -8154,5 +8154,31 @@
     "legal_browser": true,
     "legal_browser_async": true,
     "legal_alternate_urls": []
+  },
+  {
+    "id": "vk-xiaomi-getapps",
+    "kind": "store",
+    "store": "xiaomi-getapps",
+    "package": "com.vkontakte.android",
+    "listing_id": "43251",
+    "url": "https://global.app.mi.com/details?id=com.vkontakte.android",
+    "minutes": 60,
+    "severity": "medium",
+    "component": "VK Android official client",
+    "metadata": true,
+    "scope": "public-listing"
+  },
+  {
+    "id": "vk-music-xiaomi-getapps",
+    "kind": "store",
+    "store": "xiaomi-getapps",
+    "package": "com.uma.musicvk",
+    "listing_id": "1644302",
+    "url": "https://global.app.mi.com/details?id=com.uma.musicvk",
+    "minutes": 60,
+    "severity": "medium",
+    "component": "VK Music Android official client",
+    "metadata": true,
+    "scope": "public-listing"
   }
 ]

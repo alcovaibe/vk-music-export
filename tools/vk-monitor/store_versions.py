@@ -3,6 +3,7 @@ import json
 import re
 import time
 import uuid
+from datetime import datetime, timezone
 from http.client import HTTPException
 import net
 import store_metadata as metadata
@@ -263,11 +264,48 @@ def samsung_version(body, package, enrich=False):
     return {"version": version(main.get("contentBinaryVersion")), **(metadata.optional(main, metadata.SAMSUNG) if enrich else {})}
 
 
+def getapps_version(body, package, listing_id, enrich=False):
+    # Read only the primary app object. Recommendations and descriptions are
+    # not release evidence, even if they happen to contain the requested name.
+    data = decode(body)
+    item = data.get("app") if isinstance(data, dict) else None
+    if not isinstance(item, dict):
+        # Empty successful envelopes also occur for unknown packages. Do not
+        # infer removal from them, HTTP failures, or a storefront error page.
+        raise StoreUnavailable("store-listing-unverifiable")
+    if item.get("packageName") != package:
+        raise StoreUnavailable("store-package-mismatch")
+    actual_id = item.get("appId")
+    if type(actual_id) not in (str, int) or str(actual_id) != listing_id:
+        raise StoreUnavailable("store-listing-unverifiable")
+    result = {"version": version(item.get("versionName"))}
+    if result["version"] == "0":
+        raise StoreUnavailable("store-version-unavailable")
+    if enrich:
+        result.update(metadata.optional(item, metadata.XIAOMI))
+        updated = metadata.number(item.get("updateTime"))
+        if updated is not None and updated >= 10**12:
+            try:
+                # The public web client exposes Unix milliseconds, not a local
+                # formatted date. Retain the UTC day, never volatile timestamps.
+                day = datetime.fromtimestamp(updated / 1000, timezone.utc).date().isoformat()
+                if metadata.date(day) == day:
+                    result["updated_date"] = day
+            except (ValueError, OverflowError, OSError):
+                pass
+    return result
+
+
 def fetch_version(source):
     package = source["package"]
     store = source["store"]
     if store == "rustore":
         return fetch_rustore(source)
+    if store == "xiaomi-getapps":
+        # Same anonymous JSON endpoint used by the official GetApps website.
+        # No device identifiers, cookies, account, APKs or region assertions.
+        url = "https://global.app.mi.com/intl/web/api/app?" + urlencode({"packageName": package})
+        return getapps_version(request(url), package, source["listing_id"], source.get("metadata", False))
     if store == "galaxy-store":
         # Apply the same diagnostics and country checks to the primary version
         # source and regional catalog probes. A denial is not a version result.

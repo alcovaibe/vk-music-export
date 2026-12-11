@@ -82,7 +82,7 @@ class MusicExportTest {
         val api=VkAudioClient(client){t,f->events.add(t+f.toString())};val access=MusicAccess(token,"Client/1")
         api.libraryPage(access,12,200);api.playlistPage(access,NativePlaylist(12,34,"PRIVATE_TITLE",2,"PRIVATE_KEY",null,null,null),300)
         requests.forEachIndexed{i,r->val form=r.body as FormBody;val fields=(0 until form.size).associate{form.name(it) to form.value(it)}
-            assertEquals("100",fields["count"]);assertEquals(if(i==0)"200"else"300",fields["offset"])
+            assertEquals("100",fields["count"]);assertEquals(if(i==0)"200" else "300",fields["offset"])
             assertNull(r.url.query);assertNull(r.header("Cookie"));assertNull(r.header("Authorization"))
         }
         assertFalse(events.toString().contains("SECRET"));assertFalse(events.toString().contains("PRIVATE"))

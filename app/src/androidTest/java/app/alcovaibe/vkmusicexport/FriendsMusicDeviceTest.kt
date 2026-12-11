@@ -230,7 +230,7 @@ class FriendsMusicDeviceTest {
     @Test fun scopedHttpDenialDoesNotInvalidateTheAccountButExplicitTokenRejectionIsPreserved()=runBlocking {
         val access=MusicAccess("a".repeat(64),"CI/1",accountId=12)
         for(index in 0..3) {
-            val body=if(index==3)"""{"error":{"error_code":5,"error_msg":"PRIVATE"}}"""else "PRIVATE HTTP PAGE"
+            val body=if(index==3)"""{"error":{"error_code":5,"error_msg":"PRIVATE"}}""" else "PRIVATE HTTP PAGE"
             val client=NetworkClients.api(SafetyPolicy(System::currentTimeMillis),ResourceCooldown()).newBuilder().addInterceptor{chain->
                 Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(403).message("Synthetic").body(body.toResponseBody()).build()
             }.build()
