@@ -13,6 +13,7 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN = "org.jetbrains.kotlin.plugin.compose"
+IMPLEMENTATION = "org.jetbrains.kotlin:compose-compiler-gradle-plugin"
 # Verified on the official plugin portal; unknown future versions fail normally.
 PUBLISHED_VERSION = "2.4.21"
 FOOJAY = "org.gradle.toolchains.foojay-resolver-convention"
@@ -42,7 +43,25 @@ def marker_failure(output, plugin, version, apply_false=False):
 def retryable(output, version):
     if version != PUBLISHED_VERSION or BLOCKERS.search(output):
         return False
-    return marker_failure(output, PLUGIN, version, apply_false=True)
+    return (marker_failure(output, PLUGIN, version, apply_false=True)
+            or implementation_failure(output, version))
+
+
+def implementation_failure(output, version):
+    # settings.gradle.kts maps the pinned plugin directly to its verified
+    # implementation. Gradle includes that coordinate in the failure header.
+    artifact = f"{IMPLEMENTATION}:{version}"
+    declaration = (f"Plugin [id: '{PLUGIN}', version: '{version}', "
+                   f"artifact: '{artifact}', apply: false]")
+    return (declaration in output
+            and "was not found in any of the following sources" in output
+            and f"could not resolve plugin artifact '{artifact}'" in output)
+
+
+def central_rate_limited(output, path):
+    request = (r"Failed to get resource: (?:GET|HEAD)\. \[HTTP 429: "
+               r"https://repo\.maven\.apache\.org/maven2/" + path + r"\)\]")
+    return bool(re.search(request, output))
 
 
 def central_marker_rate_limited(output, kotlin_version):
@@ -54,12 +73,13 @@ def central_marker_rate_limited(output, kotlin_version):
     for plugin, version, apply_false in known:
         marker = f"{plugin}.gradle.plugin"
         path = f"{plugin.replace('.', '/')}/{marker}/{version}/{marker}-{version}.pom"
-        request = (
-            r"Failed to get resource: (?:GET|HEAD)\. \[HTTP 429: "
-            r"https://repo\.maven\.apache\.org/maven2/" + re.escape(path) + r"\)\]"
-        )
-        if re.search(request, output) and marker_failure(output, plugin, version, apply_false):
+        if central_rate_limited(output, re.escape(path)) and marker_failure(output, plugin, version, apply_false):
             return True
+    if kotlin_version == PUBLISHED_VERSION and implementation_failure(output, kotlin_version):
+        path = (r"org/jetbrains/kotlin/compose-compiler-gradle-plugin/" + re.escape(kotlin_version)
+                + r"/compose-compiler-gradle-plugin-" + re.escape(kotlin_version)
+                + r"(?:\.pom|\.module|(?:-gradle[0-9]+)?\.jar)")
+        return central_rate_limited(output, path)
     return False
 
 
@@ -78,7 +98,7 @@ def preflight(version, run=subprocess.run, sleep=time.sleep, jitter=random.unifo
             return result.returncode if result.returncode > 0 else 1
         if central_marker_rate_limited(result.stdout, version):
             delay = jitter(35, 55)
-            print(f"Maven Central rate-limited a known plugin marker. "
+            print(f"Maven Central rate-limited a known plugin artifact. "
                   f"Retrying configuration once in {delay:.0f}s without refreshing the cache.",
                   flush=True)
         elif retryable(result.stdout, version) and not re.search(r"\bHTTP 429\b", result.stdout):
