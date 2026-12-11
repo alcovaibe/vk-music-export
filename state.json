@@ -25,16 +25,16 @@
         "changes": 0,
         "failures": 11,
         "incidents": 2,
-        "probes": 348,
+        "probes": 367,
         "recoveries": 0,
-        "requests": 380,
+        "requests": 399,
         "retries": 0,
-        "seconds": 536
+        "seconds": 545
       }
     },
     "delivered_at": 1796986914,
     "first_heartbeat": 1796785085,
-    "heartbeat": 1796986910,
+    "heartbeat": 1796989739,
     "history": [
       {
         "at": 1796843836,
@@ -136,10 +136,10 @@
       }
     ],
     "last_cloudflare_scheduled": 1796986910,
-    "last_github_scheduled": 1796942392,
+    "last_github_scheduled": 1796989739,
     "last_manual": 0,
-    "last_scheduled": 1796986910,
-    "last_trigger": "cloudflare",
+    "last_scheduled": 1796989739,
+    "last_trigger": "github",
     "pending": 0,
     "runs": [
       {
@@ -439,6 +439,19 @@
           "requests": 19,
           "retries": 0,
           "seconds": 35
+        }
+      },
+      {
+        "at": 1796989739,
+        "counts": {
+          "changes": 0,
+          "failures": 0,
+          "incidents": 0,
+          "probes": 19,
+          "recoveries": 0,
+          "requests": 19,
+          "retries": 0,
+          "seconds": 9
         }
       }
     ]
@@ -2464,8 +2477,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796986899,
-      "last_success": 1796986899,
+      "checked_at": 1796989737,
+      "last_success": 1796989737,
       "stable_since": 1796785054
     },
     "vk-api-docs": {
@@ -2776,8 +2789,8 @@
       "baseline": {
         "coverage": "706835986706911483651b6cfa7106c5bde5b022786bd8e5bd56244a3c06463c"
       },
-      "checked_at": 1796977995,
-      "last_success": 1796977995,
+      "checked_at": 1796989730,
+      "last_success": 1796989730,
       "stable_since": 1796830332
     },
     "vk-contract-friends": {
@@ -2794,8 +2807,8 @@
         "param/friends.get/user_id": "4b25bbfd2597096e4334f25b32af2b1b0c1f22ba13dc6c029fc34fa8460bf407",
         "responses/friends.get": "a515c366d9fa4a7e4fd305ba31cd1a42da7950739f2b40da5734b74b1b56c43a"
       },
-      "checked_at": 1796977996,
-      "last_success": 1796977996,
+      "checked_at": 1796989730,
+      "last_success": 1796989730,
       "stable_since": 1796830332
     },
     "vk-contract-users": {
@@ -2809,8 +2822,8 @@
         "param/users.get/user_ids": "cb203358deb1aa5c67457331f610bf91e4c7abf7bea1b47de67e8d73814013ad",
         "responses/users.get": "4befb4008dc92146a89085f12329ae2b915a560048809c8697d5330dbed02238"
       },
-      "checked_at": 1796977996,
-      "last_success": 1796977996,
+      "checked_at": 1796989730,
+      "last_success": 1796989730,
       "stable_since": 1796830332
     },
     "vk-galaxy-store": {
@@ -5076,8 +5089,8 @@
       "baseline": {
         "edge": "reachable"
       },
-      "checked_at": 1796986903,
-      "last_success": 1796986903,
+      "checked_at": 1796989738,
+      "last_success": 1796989738,
       "stable_since": 1796830309
     },
     "vk-id-android-releases": {
@@ -7084,8 +7097,8 @@
         "e21a21155c87884794453ac73e8bffca1e2a3d0a0710783fdc8ed5ec330c013a": "8ff76cfe59ea72e370c4c6c3b40712ecfd43aadd",
         "e952333039f255d34a4ae1e0eee9ae5fe46bb2a94aea4768af587a3e58cdfef1": "9a14f6e4b51eed8448e2fefe2790f116d207e2fa"
       },
-      "checked_at": 1796982531,
-      "last_success": 1796982531,
+      "checked_at": 1796989736,
+      "last_success": 1796989736,
       "stable_since": 1796830332
     },
     "vk-id-web-tree": {
@@ -8933,8 +8946,8 @@
       "baseline": {
         "edge": "reachable"
       },
-      "checked_at": 1796986904,
-      "last_success": 1796986904,
+      "checked_at": 1796989739,
+      "last_success": 1796989739,
       "stable_since": 1796830308
     },
     "vk-method-audio-get": {
@@ -8946,8 +8959,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796982523,
-      "last_success": 1796982523,
+      "checked_at": 1796989731,
+      "last_success": 1796989731,
       "stable_since": 1796830325
     },
     "vk-method-audio-getaudiosbyartist": {
@@ -8959,8 +8972,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796982526,
-      "last_success": 1796982526,
+      "checked_at": 1796989732,
+      "last_success": 1796989732,
       "stable_since": 1796830328
     },
     "vk-method-audio-getbyid": {
@@ -8972,8 +8985,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796982524,
-      "last_success": 1796982524,
+      "checked_at": 1796989731,
+      "last_success": 1796989731,
       "stable_since": 1796830325
     },
     "vk-method-audio-getfollowedartists": {
@@ -8986,8 +8999,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796982528,
-      "last_success": 1796982528,
+      "checked_at": 1796989733,
+      "last_success": 1796989733,
       "stable_since": 1796830328
     },
     "vk-method-audio-getplaylistbyid": {
@@ -8999,8 +9012,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796982529,
-      "last_success": 1796982529,
+      "checked_at": 1796989734,
+      "last_success": 1796989734,
       "stable_since": 1796830327
     },
     "vk-method-audio-getplaylists": {
@@ -9012,8 +9025,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796982527,
-      "last_success": 1796982527,
+      "checked_at": 1796989733,
+      "last_success": 1796989733,
       "stable_since": 1796830327
     },
     "vk-method-audio-search": {
@@ -9025,8 +9038,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796982528,
-      "last_success": 1796982528,
+      "checked_at": 1796989734,
+      "last_success": 1796989734,
       "stable_since": 1796830326
     },
     "vk-method-catalog-getaudio": {
@@ -9038,8 +9051,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796982530,
-      "last_success": 1796982530,
+      "checked_at": 1796989735,
+      "last_success": 1796989735,
       "stable_since": 1796830329
     },
     "vk-method-catalog-getaudioartist": {
@@ -9051,8 +9064,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796982531,
-      "last_success": 1796982531,
+      "checked_at": 1796989736,
+      "last_success": 1796989736,
       "stable_since": 1796830330
     },
     "vk-method-catalog-getblockitems": {
@@ -9064,8 +9077,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796982532,
-      "last_success": 1796982532,
+      "checked_at": 1796989736,
+      "last_success": 1796989736,
       "stable_since": 1796830331
     },
     "vk-method-catalog-getsection": {
@@ -9077,8 +9090,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796982533,
-      "last_success": 1796982533,
+      "checked_at": 1796989737,
+      "last_success": 1796989737,
       "stable_since": 1796830330
     },
     "vk-method-friends-get": {
@@ -9090,8 +9103,8 @@
           "request_params"
         ]
       },
-      "checked_at": 1796982525,
-      "last_success": 1796982525,
+      "checked_at": 1796989732,
+      "last_success": 1796989732,
       "stable_since": 1796830324
     },
     "vk-music-appgallery": {
