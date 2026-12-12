@@ -294,6 +294,17 @@ class LegalTests(unittest.TestCase):
             with self.assertRaisesRegex(legal_browser.BrowserUnavailable,"document-redirect"):
                 legal_browser.navigate(1,"/session/test",url,lambda _:{"document":"same"},True)
 
+    def test_late_document_becomes_readable_within_bounded_window(self):
+        url = "https://vk.com/terms/music"
+        responses = [None] + [url,"shell"]*14 + [url,"document",url]*2
+        def extract(body):
+            if body == b"shell":
+                raise ValueError()
+            return {"document":"verified"}
+        with patch("legal_browser.command",side_effect=responses),patch("legal_browser.time.sleep"):
+            self.assertEqual(legal_browser.navigate(1,"/session/test",url,extract,True),
+                             {"document":"verified"})
+
     def test_async_browser_rejects_redirect_and_challenge(self):
         url = "https://vk.com/terms"
         with patch("legal_browser.command",return_value="https://vk.com/login"), patch("legal_browser.time.sleep"):

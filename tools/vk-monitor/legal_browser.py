@@ -171,7 +171,7 @@ def render(url, extract, asynchronous=False):
             else:
                 raise BrowserUnavailable("legal-browser-start-timeout")
             result = command(port, "POST", "/session", {"capabilities": {"alwaysMatch": {
-                "browserName": "chrome", "pageLoadStrategy": "eager",
+                "browserName": "chrome", "pageLoadStrategy": "none" if asynchronous else "eager",
                 "acceptInsecureCerts": False,
                 "goog:chromeOptions": {"args": ["--headless=new", "--disable-dev-shm-usage",
                     "--no-first-run", "--no-default-browser-check",
@@ -214,9 +214,9 @@ def navigate(port, session, url, extract, asynchronous):
 
 def wait_document(port, session, url, extract, asynchronous=False):
     """Wait for legal content, not for incidental assets. No challenge handling."""
-    deadline = time.monotonic() + (30 if asynchronous else 20)
+    deadline = time.monotonic() + (45 if asynchronous else 20)
     last = None
-    for attempt in range(12 if asynchronous else 4):
+    for attempt in range(22 if asynchronous else 4):
         if time.monotonic() >= deadline:
             break
         try:
