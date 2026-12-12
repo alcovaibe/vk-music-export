@@ -51,7 +51,7 @@ def fallback_due(state, now):
     last = op.get("last_scheduled", 0)
     if not integer(last) or last > now + 60:
         raise ValueError("Invalid scheduler timestamp")
-    return not last or now - last >= 3600
+    return not last or now - last >= 40 * 60  # Same threshold as the Cloudflare monitor dispatch.
 
 
 def valid(value, ids):

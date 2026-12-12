@@ -5,7 +5,10 @@ const MONITOR = "/actions/workflows/vk-upstream-monitor.yml";
 const WATCHDOG = "/actions/workflows/vk-monitor-watchdog.yml";
 const ACTIVE = new Set(["queued", "in_progress", "requested", "waiting", "pending"]);
 const RETRY_SECONDS = 900;
-const STALE_SECONDS = 3600;
+// Leave room for the next 15-minute tick and dispatch latency before
+// sources cross the one-hour overdue threshold. Watchdog stays hourly.
+const MONITOR_STALE_SECONDS = 40 * 60;
+const WATCHDOG_STALE_SECONDS = 60 * 60;
 const MAX_RECENT_PAGES = 3;
 const encoder = new TextEncoder();
 const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
@@ -16,7 +19,7 @@ function staleSchedule(now, state) {
   const valid = state && typeof state === "object" && !Array.isArray(state) &&
     Number.isSafeInteger(state.last_scheduled) && state.last_scheduled >= 0 && state.last_scheduled <= now + 60;
   if (state !== null && !valid) throw new Error("Invalid scheduler timestamp");
-  return !state || !state.last_scheduled || now - state.last_scheduled >= STALE_SECONDS;
+  return !state || !state.last_scheduled || now - state.last_scheduled >= MONITOR_STALE_SECONDS;
 }
 
 function recentRun(now, run, seconds) {
@@ -44,7 +47,7 @@ export function plan(now, state, monitorRuns, watchdogRuns) {
     monitor: monitorDecision(now, state, monitorRuns.some(r => ACTIVE.has(r.status)),
       monitorRuns.some(r => automatic(r) && recentRun(now, r, RETRY_SECONDS))),
     watchdog: watchdogDecision(watchdogRuns.some(r => ACTIVE.has(r.status)),
-      watchdogRuns.some(r => recentRun(now, r, STALE_SECONDS)))
+      watchdogRuns.some(r => recentRun(now, r, WATCHDOG_STALE_SECONDS)))
   };
 }
 
@@ -178,7 +181,7 @@ export async function tick(env, now = sec()) {
   // run if the monitor is stuck, its state is invalid, or its API request fails.
   const outcomes = await Promise.allSettled([
     perform("watchdog", WATCHDOG, async () => {
-      const a = await activity(WATCHDOG,token,now,STALE_SECONDS,() => true);
+      const a = await activity(WATCHDOG,token,now,WATCHDOG_STALE_SECONDS,() => true);
       return watchdogDecision(a.active,a.recent);
     }),
     perform("monitor", MONITOR, async () => {
