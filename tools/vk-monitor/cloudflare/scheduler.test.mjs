@@ -10,6 +10,16 @@ test("healthy automatic collection: no monitor dispatch",()=>{
 test("stale schedule even after manual heartbeat triggers fallback",()=>{
   assert.deepEqual(plan(now,{last_scheduled:now-3600,heartbeat:now-10},[],[]),{monitor:"dispatch",watchdog:"dispatch"});
 });
+test("monitor leaves time for cron jitter while watchdog stays hourly",()=>{
+  for (const age of [2399,2400,3599,3600]) {
+    assert.deepEqual(plan(now,{last_scheduled:now-age},[],[run("completed",age)]),
+      {monitor:age<2400?"fresh":"dispatch",watchdog:age<3600?"recent":"dispatch"});
+  }
+  // Previous collection ended two minutes after a tick.
+  const due = [15,30,45,60,75].find(m =>
+    plan(now+m*60,{last_scheduled:now+120},[],[]).monitor==="dispatch");
+  assert.equal(due,45);
+});
 test("missing initial scheduler snapshot triggers fallback",()=>{
   assert.deepEqual(plan(now,null,[],[]),{monitor:"dispatch",watchdog:"dispatch"});
 });

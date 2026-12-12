@@ -193,6 +193,27 @@ class LegalTests(unittest.TestCase):
         self.assertEqual(caught.exception.reason,"short")
         self.assertGreater(caught.exception.characters,0)
 
+    def test_browser_primary_checks_official_url_without_http_preflight(self):
+        docs = [s for s in monitor.load_config() if s.get("legal_browser_primary")]
+        self.assertEqual({s["id"] for s in docs}, {
+            "vk-legal-terms","vk-legal-privacy","vk-music-legal-terms",
+            "vk-music-legal-privacy","vk-music-legal-license"})
+        with patch("monitor.read_source") as read:
+            for doc in docs:
+                error = legal_browser.BrowserUnavailable("legal-browser-document-redirect")
+                with patch("legal_browser.render",side_effect=error) as render:
+                    with self.assertRaisesRegex(monitor.Unavailable,"legal-browser-document-redirect"):
+                        monitor.observe_source(doc)
+                    render.assert_called_once()
+                    self.assertEqual(render.call_args.args[0],doc["url"])
+            read.assert_not_called()
+
+    def test_browser_primary_validates_text(self):
+        doc = next(s for s in monitor.load_config() if s["id"]=="vk-legal-terms")
+        body = fixture("Пользовательское соглашение ВКонтакте")
+        with patch("legal_browser.render",side_effect=lambda url,extract,**kw:extract(body)):
+            self.assertEqual(monitor.observe_source(doc),legal.extract(body,"terms"))
+
     def test_rendered_document_fallback(self):
         source={**self.source,"legal_browser":True,"url":"https://dev.vk.ru/ru/rules"}
         with patch("monitor.read_source",return_value=b"<title>VK</title><div>shell</div>") as read, patch("monitor.time.sleep"), patch("legal_browser.render",side_effect=lambda url,extract:extract(fixture())) as render:

@@ -97,8 +97,8 @@ class OperationsTests(unittest.TestCase):
             with self.subTest(trigger=trigger):
                 ops.record_run(state,NOW-1,NOW,counts,[],trigger=trigger)
                 self.assertFalse(ops.fallback_due(state,NOW+1))
-                self.assertFalse(ops.fallback_due(state,NOW+3599))
-                self.assertTrue(ops.fallback_due(state,NOW+3600))
+                self.assertFalse(ops.fallback_due(state,NOW+2399))
+                self.assertTrue(ops.fallback_due(state,NOW+2400))
 
     def test_fallback_ignores_manual_progress_and_preserves_state_bytes(self):
         state={"version":1,"sources":{},"pending":[]}
@@ -277,6 +277,30 @@ class OperationsTests(unittest.TestCase):
         self.assertIn("Одна или несколько проверок просрочены",rendered)
         self.assertIn("future-status / просрочена проверка",rendered)
         self.assertIn("future-listing",rendered)
+
+    def test_overdue_issue_updates_only_when_evidence_changes(self):
+        sources = [source("apple-am",regional_shard=0)]
+        checked = NOW - 2880*60 - 3605
+        row = {"checked_at":checked,"last_success":checked,"baseline":{"listing":"listed"}}
+        state = {"version":1,"sources":{"apple-am":row},"pending":[]}
+        ops.record_run(state,NOW-4500,NOW-4488,dict.fromkeys(ops.COUNTERS,0),[])
+        with tempfile.TemporaryDirectory() as temp, patch("monitor.load_config",return_value=sources):
+            path = Path(temp)/"state.json"
+            state_store.save(path,state,sources)
+            with patch("monitor.gh_api",side_effect=[[[]],{}]) as gh:
+                self.assertEqual(ops_cli.watchdog(path,"owner/repo",NOW),"warning")
+                issue = gh.call_args.args[2]
+            self.assertIn("regional=1",issue["body"])
+            self.assertIn("apple-am",issue["body"])
+            self.assertIn(ops_cli.timestamp(NOW-3605),issue["body"])
+            issue.update(number=165,user={"login":"github-actions[bot]"})
+            with patch("monitor.gh_api",return_value=[[issue]]) as gh:
+                ops_cli.watchdog(path,"owner/repo",NOW+1)
+                gh.assert_called_once()
+            issue["body"]="previous generic warning"
+            with patch("monitor.gh_api",side_effect=[[[issue]],{}]) as gh:
+                ops_cli.watchdog(path,"owner/repo",NOW+2)
+                self.assertEqual(gh.call_args.args[1],"PATCH")
 
     def test_watchdog_issue_and_recovery(self):
         sources=[source("a")]

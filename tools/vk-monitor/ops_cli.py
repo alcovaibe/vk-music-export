@@ -275,6 +275,19 @@ def fallback_gate(path, now=None):
     return ops.fallback_due(state, now)
 
 
+def overdue_details(report):
+    rows = sorted((r for r in report["sources"] if r["overdue"]),
+                  key=lambda r: (r["next_due"], r["id"]))
+    counts = ", ".join(f"{name}={q['overdue']}" for name,q in report["queues"].items())
+    lines = [f"Overdue: {len(rows)} ({counts})", "",
+             "Source | Last check (UTC) | Due (UTC)", "---|---|---"]
+    for row in rows[:20]:
+        lines.append(f"`{row['id']}` | {timestamp(row['checked_at'])} | {timestamp(row['next_due'])}")
+    if len(rows) > 20:
+        lines.extend(["", f"Showing the oldest 20 of {len(rows)}."])
+    return "\n".join(lines)
+
+
 def watchdog(path,repo,now=None,parent="",load_failed=False):
     now=int(time.time()) if now is None else now
     try:
@@ -302,6 +315,8 @@ def watchdog(path,repo,now=None,parent="",load_failed=False):
         created=dt.datetime.fromisoformat(existing["created_at"].replace("Z","+00:00")).timestamp()
         if now-created>=10800:
             level,reason="critical","state branch still missing after 3 hours"
+    if reason == "one or more sources overdue":
+        reason += "\n\n" + overdue_details(report)
     marker="<!-- vk-watchdog:"+level+":"+hashlib.sha256(reason.encode()).hexdigest()+" -->"
     body=f"Status: {level}\n\nReason: {reason}\n\n{marker}"
     if level=="healthy":
