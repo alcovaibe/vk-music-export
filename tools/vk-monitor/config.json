@@ -8095,6 +8095,8 @@
     "severity": "high",
     "component": "VK privacy policy",
     "legal_browser_primary": true,
+    "legal_browser_async": true,
+    "legal_alternate_urls": [],
     "legal_browser": true
   },
   {

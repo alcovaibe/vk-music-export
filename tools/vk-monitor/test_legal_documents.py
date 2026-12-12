@@ -1,4 +1,6 @@
 import json
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -193,6 +195,34 @@ class LegalTests(unittest.TestCase):
         self.assertEqual(caught.exception.reason,"short")
         self.assertGreater(caught.exception.characters,0)
 
+    def test_primary_documents_spaced_without_consuming_other_sources_budget(self):
+        docs = [s for s in monitor.load_config() if s.get("legal_browser_primary")][:2]
+        other = next(s for s in monitor.load_config() if s["id"] == "vk-rules")
+        snap = legal.extract(fixture(),"api-rules")
+        for budget, expected in [(60,[0,30,37]),(20,[0,7])]:
+            starts = []
+            clock = [0]
+            def advance(seconds):
+                clock[0] += seconds
+            def observe(source):
+                starts.append(clock[0])
+                advance(7)
+                return snap
+            with tempfile.TemporaryDirectory() as tmp, patch("monitor.load_config",return_value=[*docs,other]), \
+                    patch("monitor.time.monotonic",side_effect=lambda: clock[0]), \
+                    patch("monitor.time.time",side_effect=lambda: 1800000000+clock[0]), \
+                    patch("monitor.time.sleep",side_effect=advance),patch("monitor.observe_source",side_effect=observe):
+                path = Path(tmp)/"state.json"
+                result = monitor.run(path,False,False,max_seconds=budget)
+                self.assertEqual(starts,expected)
+                self.assertEqual(result,budget==60)
+                state = state_store.load(path,[*docs,other])
+                self.assertIn(other["id"],state["sources"])
+                if budget==60:
+                    self.assertEqual(state["sources"][docs[1]["id"]]["checked_at"],1800000030)
+                else:
+                    self.assertNotIn(docs[1]["id"],state["sources"])
+
     def test_browser_primary_checks_official_url_without_http_preflight(self):
         docs = [s for s in monitor.load_config() if s.get("legal_browser_primary")]
         self.assertEqual({s["id"] for s in docs}, {
@@ -246,6 +276,35 @@ class LegalTests(unittest.TestCase):
         self.assertEqual(result,snapshot)
         self.assertEqual(cmd.call_count,len(responses))
 
+    def test_navigation_waits_before_validation_without_accepting_other_pages(self):
+        url = "https://vk.com/terms/music"
+        for other in ("https://vk.com/login", "https://vk.com/terms", "https://vk.ru/other"):
+            with patch("legal_browser.command",side_effect=[None,other]) as cmd, patch("legal_browser.time.sleep") as sleep:
+                with self.assertRaisesRegex(legal_browser.BrowserUnavailable,"document-redirect"):
+                    legal_browser.navigate(1,"/session/test",url,self.fail,True)
+                sleep.assert_called_once_with(3)
+                self.assertEqual(cmd.call_count,2)
+                self.assertEqual(cmd.call_args_list[0].args[3],{"url":url})
+                self.assertEqual(cmd.call_args_list[1].args[2],"/session/test/url")
+
+    def test_late_redirect_discards_even_a_matching_second_read(self):
+        url = "https://vk.com/terms/music"
+        responses = [None,url,"document",url,url,"document","https://vk.com/terms"]
+        with patch("legal_browser.command",side_effect=responses),patch("legal_browser.time.sleep"):
+            with self.assertRaisesRegex(legal_browser.BrowserUnavailable,"document-redirect"):
+                legal_browser.navigate(1,"/session/test",url,lambda _:{"document":"same"},True)
+
+    def test_late_document_becomes_readable_within_bounded_window(self):
+        url = "https://vk.com/terms/music"
+        responses = [None] + [url,"shell"]*14 + [url,"document",url]*2
+        def extract(body):
+            if body == b"shell":
+                raise ValueError()
+            return {"document":"verified"}
+        with patch("legal_browser.command",side_effect=responses),patch("legal_browser.time.sleep"):
+            self.assertEqual(legal_browser.navigate(1,"/session/test",url,extract,True),
+                             {"document":"verified"})
+
     def test_async_browser_rejects_redirect_and_challenge(self):
         url = "https://vk.com/terms"
         with patch("legal_browser.command",return_value="https://vk.com/login"), patch("legal_browser.time.sleep"):
@@ -293,7 +352,7 @@ class LegalTests(unittest.TestCase):
     def test_only_problematic_documents_use_async_alternates(self):
         configured = {s["id"]:s for s in monitor.load_config() if s["kind"]=="legal"}
         selected = {name for name,s in configured.items() if s.get("legal_browser_async")}
-        self.assertEqual(selected,{"vk-legal-terms","vk-music-legal-license","vk-music-legal-privacy","vk-music-legal-terms"})
+        self.assertEqual(selected,{"vk-legal-terms","vk-legal-privacy","vk-music-legal-license","vk-music-legal-privacy","vk-music-legal-terms"})
         for name in selected:
             s = configured[name]
             self.assertLessEqual(len(s["legal_alternate_urls"]),1)

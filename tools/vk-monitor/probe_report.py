@@ -37,6 +37,8 @@ def classify(source, snapshot=None, failure=None, deferred=False):
         return "internal-error", "missing-snapshot"
     if snapshot.get("listing") == "unresolved":
         return "unresolved", snapshot.get("catalog_reason","catalog-not-verified")
+    if source.get("store") == "appgallery" and source.get("scope") == "experimental-zone":
+        return "experimental", "card-observed-region-unverified"
     if source.get("scope", "").startswith("experimental-"):
         return "experimental", "region-not-verified"
     return "verified", ""

@@ -182,8 +182,7 @@ def render(url, extract, asynchronous=False):
                 raise BrowserUnavailable("legal-browser-invalid-session")
             session = "/session/" + sid
             command(port, "POST", session + "/timeouts", {"pageLoad": 20000, "script": 5000})
-            command(port, "POST", session + "/url", {"url": url}, timeout=25)
-            return wait_document(port, session, url, extract, asynchronous)
+            return navigate(port, session, url, extract, asynchronous)
         finally:
             if session:
                 try:
@@ -204,11 +203,20 @@ def render(url, extract, asynchronous=False):
                 proc.wait(timeout=3)
 
 
+def navigate(port, session, url, extract, asynchronous):
+    command(port, "POST", session + "/url", {"url": url}, timeout=25)
+    # Give the public page time for its own client-side navigation. Never
+    # request intermediate URLs, click buttons or read an off-route page.
+    if asynchronous:
+        time.sleep(3)
+    return wait_document(port, session, url, extract, asynchronous)
+
+
 def wait_document(port, session, url, extract, asynchronous=False):
     """Wait for legal content, not for incidental assets. No challenge handling."""
-    deadline = time.monotonic() + (30 if asynchronous else 20)
+    deadline = time.monotonic() + (45 if asynchronous else 20)
     last = None
-    for attempt in range(12 if asynchronous else 4):
+    for attempt in range(22 if asynchronous else 4):
         if time.monotonic() >= deadline:
             break
         try:
