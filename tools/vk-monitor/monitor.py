@@ -502,6 +502,7 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
     if stores_only:
         selected = [s for s in selected if s["kind"] in {"store","store_catalog"}]
     checked = 0
+    next_vk_document = None
     for source in selected:
         if deadline is not None and time.monotonic() >= deadline:
             print(f"Batch time budget reached; checked={checked}; remaining={len(selected)-checked}; progress will be saved")
@@ -521,6 +522,22 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
             if dry_run and force and not source.get("scope","").startswith("experimental-"):
                 all_available = False
             continue
+        if source.get("legal_browser_primary"):
+            # Space document starts, counting time already spent on other
+            # sources. Never start a delayed check outside the run budget.
+            if next_vk_document is not None:
+                if deadline is not None and next_vk_document >= deadline:
+                    print("Document deferred to next collection: insufficient batch time")
+                    all_available = False
+                    continue
+                remaining = next_vk_document - time.monotonic()
+                if remaining > 0:
+                    time.sleep(remaining)
+                if deadline is not None and time.monotonic() >= deadline:
+                    all_available = False
+                    break
+            next_vk_document = time.monotonic() + 30
+            now = int(time.time())
         counts["probes"] += 1
         checked += 1
         net.RETRY_AT = 0

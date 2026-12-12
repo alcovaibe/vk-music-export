@@ -1,4 +1,6 @@
 import json
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -192,6 +194,34 @@ class LegalTests(unittest.TestCase):
             legal.extract(b"<html><title>VK</title><div>shell</div></html>","terms")
         self.assertEqual(caught.exception.reason,"short")
         self.assertGreater(caught.exception.characters,0)
+
+    def test_primary_documents_spaced_without_consuming_other_sources_budget(self):
+        docs = [s for s in monitor.load_config() if s.get("legal_browser_primary")][:2]
+        other = next(s for s in monitor.load_config() if s["id"] == "vk-rules")
+        snap = legal.extract(fixture(),"api-rules")
+        for budget, expected in [(60,[0,30,37]),(20,[0,7])]:
+            starts = []
+            clock = [0]
+            def advance(seconds):
+                clock[0] += seconds
+            def observe(source):
+                starts.append(clock[0])
+                advance(7)
+                return snap
+            with tempfile.TemporaryDirectory() as tmp, patch("monitor.load_config",return_value=[*docs,other]), \
+                    patch("monitor.time.monotonic",side_effect=lambda: clock[0]), \
+                    patch("monitor.time.time",side_effect=lambda: 1800000000+clock[0]), \
+                    patch("monitor.time.sleep",side_effect=advance),patch("monitor.observe_source",side_effect=observe):
+                path = Path(tmp)/"state.json"
+                result = monitor.run(path,False,False,max_seconds=budget)
+                self.assertEqual(starts,expected)
+                self.assertEqual(result,budget==60)
+                state = state_store.load(path,[*docs,other])
+                self.assertIn(other["id"],state["sources"])
+                if budget==60:
+                    self.assertEqual(state["sources"][docs[1]["id"]]["checked_at"],1800000030)
+                else:
+                    self.assertNotIn(docs[1]["id"],state["sources"])
 
     def test_browser_primary_checks_official_url_without_http_preflight(self):
         docs = [s for s in monitor.load_config() if s.get("legal_browser_primary")]
