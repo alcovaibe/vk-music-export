@@ -312,7 +312,7 @@ def fetch_version(source):
         result = galaxy_catalog({**source,"country_code":source.get("country_code","RUS")})
         code = metadata.unresolved_code(result)
         if code:
-            raise StoreUnavailable(metadata.CATALOG_UNRESOLVED_PREFIX + code)
+            raise StoreUnavailable(metadata.catalog_failure(result))
         if result.get("listing") != "listed":
             raise StoreUnavailable("store-listing-unavailable")
         return ({k:v for k,v in result.items() if k != "listing"} if source.get("metadata") else {"version":result["version"]})
@@ -392,8 +392,16 @@ def galaxy_catalog(source):
     # Observed in live CI for both official packages. Samsung does not publish
     # their meanings for this web API. Record the denial, not app absence.
     if code in metadata.CATALOG_UNRESOLVED_CODES:
-        return {"listing": "unresolved", "catalog_error": code,
-                "catalog_message_sha256": metadata.text_hash(message)}
+        result = {"listing":"unresolved", "catalog_error":code,
+                  "catalog_message_sha256":metadata.text_hash(message)}
+        # Interpret only the observed combination of code, package and text.
+        # Unknown/localized wording stays unresolved without a specific reason.
+        phrases = {"9901":"this content is suspended or terminated or unknown status",
+                   "9904":"this country or mcc is not supported by this content"}
+        prefix = phrases[code] + " (" + package.lower() + "/"
+        if message.startswith(prefix) and re.fullmatch(r"[a-z0-9:/.-]{1,160}\)", message[len(prefix):]):
+            result["catalog_reason"] = metadata.GALAXY_REASONS[code]
+        return result
     explicit = {
         "not found", "no content", "app not found", "content not found",
         "application not found", "this app is not available in your country",

@@ -91,6 +91,22 @@ Galaxy Store public error envelopes are checked for a matching country and compa
 
 Проверка страны применяется и к успешному `DetailMain`, и к конверту ошибки, и к положительному контролю. Противоречащие друг другу поля страны отклоняются. Для основного российского источника принимаются стандартные обозначения `RUS` / `RU`. Отсутствие поля страны не доказывает фактическую региональную доступность. Другие коды по-прежнему требуют контрольных запросов или дают ошибку; транспортные сбои, подмена package и неправильные конверты сохраняют прежнюю строгую обработку. Коды `9901/9904` не вызывают дополнительные контрольные запросы.
 
+Две проверки 12 декабря 2026 года охватили 15 каталогов. В RU, BY, KZ и UA
+магазин вернул карточки обоих приложений. В AM, AZ, EE, GE, KG, LV, LT, MD,
+TJ, TM и UZ магазин ответил кодом 9901 для VK и 9904 для VK Музыки.
+Во всех каталогах карточка Samsung Internet открылась, а отсутствующий
+контрольный пакет получил 9900. Это наблюдения конкретных запросов.
+
+Если совпали страна, код, ожидаемая формулировка ответа и пакет, отчёт
+уточняет причину в `catalog_reason`. Для 9904 значение
+`country-or-mcc-unsupported` означает, что каталог сообщил об ограничении
+страны или мобильного кода страны. Для 9901 значение `ambiguous-status`
+означает, что публикация приостановлена, прекращена или её статус неизвестен.
+Старые записи и ответы с другой формулировкой остаются без уточнения.
+Оба результата сохраняют статус `unresolved`. Контрольные запросы выполнены
+отдельно и не увеличивают штатную нагрузку. В журнале и состоянии остаются
+только фиксированные категории диагностики, без текста ответа магазина.
+
 Схема `state.json` и версия формата не меняются: фиксированная причина хранится в существующем поле `failure`. Очередь ранее записанных событий, история и резервные копии не удаляются. Issues #144–146 отражают старую ошибку классификации; исправление этой ошибки не является подтверждением доступности VK в соответствующих каталогах.
 
 The official Samsung app links supplied by the maintainer are retained separately in source configuration and issue notifications: https://apps.samsung.com/appquery/appDetail.as?appId=com.vkontakte.android and https://apps.samsung.com/appquery/appDetail.as?appId=com.uma.musicvk . These links are not verified regional metadata interfaces; the existing public JSON lookup remains the probe. VK documentation HTML validation now distinguishes explicit challenge titles/forms from mentions of CAPTCHA in substantial API reference text with at least three official documentation links. A failed content validation retries once after three seconds on the same URL. Persistent invalid pages remain strict failures; no schema fingerprint is substituted for actual HTML content. Sanitized diagnostic categories and lengths are logged.

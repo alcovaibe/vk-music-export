@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 import monitor
 import operations
+import ops_cli
 import probe_report
 import state_store
 import store_versions
@@ -28,6 +29,45 @@ def unknown(code="9901", text="unverified public response"):
 
 
 class SamsungCatalogTests(unittest.TestCase):
+    def test_store_evidence_preserved_in_report_without_raw_message(self):
+        for code, phrase, reason, label in (
+            ("9904","this country or mcc is not supported by this content","country-or-mcc-unsupported","MCC"),
+            ("9901","this content is suspended or terminated or unknown status","ambiguous-status","статус неизвестен"),
+        ):
+            s = source()
+            body = json.dumps({"countryCode":"EST","errCode":code,
+                               "errMsg":phrase+" (com.vkontakte.android/123456789/L/1005/2013-05-29T00:00)"})
+            with patch("store_versions.request",return_value=body):
+                snap = store_versions.fetch_catalog(s)
+                with self.assertRaises(store_versions.StoreUnavailable) as failure:
+                    store_versions.fetch_version(source("store"))
+            state_store.snapshot(snap,"store_catalog")
+            for value, error in [(snap,None),(None,str(failure.exception))]:
+                self.assertEqual(probe_report.classify(s,value,error),("unresolved",reason))
+                row,events = monitor.transition({},value,error,NOW,s)
+                self.assertEqual(events,[])
+                state = {"version":1,"sources":{s["id"]:row},"pending":[]}
+                state_store.validate(state,[s])
+                report = operations.report(state,[s],NOW)
+                self.assertEqual(report["sources"][0]["catalog_reason"],reason)
+                self.assertEqual(report["coverage"]["verified"],0)
+                dashboard = ops_cli.markdown(report,{},0).decode()
+                self.assertIn(label,dashboard)
+                self.assertNotIn("123456789",str(dashboard)+str(state)+str(snap))
+
+    def test_denial_requires_matching_package_code_and_phrase(self):
+        prefix = "this country or mcc is not supported by this content "
+        for code, message in [("9901",prefix+"(com.vkontakte.android/1/N)"),
+                              ("9904",prefix+"(other.package/1/N)"),
+                              ("9904",prefix+"(com.vkontakte.android/1/N) unexpected")]:
+            body = json.dumps({"countryCode":"EST","errCode":code,"errMsg":message})
+            with patch("store_versions.request",return_value=body):
+                snap = store_versions.fetch_catalog(source())
+            self.assertNotIn("catalog_reason",snap)
+            self.assertEqual(probe_report.classify(source(),snap),("unresolved","catalog-not-verified"))
+        with self.assertRaises(ValueError):
+            state_store.snapshot({**unknown("9901"),"catalog_reason":"country-or-mcc-unsupported"},"store_catalog")
+
     def test_repeated_unknown_never_initializes_release_baseline_or_event(self):
         record={}
         for i in range(1,5):

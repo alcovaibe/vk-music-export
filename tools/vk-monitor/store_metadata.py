@@ -20,9 +20,27 @@ def unresolved_code(snapshot):
     return None
 
 
+GALAXY_REASONS = {"9901": "ambiguous-status", "9904": "country-or-mcc-unsupported"}
+
+
+def catalog_failure(snapshot):
+    code = snapshot["catalog_error"]
+    suffix = "-" + snapshot["catalog_reason"] if "catalog_reason" in snapshot else ""
+    return CATALOG_UNRESOLVED_PREFIX + code + suffix
+
+
+def catalog_reason(failure):
+    for code, reason in GALAXY_REASONS.items():
+        if failure == CATALOG_UNRESOLVED_PREFIX + code + "-" + reason:
+            return reason
+    return ""
+
+
 def unresolved_failure_code(reason):
     if isinstance(reason, str) and reason.startswith(CATALOG_UNRESOLVED_PREFIX):
         code = reason[len(CATALOG_UNRESOLVED_PREFIX):]
+        if catalog_reason(reason):
+            return code.partition("-")[0]
         return code if code in CATALOG_UNRESOLVED_CODES else None
     return None
 
@@ -96,7 +114,9 @@ def valid_snapshot(value, catalog=False):
         return False
     if catalog:
         if value.get("listing") == "unresolved":
-            return (set(value) == {"listing", "catalog_error", "catalog_message_sha256"}
+            return (set(value) - {"catalog_reason"} == {"listing", "catalog_error", "catalog_message_sha256"}
+                    and ("catalog_reason" not in value or (isinstance(value["catalog_error"], str)
+                         and value["catalog_reason"] == GALAXY_REASONS.get(value["catalog_error"])))
                     and value["catalog_error"] in CATALOG_UNRESOLVED_CODES
                     and isinstance(value["catalog_message_sha256"], str)
                     and bool(HASH.fullmatch(value["catalog_message_sha256"])))

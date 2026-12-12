@@ -196,6 +196,7 @@ def report(state, sources, now):
                      "cooldown":r.get("retry_at",0)>now,"due":due(s,r,now),
                      "overdue":overdue,"failure":r.get("failure",""),"incident":r.get("incident",""),
                      "candidate":bool(r.get("candidate")) and not bool(store_metadata.unresolved_code(r.get("candidate"))),
+                     "catalog_reason":store_metadata.catalog_reason(r.get("failure")) if diagnostic else "",
                      "catalog_error":diagnostic or legacy or "","legal_sha256":b.get("document_sha256",""),"legal_blocks":len(b.get("blocks",[]))})
     coverage = {"total":len(rows),"attempted":sum(bool(r["checked_at"]) for r in rows),
                 "verified":sum(r["status"]=="observed" and bool(r["last_success"]) for r in rows),

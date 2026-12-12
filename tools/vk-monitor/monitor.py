@@ -239,7 +239,7 @@ def transition(previous, snapshot, failure, now, source=None):
             # A recognized, inconclusive storefront response is neither a
             # release baseline nor a transport outage. Keep any real incident
             # and last verified version until a conclusive observation arrives.
-            state["failure"] = store_metadata.CATALOG_UNRESOLVED_PREFIX + code
+            state["failure"] = failure or store_metadata.catalog_failure(snapshot)
             if store_metadata.unresolved_code(previous.get("baseline")) or store_metadata.unresolved_code(previous.get("candidate")):
                 # Old collectors advanced last_success on inconclusive data.
                 # Its true verified time cannot be reconstructed from this record.
