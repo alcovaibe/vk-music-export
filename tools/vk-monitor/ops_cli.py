@@ -168,6 +168,18 @@ def markdown(report, manifest, state_bytes):
             lines.append("| " + names.get(name,name) + " | " + " | ".join(str(q[k]) for k in
                          ("total","attempted","verified","unobserved","due","overdue","cooldown")) + " |")
         lines += ["","Очереди обслуживаются поочерёдно. Автоматический сбор ограничен числом источников и временем между проверками; прогресс незавершённой порции сохраняется. Полный обход не гарантирует доступность всех источников."]
+    explanations = {
+        "country-or-mcc-unsupported":"Каталог сообщает, что страна или код мобильной сети (MCC) не поддерживается.",
+        "ambiguous-status":"Публикация приостановлена, прекращена или её статус неизвестен. Уточнить причину нельзя.",
+    }
+    samsung = [r for r in report["sources"] if r["group"] == "galaxy-store" and r["status"] == "unresolved"]
+    if samsung:
+        lines += ["", "## Неподтверждённые карточки Galaxy Store", "",
+                  "Ответ каталога не определяет возможность установки на конкретном устройстве.", "",
+                  "| Источник | Страна | Код | Ответ магазина |", "|---|---|---|---|"]
+        for row in samsung:
+            detail = explanations.get(row.get("catalog_reason"),"Однозначной причины нет.")
+            lines.append(f"| {row['id']} | {row['region']} | {row['catalog_error']} | {detail} |")
     coverage=report.get("legal_coverage",{})
     if coverage.get("total"):
         lines += ["","## Покрытие юридических документов","",

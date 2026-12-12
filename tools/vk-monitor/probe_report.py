@@ -26,7 +26,7 @@ def classify(source, snapshot=None, failure=None, deferred=False):
         return "deferred", "server-cooldown"
     if failure:
         if source.get("store") == "galaxy-store" and store_metadata.unresolved_failure_code(failure):
-            return "unresolved", "catalog-not-verified"
+            return "unresolved", store_metadata.catalog_reason(failure) or "catalog-not-verified"
         if (failure in EXTERNAL or re.fullmatch(r"http-[345]\d\d", failure)
                 or re.fullmatch(r"unexpected-api-error-\d+", failure)):
             return "unverified", failure
@@ -36,7 +36,7 @@ def classify(source, snapshot=None, failure=None, deferred=False):
     if not snapshot:
         return "internal-error", "missing-snapshot"
     if snapshot.get("listing") == "unresolved":
-        return "unresolved", "catalog-not-verified"
+        return "unresolved", snapshot.get("catalog_reason","catalog-not-verified")
     if source.get("scope", "").startswith("experimental-"):
         return "experimental", "region-not-verified"
     return "verified", ""
