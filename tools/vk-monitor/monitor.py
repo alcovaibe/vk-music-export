@@ -442,7 +442,24 @@ def select_mode(sources, mode, target=""):
     return result
 
 
+def render_legal(source):
+    print(f"{source['id']}: rendering public page with installed browser")
+    try:
+        extract = lambda body: legal_documents.extract(body,source["legal_document"])
+        if source.get("legal_browser_async"):
+            result = legal_browser.render_with_alternate(source["url"], extract, source.get("legal_alternate_urls", []))
+        else:
+            result = legal_browser.render(source["url"], extract)
+        print(f"{source['id']}: rendered document verified")
+        return result
+    except legal_browser.BrowserUnavailable as browser_error:
+        print(f"{source['id']}: {browser_error}")
+        raise Unavailable(str(browser_error)) from None
+
+
 def observe_source(source):
+    if source["kind"] == "legal" and source.get("legal_browser_primary"):
+        return render_legal(source)
     if source["kind"] == "store":
         return store_versions.fetch_version(source)
     if source["kind"] == "store_catalog":
@@ -461,18 +478,7 @@ def observe_source(source):
                 continue
             if not source.get("legal_browser") or getattr(exc,"legal_reason","") not in {"short","structure","identity","service-identity","privacy-identity"}:
                 raise
-            print(f"{source['id']}: rendering public page with installed browser")
-            try:
-                extract = lambda body: legal_documents.extract(body,source["legal_document"])
-                if source.get("legal_browser_async"):
-                    result = legal_browser.render_with_alternate(source["url"], extract, source.get("legal_alternate_urls", []))
-                else:
-                    result = legal_browser.render(source["url"], extract)
-                print(f"{source['id']}: rendered document verified")
-                return result
-            except legal_browser.BrowserUnavailable as browser_error:
-                print(f"{source['id']}: {browser_error}")
-                raise Unavailable(str(browser_error)) from None
+            return render_legal(source)
 
 
 def run(state_path, force, dry_run, stores_only=False, core_only=False, regional_shard=None, regional_budget=None, world_shard=None, world_budget=None, mode="scheduled", target="", ci_probe=False, trigger=None, max_seconds=None):
