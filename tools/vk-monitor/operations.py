@@ -198,6 +198,12 @@ def report(state, sources, now):
                      "candidate":bool(r.get("candidate")) and not bool(store_metadata.unresolved_code(r.get("candidate"))),
                      "catalog_reason":store_metadata.catalog_reason(r.get("failure")) if diagnostic else "",
                      "catalog_error":diagnostic or legacy or "","legal_sha256":b.get("document_sha256",""),"legal_blocks":len(b.get("blocks",[]))})
+        if s.get("store") == "appgallery" and s.get("scope") == "experimental-zone":
+            row = rows[-1]
+            row["listing"] = ""
+            row["region_verified"] = False
+            row["card_observed"] = bool(status == "experimental" and r.get("last_success")
+                                        and b.get("listing") == "listed" and b.get("version"))
     coverage = {"total":len(rows),"attempted":sum(bool(r["checked_at"]) for r in rows),
                 "verified":sum(r["status"]=="observed" and bool(r["last_success"]) for r in rows),
                 "unobserved":summary["unobserved"]}

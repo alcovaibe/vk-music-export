@@ -171,7 +171,7 @@ def render(url, extract, asynchronous=False):
             else:
                 raise BrowserUnavailable("legal-browser-start-timeout")
             result = command(port, "POST", "/session", {"capabilities": {"alwaysMatch": {
-                "browserName": "chrome", "pageLoadStrategy": "none" if asynchronous else "eager",
+                "browserName": "chrome", "pageLoadStrategy": "eager",
                 "acceptInsecureCerts": False,
                 "goog:chromeOptions": {"args": ["--headless=new", "--disable-dev-shm-usage",
                     "--no-first-run", "--no-default-browser-check",
@@ -182,8 +182,7 @@ def render(url, extract, asynchronous=False):
                 raise BrowserUnavailable("legal-browser-invalid-session")
             session = "/session/" + sid
             command(port, "POST", session + "/timeouts", {"pageLoad": 20000, "script": 5000})
-            command(port, "POST", session + "/url", {"url": url}, timeout=25)
-            return wait_document(port, session, url, extract, asynchronous)
+            return navigate(port, session, url, extract, asynchronous)
         finally:
             if session:
                 try:
@@ -202,6 +201,15 @@ def render(url, extract, asynchronous=False):
                 except ProcessLookupError:
                     pass
                 proc.wait(timeout=3)
+
+
+def navigate(port, session, url, extract, asynchronous):
+    command(port, "POST", session + "/url", {"url": url}, timeout=25)
+    # Give the public page time for its own client-side navigation. Never
+    # request intermediate URLs, click buttons or read an off-route page.
+    if asynchronous:
+        time.sleep(3)
+    return wait_document(port, session, url, extract, asynchronous)
 
 
 def wait_document(port, session, url, extract, asynchronous=False):

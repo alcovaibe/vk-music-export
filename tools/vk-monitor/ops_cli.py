@@ -168,8 +168,20 @@ def markdown(report, manifest, state_bytes):
             lines.append("| " + names.get(name,name) + " | " + " | ".join(str(q[k]) for k in
                          ("total","attempted","verified","unobserved","due","overdue","cooldown")) + " |")
         lines += ["","Очереди обслуживаются поочерёдно. Автоматический сбор ограничен числом источников и временем между проверками; прогресс незавершённой порции сохраняется. Полный обход не гарантирует доступность всех источников."]
+    gallery = [row for row in report["sources"] if "card_observed" in row]
+    if gallery:
+        cards = sum(row["card_observed"] for row in gallery)
+        lines += ["", "## Региональные запросы AppGallery", "",
+                  f"Карточки с версией получены в {cards} из {len(gallery)} запросов. "
+                  "Региональная доступность не подтверждена.",
+                  "Страна в таблице задаёт параметр запроса. Для старых записей версия может относиться к предыдущему сбору.",
+                  "", "| Источник | Страна запроса | Версия в карточке | Последняя попытка (UTC) |",
+                  "|---|---|---|---|"]
+        for row in gallery:
+            version = row["version"] if row["card_observed"] else "—"
+            lines.append(f"| {row['id']} | {row['region']} | {version} | {timestamp(row['checked_at'])} |")
     explanations = {
-        "country-or-mcc-unsupported":"Каталог сообщает, что страна или код мобильной сети (MCC) не поддерживается.",
+        "country-or-mcc-unsupported":"Каталог сообщает, что страна или мобильный код страны (MCC) не поддерживается.",
         "ambiguous-status":"Публикация приостановлена, прекращена или её статус неизвестен. Уточнить причину нельзя.",
     }
     samsung = [r for r in report["sources"] if r["group"] == "galaxy-store" and r["status"] == "unresolved"]
@@ -206,7 +218,8 @@ def markdown(report, manifest, state_bytes):
               "|---|---|---|---|---|---|---|---|---|---|"]
     for r in report["sources"]:
         status=STATUS_RU.get(r["status"],r["status"])+(" / просрочена проверка" if r["overdue"] else "")
-        lines.append("| "+" | ".join([r["id"],r["region"],status,LISTING_RU.get(r["listing"],r["listing"]),r["version"],timestamp(r["checked_at"]),timestamp(r["last_success"]),timestamp(r["next_due"]),r["failure"],r.get("catalog_error","")])+" |")
+        version = "" if "card_observed" in r else r["version"]
+        lines.append("| "+" | ".join([r["id"],r["region"],status,LISTING_RU.get(r["listing"],r["listing"]),version,timestamp(r["checked_at"]),timestamp(r["last_success"]),timestamp(r["next_due"]),r["failure"],r.get("catalog_error","")])+" |")
     lines += ["","## Резервные копии состояния","","| Дата (UTC) | SHA-256 | Размер, байт |","|---|---|---:|"]
     for day,meta in sorted(manifest.items(),reverse=True):
         lines.append(f"| {day} | {meta['sha256']} | {meta['bytes']} |")

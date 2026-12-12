@@ -246,6 +246,24 @@ class LegalTests(unittest.TestCase):
         self.assertEqual(result,snapshot)
         self.assertEqual(cmd.call_count,len(responses))
 
+    def test_navigation_waits_before_validation_without_accepting_other_pages(self):
+        url = "https://vk.com/terms/music"
+        for other in ("https://vk.com/login", "https://vk.com/terms", "https://vk.ru/other"):
+            with patch("legal_browser.command",side_effect=[None,other]) as cmd, patch("legal_browser.time.sleep") as sleep:
+                with self.assertRaisesRegex(legal_browser.BrowserUnavailable,"document-redirect"):
+                    legal_browser.navigate(1,"/session/test",url,self.fail,True)
+                sleep.assert_called_once_with(3)
+                self.assertEqual(cmd.call_count,2)
+                self.assertEqual(cmd.call_args_list[0].args[3],{"url":url})
+                self.assertEqual(cmd.call_args_list[1].args[2],"/session/test/url")
+
+    def test_late_redirect_discards_even_a_matching_second_read(self):
+        url = "https://vk.com/terms/music"
+        responses = [None,url,"document",url,url,"document","https://vk.com/terms"]
+        with patch("legal_browser.command",side_effect=responses),patch("legal_browser.time.sleep"):
+            with self.assertRaisesRegex(legal_browser.BrowserUnavailable,"document-redirect"):
+                legal_browser.navigate(1,"/session/test",url,lambda _:{"document":"same"},True)
+
     def test_async_browser_rejects_redirect_and_challenge(self):
         url = "https://vk.com/terms"
         with patch("legal_browser.command",return_value="https://vk.com/login"), patch("legal_browser.time.sleep"):
@@ -293,7 +311,7 @@ class LegalTests(unittest.TestCase):
     def test_only_problematic_documents_use_async_alternates(self):
         configured = {s["id"]:s for s in monitor.load_config() if s["kind"]=="legal"}
         selected = {name for name,s in configured.items() if s.get("legal_browser_async")}
-        self.assertEqual(selected,{"vk-legal-terms","vk-music-legal-license","vk-music-legal-privacy","vk-music-legal-terms"})
+        self.assertEqual(selected,{"vk-legal-terms","vk-legal-privacy","vk-music-legal-license","vk-music-legal-privacy","vk-music-legal-terms"})
         for name in selected:
             s = configured[name]
             self.assertLessEqual(len(s["legal_alternate_urls"]),1)

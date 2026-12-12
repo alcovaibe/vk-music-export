@@ -231,13 +231,43 @@ def fetch_rustore(source):
         raise
 
 
-def huawei_version(body, package, listing_id, enrich=False):
+def huawei_detail_cards(data):
+    # Recommendation tiles can carry package names, versions and unrelated
+    # numeric ZONE values. Only the detail card describes the requested app.
+    if "layoutData" not in data:
+        return data.get("data") if isinstance(data.get("data"), list) else []
+    layouts = data["layoutData"]
+    if not isinstance(layouts, list):
+        return []
+    return [card for layout in layouts
+            if isinstance(layout, dict) and layout.get("layoutName") == "detailhiddencard"
+            and isinstance(layout.get("dataList"), list)
+            for card in layout["dataList"]]
+
+
+def huawei_version(body, package, listing_id, enrich=False, region=None):
     data = decode(body)
     if not isinstance(data, dict) or str(data.get("rtnCode")) != "0":
         raise StoreUnavailable("store-listing-unavailable")
-    matches = [item for item in objects(data)
-               if item.get("appid") == listing_id and item.get("package") == package
-               and item.get("versionName") is not None]
+    matches = [item for item in huawei_detail_cards(data)
+               if isinstance(item, dict) and item.get("appid") == listing_id
+               and item.get("package") == package and item.get("versionName") is not None]
+    if region and matches:
+        # Exact country fields on the target only. Neither request parameters
+        # nor recommendations prove regional distribution.
+        echoes = [item[key] for item in matches for key in ("countryCode", "regionCode")
+                  if key in item]
+        if any(value != region for value in echoes):
+            raise StoreUnavailable("store-region-unverified")
+        if len(matches) != 1:
+            raise StoreUnavailable("store-listing-unverifiable")
+        card = matches[0]
+        def flag(name):
+            value = card.get(name)
+            return value if type(value) is int and 0 <= value <= 99 else "unknown"
+        print(f"AppGallery detail: package={package}; requested={region}; "
+              f"country-echo={'match' if echoes else 'missing'}; "
+              f"btnDisable={flag('btnDisable')}; nonAdaptType={flag('nonAdaptType')}")
     result = unique_version({version(item["versionName"]) for item in matches})
     if enrich:
         optional = [metadata.optional(item, metadata.HUAWEI) for item in matches]
@@ -317,6 +347,11 @@ def fetch_version(source):
             raise StoreUnavailable("store-listing-unavailable")
         return ({k:v for k,v in result.items() if k != "listing"} if source.get("metadata") else {"version":result["version"]})
     if store == "appgallery":
+        region = source.get("region")
+        if source.get("scope") == "experimental-zone" and (
+                not isinstance(region, str) or not re.fullmatch("[A-Z]{2}", region)
+                or source.get("zone") != region):
+            raise StoreUnavailable("store-region-unverified")
         # Anonymous web-client session, issued by the storefront itself.
         # No persistent identity, account credential or challenge bypass.
         host = "https://web-dre.hispace.dbankcloud.com"
@@ -330,7 +365,8 @@ def fetch_version(source):
             "reqPageNum": "1", "uri": "app|" + source["listing_id"],
             "maxResults": "25", "zone": source.get("zone", ""), "locale": source.get("locale", "ru_RU"),
         })
-        return huawei_version(request(url, headers), package, source["listing_id"], source.get("metadata", False))
+        return huawei_version(request(url, headers), package, source["listing_id"],
+                              source.get("metadata", False), region)
     raise ValueError("Unsupported store")
 
 
