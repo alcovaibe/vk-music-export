@@ -11,6 +11,10 @@
     "2026-12-11": {
       "bytes": 563450,
       "sha256": "403c2fe3622756733717509bed69fcadd12ccb84fcf125e37dd60425bddbfb0d"
+    },
+    "2026-12-12": {
+      "bytes": 570035,
+      "sha256": "bdf46e9159c618d3b9387d9246b28c2713a84eeed5b1162cb3f6c27baab755b2"
     }
   },
   "coverage": {
@@ -20,9 +24,9 @@
     "unobserved": 0,
     "verified": 576
   },
-  "delivered_at": 1797030084,
+  "delivered_at": 1797034613,
   "first_heartbeat": 1796785085,
-  "generated_at": 1797034611,
+  "generated_at": 1797034613,
   "heartbeat": 1797034611,
   "history": [
     {
