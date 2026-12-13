@@ -294,7 +294,7 @@ class LegalTests(unittest.TestCase):
     def test_intermediate_vk_urls_are_polled_without_reading_or_following_links(self):
         url = "https://vk.com/terms/music"
         landing = "https://m.vk.ru/terms/music"
-        steps = ["https://vk.ru/transit?key=private", "https://vk.com/step?redirect=private"]
+        steps = ["https://vk.ru/auth/transit?key=private", "https://vk.com/login/step?redirect=private"]
         replies = steps + [landing, "valid", landing] * 2
         with patch("legal_browser.command", side_effect=replies) as cmd, patch("legal_browser.time.sleep"), patch("builtins.print") as log:
             self.assertEqual(legal_browser.wait_document(1, "/s", url, bytes.decode, True), "valid")

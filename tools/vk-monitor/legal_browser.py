@@ -62,6 +62,9 @@ def same_document(expected, actual):
         return False
 
 
+PUBLIC_ROUTE = re.compile(r"/(?:legal(?:/[a-z_]{1,48})?|terms(?:/[a-z_]{1,48})?|privacy|login(?:\.php)?|auth(?:\.php)?|join|captcha|challenge|away\.php|blank\.php|blocked|not_available|ru/rules)")
+
+
 def redirect_diagnostic(actual):
     """Expose official route structure without arbitrary query values or credentials."""
     try:
@@ -69,7 +72,7 @@ def redirect_diagnostic(actual):
         host = url.netloc if any(url.netloc in g for g in HOST_GROUPS) else "other-host"
         path = url.path.rstrip("/") or "/"
         # Only public legal/entry routes, never arbitrary account paths.
-        allowed_path = re.fullmatch(r"/(?:legal(?:/[a-z_]{1,48})?|terms(?:/[a-z_]{1,48})?|privacy|login(?:\.php)?|auth(?:\.php)?|join|captcha|challenge|away\.php|blank\.php|blocked|not_available|ru/rules)?",path)
+        allowed_path = PUBLIC_ROUTE.fullmatch(path) or path == "/"
         if not allowed_path:
             path = "other-path"
         query = parse_qs(url.query,keep_blank_values=True,max_num_fields=12)
@@ -219,10 +222,9 @@ def intermediate_vk_url(expected, actual):
         if (urlsplit(expected).netloc not in VK_HOSTS or target.scheme != "https"
                 or target.netloc not in VK_HOSTS):
             return False
-        # A known different document or access page is a terminal result.
-        return not re.match(
-            r"^/(?:legal|terms|privacy|login|auth|join|captcha|challenge|away|blank|blocked|not_available|ru/rules)(?:[./]|$)",
-            target.path, re.I)
+        # Match complete routes only. A shared prefix is insufficient evidence
+        # of a login form or a different legal document during navigation.
+        return not PUBLIC_ROUTE.fullmatch(target.path.rstrip("/").lower())
     except (ValueError, TypeError, AttributeError):
         return False
 
