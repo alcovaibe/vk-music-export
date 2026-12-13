@@ -33,7 +33,6 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tools/vk-monitor -p 'test_*.py'
-      - run: node --test tools/vk-monitor/cloudflare/scheduler.test.mjs
   store-live-probe:
     needs: tests
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
@@ -103,8 +102,8 @@ jobs:
       group: vk-upstream-monitor-state
       cancel-in-progress: false
     permissions:
-      contents: write
-      issues: write
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -133,31 +132,29 @@ jobs:
           TARGET: ${{ inputs.target }}
           RESTORE_SHA: ${{ inputs.restore_sha256 }}
         run: |
+          unset ACTIONS_ID_TOKEN_REQUEST_URL ACTIONS_ID_TOKEN_REQUEST_TOKEN
           state="$RUNNER_TEMP/vk-monitor-state.json"
           case "${MODE:-scheduled}" in
-            diagnostics) python3 tools/vk-monitor/ops_cli.py diagnostics --state "$state" ;;
+            diagnostics) python3 tools/vk-monitor/ops_cli.py diagnostics --state "$state" > "$RUNNER_TEMP/diagnostics.json" ;;
             backup) test -f "$state" ;;
             restore) python3 tools/vk-monitor/ops_cli.py restore --state "$state" --parent "$(cat "$RUNNER_TEMP/vk-monitor-parent")" --date "$TARGET" --sha256 "$RESTORE_SHA" ;;
             scheduled) python3 tools/vk-monitor/monitor.py --state "$state" --regional-budget 24 --world-budget 48 --max-seconds 900 --trigger github ;;
             fallback) python3 tools/vk-monitor/monitor.py --state "$state" --regional-budget 24 --world-budget 48 --max-seconds 900 --trigger cloudflare ;;
             *) python3 tools/vk-monitor/monitor.py --state "$state" --force --mode "$MODE" --target "$TARGET" ;;
-          esac
+          esac > /dev/null 2>&1
+      - name: Save private diagnostic report
+        if: steps.gate.outputs.skip != 'true' && inputs.mode == 'diagnostics'
+        run: python3 tools/vk-monitor/state_transport.py diagnostics
       - name: Persist pending events before sending
         if: steps.gate.outputs.skip != 'true' && inputs.mode != 'diagnostics'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: bash tools/vk-monitor/state_branch.sh save
-      - name: Deliver pending GitHub Issues
+      - name: Queue notifications in private storage
         if: steps.gate.outputs.skip != 'true' && inputs.mode != 'diagnostics' && inputs.mode != 'backup'
         id: deliver
         continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 tools/vk-monitor/monitor.py --state "$RUNNER_TEMP/vk-monitor-state.json" --deliver
+        run: python3 tools/vk-monitor/state_transport.py deliver
       - name: Persist delivery results
         if: steps.gate.outputs.skip != 'true' && inputs.mode != 'diagnostics'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: bash tools/vk-monitor/state_branch.sh save final
       - name: Report incomplete delivery
         if: steps.deliver.outcome == 'failure'

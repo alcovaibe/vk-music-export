@@ -313,7 +313,7 @@ def overdue_details(report):
     return "\n".join(lines)
 
 
-def watchdog(path,repo,now=None,parent="",load_failed=False):
+def watchdog(path,repo,now=None,parent="",load_failed=False,sender=None):
     now=int(time.time()) if now is None else now
     try:
         if load_failed:
@@ -332,6 +332,9 @@ def watchdog(path,repo,now=None,parent="",load_failed=False):
                     level,reason="critical","daily backup missing"
     except (ValueError,OSError,TypeError,EOFError,subprocess.CalledProcessError):
         level,reason="critical","state failed integrity validation"
+    if sender is not None:
+        sender(level, "R2 state read failed" if load_failed else reason)
+        return level
     title="[VK Monitor] watchdog: infrastructure"
     endpoint=f"repos/{repo}/issues"
     pages=monitor.gh_api(endpoint+"?state=open&per_page=100",paginate=True)

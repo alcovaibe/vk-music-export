@@ -6,16 +6,15 @@ Independent GitHub Actions public-signal monitoring. No APK modifications, user 
 
 The workflow starts at minute 13 and 43 UTC each hour. Source intervals are in [config.json](../tools/vk-monitor/config.json). Public signals: VK API unauthenticated error envelope (recognized denial codes 5 and 15; changes between them remain observable), login and VK ID edge reachability, relevant public schema files, SDK tags and public documentation/rules text fingerprints. SDK tags do not establish the version of the mobile app distributed by VK. HTML fingerprints can be noisy; access restrictions, bot challenges and timeouts are not proof that VK changed its protocol.
 
-First successful observation initializes a baseline. Two identical successive changed observations confirm a change; two consecutive failures (even with different error categories) open an availability incident. Pending observations are rechecked on the next scheduled run. An availability incident is closed automatically after a successful observation. Change issues remain open for developer review. Existing bot issues are reused; each confirmed occurrence gets its own persistent event ID, and retries suppress duplicates by that ID, including closed issues. The versioned state includes a pending delivery queue. Collection is persisted to the state branch before delivery, and failed deliveries remain queued. Invalid or unsupported state fails closed; restore a trusted commit rather than silently resetting baselines. No raw HTML, API bodies or credentials are retained. The state branch is created as an orphan, contains only state.json and stores public hashes, error categories, timestamps, schema file names and public app versions. Do not edit it manually.
+First successful observation initializes a baseline. Two identical successive changed observations confirm a change; two consecutive failures (even with different error categories) open an availability incident. Pending observations are rechecked on the next scheduled run. An availability incident is closed automatically after a successful observation. Confirmed events have stable IDs. Production saves the pending queue before sending Telegram notifications. A crash after delivery but before the final save can cause a repeat notification.
 
-## Enable and receive alerts
+## Private state and alerts
 
-1. Merge the reviewed PR into main. In Actions > VK upstream monitor > Run workflow, choose main and run once to initialize state.
-2. On the repository, select Watch > Custom > Issues (or All Activity). In GitHub notification settings enable email and/or GitHub Mobile. Notifications are governed by GitHub settings; a successful baseline run does not send an issue.
-3. Review subsequent workflow runs and issues with the prefix [VK Monitor]. Availability alerts describe the runner's public observation, not confirmed service-wide failure.
-4. Use the linked source and component to investigate. Close a change issue after manual review. Do not automatically modify the application in response.
+Only the production jobs on main can request short-lived GitHub OIDC identities. The storage gateway checks the signed identity and workflow before allowing access to a fixed set of objects. Public checks do not need bot tokens or S3 credentials. Pull requests use independent dry runs and publish their public observations in Actions logs.
 
-GitHub Actions schedules are best effort and may be disabled after 60 days of inactivity in a public repo. Issues and contents write permission is required only on trusted main schedule/manual jobs. PR jobs run offline tests and a separate read-only diagnostic of all public sources for same-repository PRs. No external paid services or stored VK secrets are required. No artifacts are uploaded.
+The initial load imports the current vk-monitor-state branch only when the private archive and migration marker are both absent. Invalid state, failed authorization and conditional write conflicts stop the job. Inspect two successful saves and a subsequent load before removing the old branch. Old public workflow runs, branches and Issues may remain in history.
+
+The archive contains README.md, state.json, status.json and backups/index.json. Diagnostics creates a separate private report. Delivery timestamps in the archive refer to acceptance into the private outbox. The notification service retries downstream delivery independently. A crash between delivery and acknowledgement can produce a duplicate.
 
 ## Local verification
 
@@ -109,7 +108,7 @@ TJ, TM и UZ магазин ответил кодом 9901 для VK и 9904 д�
 
 Схема `state.json` и версия формата не меняются: фиксированная причина хранится в существующем поле `failure`. Очередь ранее записанных событий, история и резервные копии не удаляются. Issues #144–146 отражают старую ошибку классификации; исправление этой ошибки не является подтверждением доступности VK в соответствующих каталогах.
 
-The official Samsung app links supplied by the maintainer are retained separately in source configuration and issue notifications: https://apps.samsung.com/appquery/appDetail.as?appId=com.vkontakte.android and https://apps.samsung.com/appquery/appDetail.as?appId=com.uma.musicvk . These links are not verified regional metadata interfaces; the existing public JSON lookup remains the probe. VK documentation HTML validation now distinguishes explicit challenge titles/forms from mentions of CAPTCHA in substantial API reference text with at least three official documentation links. A failed content validation retries once after three seconds on the same URL. Persistent invalid pages remain strict failures; no schema fingerprint is substituted for actual HTML content. Sanitized diagnostic categories and lengths are logged.
+The official Samsung app links supplied by the maintainer are retained separately in source configuration: https://apps.samsung.com/appquery/appDetail.as?appId=com.vkontakte.android and https://apps.samsung.com/appquery/appDetail.as?appId=com.uma.musicvk . These links are not verified regional metadata interfaces; the existing public JSON lookup remains the probe. VK documentation HTML validation now distinguishes explicit challenge titles/forms from mentions of CAPTCHA in substantial API reference text with at least three official documentation links. A failed content validation retries once after three seconds on the same URL. Persistent invalid pages remain strict failures; no schema fingerprint is substituted for actual HTML content. Sanitized diagnostic categories and lengths are logged.
 
 ## Worldwide Google Play coverage
 
@@ -118,19 +117,19 @@ All 249 ISO 3166-1 alpha-2 countries and territories are requested for both pack
 
 ## Stage 4 — operational infrastructure
 
-The state branch publishes state.json, status.json and README.md atomically with the durable notification queue. The dashboard contains source status, timestamps, next due, incidents, versions, state size, recent runs and UTC 1/7/30-day aggregate counters. Counters measure public HTTP attempts/retries (not GitHub notification API calls), collection duration and events; detection latency cannot be inferred without an upstream event timestamp. History retains up to 2,000 confirmed events (400-character detail excerpt), 96 recent runs and 366 daily aggregates. Git ancestry and Issues retain additional historical context.
+The private R2 object live.zip contains state.json, status.json and README.md atomically with the durable notification queue. The dashboard contains source status, timestamps, next due, incidents, versions, state size, recent runs and UTC 1/7/30-day aggregate counters. Counters measure public HTTP attempts/retries (not GitHub notification API calls), collection duration and events; detection latency cannot be inferred without an upstream event timestamp. History retains up to 2,000 confirmed events (400-character detail excerpt), 96 recent runs and 366 daily aggregates. Old public Issues remain historical records.
 
-A separate hourly watchdog runs only on main in production, reads state without writing it, creates/updates one infrastructure Issue, and closes it on recovery. It flags missing initial state, invalid state, stale heartbeat (90 min warning, 3 h critical), stale delivery, near-full queue, and overdue/unobserved sources. It shares GitHub infrastructure and cannot detect a total GitHub outage externally. A heartbeat means collection completed and state was published, not every source succeeded.
+A separate hourly watchdog runs only on main in production, reads state without writing it, sends Telegram alerts on status changes and reports recovery. It flags missing initial state, invalid state, stale heartbeat (90 min warning, 3 h critical), stale delivery, near-full queue, and overdue/unobserved sources. It shares GitHub infrastructure and cannot detect a total GitHub outage externally. A heartbeat means collection completed and state was published, not every source succeeded.
 
 Adaptive scheduling keeps existing source intervals, prioritizes candidate confirmation (30 min), retries established failures within 6 h, slows worldwide not-listed sources to 72 h only after seven days of stable observations, and reserves ordinary-work budget against starvation. Long Retry-After on HTTP 429/503 is persisted per source and respected even on forced manual runs; no global host cooldown is inferred. Queue admission stops near capacity so pending events can be delivered before collection resumes.
 
-Google Play listing returns/removals are grouped into stable Issues by package and transition type, max 40 entries per comment, with individual event markers. A failed delivery blocks later events for the same source; at most 16 notification batches per run. Other signals keep per-source incidents.
+Google Play listing returns/removals are grouped into Telegram messages by package and transition type, max 40 entries per batch. A failed delivery blocks later events for the same source; at most 16 notification batches per run. Other signals keep per-source incidents.
 
-On the final save each UTC day, create a gzip state snapshot with SHA-256 and exact uncompressed length, verify it, and retain latest 30 daily, 12 weekly and 12 monthly selections (overlap deduplicated). The current state-branch tree contains actual compressed snapshots plus backups/index.json. Git history retains older objects: this is retention of the current tree, not guaranteed object deletion or an off-platform backup. The backup action ensures today's snapshot exists; it does not overwrite an existing same-day snapshot.
+On the final save each UTC day, create a gzip state snapshot with SHA-256 and exact uncompressed length, verify it, and retain latest 30 daily, 12 weekly and 12 monthly selections (overlap deduplicated). The private archive contains actual compressed snapshots plus backups/index.json. All rolling backups share the same archive. Keep independent snapshots for disaster recovery. The backup action ensures today's snapshot exists; it does not overwrite an existing same-day snapshot.
 
-Manual workflow modes: all, api, sdk, stores, google-play, region (ISO2 target), source (ID), diagnostics, backup, restore. Manual scans are bounded batches (up to 36 sources), not a full-registry request burst; use repeated dispatches for a wider scan. Diagnostics is read-only. Restore requires exact UTC date and SHA-256 from index, both current and backup queues empty, validates schema and digest, keeps current operational history and monotonic sequences, then publishes through the serialized normal state workflow. Restore may re-observe changes after the old baseline. A corrupt current state requires offline recovery from a verified backup (no automatic destructive overwrite).
+Manual workflow modes: all, api, sdk, stores, google-play, region (ISO2 target), source (ID), diagnostics, backup, restore. Manual scans are bounded batches (up to 36 sources), not a full-registry request burst; use repeated dispatches for a wider scan. Diagnostics leaves live.zip unchanged. Restore requires exact UTC date and SHA-256 from index, both current and backup queues empty, validates schema and digest, keeps current operational history and monotonic sequences, then publishes through the serialized normal state workflow. Restore may re-observe changes after the old baseline. A corrupt current state requires offline recovery from a verified backup (no automatic destructive overwrite).
 
-No paid services, extra dependencies, Telegram, account credentials or external watchdog are introduced. All production writes remain main-only; PR tests never publish state or Issues.
+All production writes remain main-only; PR tests never publish state or Issues.
 
 Watchdog also distinguishes scheduled collection from manual heartbeat and checks the newest backup digest. Store-wide cooldowns are propagated to all configured peers of the same store (or same host for non-store sources). PR tests exercise local Git tree publishing, restore integrity, grouped delivery retries, scheduling fairness and watchdog incident/recovery without writing remote state.
 
@@ -186,7 +185,7 @@ PR live jobs now use --ci-probe instead of --require-all: all configured sources
 
 Strict --require-all remains available; dispatch mode legal-audit runs the eight legal sources read-only with strict coverage failure and no production writes. This is separate from the PR execution acceptance criterion. Do not equate green PR CI with 8/8 legal document coverage. The historical strict-CI descriptions above describe the previous policy.
 
-Production behavior is unchanged: all sources remain scheduled, failures retain last valid baselines, repeated failures create Issues, successful recovery closes incidents. Dashboard now reports legal coverage separately from infrastructure heartbeat. The watchdog also flags recorded internal probe exceptions. No new URL guessing, login automation or challenge bypass. Actual full legal coverage remains an unresolved acceptance requirement; a trusted current public source or a separately authorized lawful retrieval environment is needed for the three unverified documents.
+Current behavior: all sources remain scheduled, failures retain last valid baselines, repeated failures trigger Telegram alerts, successful recovery closes incidents. Dashboard now reports legal coverage separately from infrastructure heartbeat. The watchdog also flags recorded internal probe exceptions. No new URL guessing, login automation or challenge bypass. Actual full legal coverage remains an unresolved acceptance requirement; a trusted current public source or a separately authorized lawful retrieval environment is needed for the three unverified documents.
 
 ### Подтверждение восстановления юридических документов
 
@@ -232,10 +231,10 @@ Apple для VK Музыки (AM, AZ) был превышен на 60 минут
 и в повторной проверке GitHub Actions под блокировкой. Ожидаемое время
 до отправки задания составляет 40–55 минут при штатной работе Cron.
 Это увеличивает число резервных запусков при пропусках GitHub Cron.
-Частота watchdog и пороги предупреждений сохранены. В Issue выводятся
+Частота watchdog и пороги предупреждений сохранены. В отчёте выводятся
 счётчики по очередям и до 20 самых старых просрочек со сроками в UTC.
 
-После слияния нужно [обновить Worker](../tools/vk-monitor/cloudflare/README.md#обновление-существующего-worker).
+Код резервного планировщика сопровождается отдельно.
 До этого продолжит действовать прежний интервал резервных запусков.
 
 Пять документов на vk.ru с параметром `legal_browser_primary` открываются
