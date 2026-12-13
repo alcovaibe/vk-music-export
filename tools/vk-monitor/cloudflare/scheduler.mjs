@@ -161,6 +161,16 @@ async function activity(workflow, token, now, seconds, predicate) {
   throw new Error("Recent workflow history limit exceeded");
 }
 
+export async function schedulerState(env, token) {
+  // Before the first R2 save the old snapshot remains authoritative.
+  if (env.MONITOR_BUCKET) {
+    const snapshot = await env.MONITOR_BUCKET.get("scheduler.json");
+    if (snapshot) return snapshot.json();
+  }
+  return github(REPO + "/contents/scheduler.json?ref=vk-monitor-state", token,
+    {missing:true,accept:"application/vnd.github.raw+json"});
+}
+
 export async function tick(env, now = sec()) {
   const token = await installationToken(env, now);
   const decisions = {};
@@ -185,8 +195,7 @@ export async function tick(env, now = sec()) {
       return watchdogDecision(a.active,a.recent);
     }),
     perform("monitor", MONITOR, async () => {
-      const state = await github(REPO + "/contents/scheduler.json?ref=vk-monitor-state",token,
-        {missing:true,accept:"application/vnd.github.raw+json"});
+      const state = await schedulerState(env, token);
       if (!staleSchedule(now,state)) return "fresh";
       const a = await activity(MONITOR,token,now,RETRY_SECONDS,automatic);
       return monitorDecision(now,state,a.active,a.recent);

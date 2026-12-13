@@ -25,7 +25,6 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      issues: write
     concurrency:
       group: vk-monitor-watchdog
       cancel-in-progress: false
@@ -34,15 +33,18 @@ jobs:
         with:
           persist-credentials: false
       - id: load
+        env:
+          VKME_R2_ACCOUNT_ID: ${{ secrets.VKME_R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.VKME_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.VKME_R2_SECRET_ACCESS_KEY }}
         run: bash tools/vk-monitor/state_branch.sh load
         continue-on-error: true
       - name: Validate state and heartbeat
         env:
-          GH_TOKEN: ${{ github.token }}
+          VKME_R2_ACCOUNT_ID: ${{ secrets.VKME_R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.VKME_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.VKME_R2_SECRET_ACCESS_KEY }}
+          VKME_TELEGRAM_TOKEN: ${{ secrets.VKME_TELEGRAM_TOKEN }}
+          VKME_TELEGRAM_BIND: ${{ secrets.VKME_TELEGRAM_BIND }}
           LOAD_OUTCOME: ${{ steps.load.outcome }}
-        run: |
-          args=()
-          if [[ "$LOAD_OUTCOME" == failure ]]; then args+=(--load-failed); fi
-          parent=""
-          if [[ -f "$RUNNER_TEMP/vk-monitor-parent" ]]; then parent=$(cat "$RUNNER_TEMP/vk-monitor-parent"); fi
-          python3 tools/vk-monitor/ops_cli.py watchdog --state "$RUNNER_TEMP/vk-monitor-state.json" --parent "$parent" "${args[@]}"
+        run: python3 tools/vk-monitor/private_monitor.py watchdog

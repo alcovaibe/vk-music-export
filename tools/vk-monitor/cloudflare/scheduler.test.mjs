@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {generateKeyPairSync, verify} from "node:crypto";
-import {plan, tick} from "./scheduler.mjs";
+import {plan, tick, schedulerState} from "./scheduler.mjs";
 const now=1800000000;
 const run=(status,age,event="schedule",extra={})=>({status,event,created_at:new Date((now-age)*1000).toISOString(),...extra});
 test("healthy automatic collection: no monitor dispatch",()=>{
@@ -297,4 +297,14 @@ test("transport and malformed JSON diagnostics never include response or credent
       return true;
     });
   });
+});
+
+test("R2 scheduler takes precedence and storage errors propagate", async () => {
+  const snapshot = {last_scheduled:now};
+  const get = async key => {
+    assert.equal(key, "scheduler.json");
+    return Response.json(snapshot);
+  };
+  assert.deepEqual(await schedulerState({MONITOR_BUCKET:{get}}), snapshot);
+  await assert.rejects(schedulerState({MONITOR_BUCKET:{get:async () => {throw Error("R2");}}}), /R2/);
 });

@@ -664,7 +664,7 @@ def notify_group(repo, key, events, by_id):
         gh_api(endpoint,"POST",{"title":title,"body":body})
 
 
-def deliver(state_path):
+def deliver(state_path, sender=None):
     sources = load_config()
     state = state_store.load(state_path, sources)
     by_id = {s["id"]: s for s in sources}
@@ -692,7 +692,9 @@ def deliver(state_path):
                 batches += 1
                 chunk = batch[offset:offset+40]
                 try:
-                    if key[0] == "single":
+                    if sender is not None:
+                        sender(chunk)
+                    elif key[0] == "single":
                         e = chunk[0]
                         notify(repo,by_id[e["source"]],e["kind"],e["detail"],e["id"])
                     else:
@@ -708,7 +710,7 @@ def deliver(state_path):
         if not remaining:
             state["ops"]["delivered_at"] = int(time.time())
     state_store.save(state_path, state, sources)
-    print(f"Pending issue events: {len(remaining)}")
+    print(f"Pending events: {len(remaining)}")
     return not remaining
 
 
