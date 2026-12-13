@@ -212,21 +212,53 @@ def navigate(port, session, url, extract, asynchronous):
     return wait_document(port, session, url, extract, asynchronous)
 
 
+def intermediate_vk_url(expected, actual):
+    """Only permit passive waiting. Never accept this URL as a document."""
+    try:
+        target = urlsplit(actual)
+        if (urlsplit(expected).netloc not in VK_HOSTS or target.scheme != "https"
+                or target.netloc not in VK_HOSTS):
+            return False
+        # A known different document or access page is a terminal result.
+        return not re.match(
+            r"^/(?:legal|terms|privacy|login|auth|join|captcha|challenge|away|blank|blocked|not_available|ru/rules)(?:[./]|$)",
+            target.path, re.I)
+    except (ValueError, TypeError, AttributeError):
+        return False
+
+
 def wait_document(port, session, url, extract, asynchronous=False):
     """Wait for legal content, not for incidental assets. No challenge handling."""
     deadline = time.monotonic() + (45 if asynchronous else 20)
     last = None
+    waiting = False
+
+    def on_document():
+        nonlocal waiting
+        current = command(port, "GET", session + "/url", timeout=5)
+        if same_document(url, current):
+            if waiting:
+                print("Legal browser: returned to expected document route")
+            waiting = False
+            return True
+        if asynchronous and current == "about:blank":
+            return False
+        if asynchronous and intermediate_vk_url(url, current):
+            if not waiting:
+                print("Legal browser: waiting for document route; " + redirect_diagnostic(current))
+            waiting = True
+            return False
+        print("Legal browser redirect: " + redirect_diagnostic(current))
+        raise BrowserUnavailable("legal-browser-document-redirect")
+
     for attempt in range(22 if asynchronous else 4):
         if time.monotonic() >= deadline:
             break
         try:
-            final = command(port, "GET", session + "/url", timeout=5)
-            if asynchronous and final == "about:blank":
-                time.sleep(1)
+            if not on_document():
+                last = None
+                time.sleep(2 if waiting else 1)
                 continue
-            if not same_document(url, final):
-                print("Legal browser redirect: "+redirect_diagnostic(final))
-                raise BrowserUnavailable("legal-browser-document-redirect")
             html = command(port, "GET", session + "/source", timeout=5)
         except BrowserUnavailable as exc:
             if asynchronous and str(exc) == "legal-browser-command-timeout":
@@ -247,14 +279,17 @@ def wait_document(port, session, url, extract, asynchronous=False):
                 raise BrowserUnavailable("legal-browser-challenge") from None
             last = None
         else:
-            final = command(port, "GET", session + "/url", timeout=5)
-            if not same_document(url, final):
-                print("Legal browser redirect after extraction: "+redirect_diagnostic(final))
-                raise BrowserUnavailable("legal-browser-document-redirect")
+            if not on_document():
+                last = None
+                time.sleep(2)
+                continue
             if not asynchronous or last == result:
                 return result
             last = result
         time.sleep(2)
+    if waiting:
+        print("Legal browser: document route did not return within the polling window")
+        raise BrowserUnavailable("legal-browser-document-redirect")
     raise BrowserUnavailable("legal-browser-document-unverifiable")
 
 
