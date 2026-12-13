@@ -393,11 +393,39 @@ class LegalTests(unittest.TestCase):
         configured = {s["id"]:s for s in monitor.load_config() if s["kind"]=="legal"}
         selected = {name for name,s in configured.items() if s.get("legal_browser_async")}
         self.assertEqual(selected,{"vk-legal-terms","vk-legal-privacy","vk-music-legal-license","vk-music-legal-privacy","vk-music-legal-terms"})
-        for name in selected:
-            s = configured[name]
-            self.assertLessEqual(len(s["legal_alternate_urls"]),1)
-            for alternate in s["legal_alternate_urls"]:
-                self.assertTrue(legal_browser.same_document(s["url"],alternate))
+        paths = {
+            "vk-legal-terms": "/terms",
+            "vk-legal-privacy": "/privacy",
+            "vk-music-legal-terms": "/terms/music",
+            "vk-music-legal-license": "/legal/music_license",
+            "vk-music-legal-privacy": "/legal/vkmusic_privacy",
+        }
+        for name, path in paths.items():
+            source = configured[name]
+            self.assertEqual(source["url"], "https://vk.ru" + path)
+            self.assertEqual(source["legal_alternate_urls"], ["https://m.vk.ru" + path])
+            self.assertTrue(legal_browser.same_document(source["url"], source["legal_alternate_urls"][0]))
+
+    def test_mobile_retry_after_intermediate_timeout_reads_only_the_requested_document(self):
+        primary = "https://vk.ru/terms/music"
+        mobile = "https://m.vk.ru/terms/music"
+        replies = ["https://vk.ru/transit"] * 22 + [mobile, "valid", mobile] * 2
+
+        def render(url, extract, asynchronous):
+            return legal_browser.wait_document(1, "/s", url, extract, asynchronous)
+
+        with patch("legal_browser.command", side_effect=replies) as cmd, patch("legal_browser.time.sleep"), \
+                patch("legal_browser.render", side_effect=render) as attempts:
+            result = legal_browser.render_with_alternate(primary, bytes.decode, [mobile])
+        self.assertEqual(result, "valid")
+        self.assertEqual([call.args[0] for call in attempts.call_args_list], [primary, mobile])
+        self.assertEqual(sum(call.args[2] == "/s/source" for call in cmd.call_args_list), 2)
+
+    def test_mobile_fallback_stops_after_two_network_failures(self):
+        with patch("legal_browser.render", side_effect=legal_browser.BrowserUnavailable("legal-browser-network")) as render:
+            with self.assertRaisesRegex(legal_browser.BrowserUnavailable, "legal-browser-network"):
+                legal_browser.render_with_alternate("https://vk.ru/privacy", self.fail, ["https://m.vk.ru/privacy"])
+            self.assertEqual(render.call_count, 2)
 
 
     def test_exact_music_route_equivalence(self):
@@ -433,7 +461,7 @@ class LegalTests(unittest.TestCase):
         docs={s["id"]:s for s in monitor.select_mode(monitor.load_config(),"legal")}
         terms=docs["vk-music-legal-terms"]
         license=docs["vk-music-legal-license"]
-        self.assertEqual(terms["url"],"https://vk.com/terms/music")
+        self.assertEqual(terms["url"],"https://vk.ru/terms/music")
         self.assertEqual(terms["legal_document"],"music-terms")
         self.assertFalse(legal_browser.same_document(license["url"],terms["url"]))
         body=fixture(title="Условия использования VK Музыка")
