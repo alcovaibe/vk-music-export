@@ -24,6 +24,10 @@ class BrowserUnavailable(Exception):
     pass
 
 
+class IntermediateRouteTimeout(BrowserUnavailable):
+    """Navigation stayed on an unknown VK route until the polling deadline."""
+
+
 MUSIC_DOCUMENTS = {"music_license", "vkmusic_privacy"}
 VK_HOSTS = HOST_GROUPS[0]
 
@@ -291,7 +295,7 @@ def wait_document(port, session, url, extract, asynchronous=False):
         time.sleep(2)
     if waiting:
         print("Legal browser: document route did not return within the polling window")
-        raise BrowserUnavailable("legal-browser-document-redirect")
+        raise IntermediateRouteTimeout("legal-browser-document-redirect")
     raise BrowserUnavailable("legal-browser-document-unverifiable")
 
 
@@ -305,9 +309,10 @@ def render_with_alternate(url, extract, alternatives):
                 print("Legal browser: trying configured same-document official host")
             return render(candidate, extract, asynchronous=True)
         except BrowserUnavailable as exc:
-            if index == len(alternatives) or str(exc) not in {
+            retryable = isinstance(exc, IntermediateRouteTimeout) or str(exc) in {
                 "legal-browser-document-unverifiable", "legal-browser-navigation-timeout",
                 "legal-browser-command-timeout", "legal-browser-network",
-            }:
+            }
+            if index == len(alternatives) or not retryable:
                 raise
     raise BrowserUnavailable("legal-browser-document-unverifiable")

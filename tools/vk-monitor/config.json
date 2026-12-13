@@ -8074,7 +8074,7 @@
   {
     "id": "vk-legal-terms",
     "kind": "legal",
-    "url": "https://vk.com/terms",
+    "url": "https://vk.ru/terms",
     "legal_document": "terms",
     "minutes": 360,
     "severity": "high",
@@ -8083,20 +8083,22 @@
     "legal_browser": true,
     "legal_browser_async": true,
     "legal_alternate_urls": [
-      "https://m.vk.com/terms"
+      "https://m.vk.ru/terms"
     ]
   },
   {
     "id": "vk-legal-privacy",
     "kind": "legal",
-    "url": "https://vk.com/privacy",
+    "url": "https://vk.ru/privacy",
     "legal_document": "privacy",
     "minutes": 360,
     "severity": "high",
     "component": "VK privacy policy",
     "legal_browser_primary": true,
     "legal_browser_async": true,
-    "legal_alternate_urls": [],
+    "legal_alternate_urls": [
+      "https://m.vk.ru/privacy"
+    ],
     "legal_browser": true
   },
   {
@@ -8122,7 +8124,7 @@
   {
     "id": "vk-music-legal-license",
     "kind": "legal",
-    "url": "https://vk.com/legal/music_license",
+    "url": "https://vk.ru/legal/music_license",
     "legal_document": "music-license",
     "minutes": 360,
     "severity": "high",
@@ -8131,13 +8133,13 @@
     "legal_browser": true,
     "legal_browser_async": true,
     "legal_alternate_urls": [
-      "https://vk.ru/legal/music_license"
+      "https://m.vk.ru/legal/music_license"
     ]
   },
   {
     "id": "vk-music-legal-privacy",
     "kind": "legal",
-    "url": "https://vk.com/legal/vkmusic_privacy",
+    "url": "https://vk.ru/legal/vkmusic_privacy",
     "legal_document": "privacy",
     "minutes": 360,
     "severity": "high",
@@ -8146,13 +8148,13 @@
     "legal_browser": true,
     "legal_browser_async": true,
     "legal_alternate_urls": [
-      "https://vk.ru/legal/vkmusic_privacy"
+      "https://m.vk.ru/legal/vkmusic_privacy"
     ]
   },
   {
     "id": "vk-music-legal-terms",
     "kind": "legal",
-    "url": "https://vk.com/terms/music",
+    "url": "https://vk.ru/terms/music",
     "legal_document": "music-terms",
     "minutes": 360,
     "severity": "high",
@@ -8160,7 +8162,9 @@
     "legal_browser_primary": true,
     "legal_browser": true,
     "legal_browser_async": true,
-    "legal_alternate_urls": []
+    "legal_alternate_urls": [
+      "https://m.vk.ru/terms/music"
+    ]
   },
   {
     "id": "vk-xiaomi-getapps",
