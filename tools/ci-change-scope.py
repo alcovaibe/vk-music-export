@@ -1,5 +1,6 @@
 """Skip Android work only for proven documentation/acceptance-only changes or generated channel pushes.
 
+Monitor-only changes keep the build and SAST but skip emulator matrices.
 Manual runs, release markers, mixed changes and unavailable history run full CI.
 """
 import json
@@ -18,6 +19,19 @@ def markdown_only(entries):
         status in ("A", "M", "D", "T") and path.lower().endswith(".md")
         for status, path in entries
     )
+
+
+def monitor_only(entries):
+    workflows = {".github/workflows/vk-upstream-monitor.yml", ".github/workflows/vk-monitor-watchdog.yml"}
+    found = False
+    for status, path in entries:
+        if status not in ("A", "M", "D", "T"):
+            return False
+        if path.startswith("tools/vk-monitor/") or path in workflows:
+            found = True
+        elif not path.lower().endswith(".md"):
+            return False
+    return found
 
 
 def acceptance_record_only(entries):
@@ -73,6 +87,8 @@ def main():
                 reason = ("markdown_only" if markdown_only(diff) else
                           "acceptance_record_only" if acceptance_record_only(diff) else
                           "generated_update_json_only")
+            elif "[publish-" not in message and monitor_only(diff):
+                reason = "monitor_only"
         except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
             print(f"Cannot prove documentation-only change: {exc}; running full checks.")
     value = "true" if full else "false"
