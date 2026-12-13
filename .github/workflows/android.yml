@@ -148,7 +148,7 @@ jobs:
   interface-tests:
     name: interface (API ${{ matrix.api-level }})
     needs: [changes, build]
-    if: ${{ needs.changes.outputs.run_android == 'true' }}
+    if: needs.changes.outputs.run_android == 'true' && needs.changes.outputs.scope != 'monitor_only'
     runs-on: ubuntu-latest
     # API 29 needs extra headroom for the legacy upgrade and full device suite.
     # API 33 also runs a focused playback regression before the full suite.
@@ -342,7 +342,7 @@ jobs:
   r8-playback:
     name: R8 playback (API ${{ matrix.api }})
     needs: [changes, build]
-    if: needs.changes.outputs.run_android == 'true'
+    if: needs.changes.outputs.run_android == 'true' && needs.changes.outputs.scope != 'monitor_only'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -472,7 +472,7 @@ jobs:
   updater-tests:
     name: updater (API ${{ matrix.api-level }})
     needs: [changes, channel-delivery]
-    if: needs.changes.outputs.run_android == 'true'
+    if: needs.changes.outputs.run_android == 'true' && needs.changes.outputs.scope != 'monitor_only'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -565,7 +565,7 @@ jobs:
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
-      - name: Require successful checks or proven documentation-only change
+      - name: Verify required checks for the classified change scope
         env:
           CHANGES_RESULT: ${{ needs.changes.result }}
           RUN_ANDROID: ${{ needs.changes.outputs.run_android }}
@@ -584,18 +584,24 @@ jobs:
             test "$CHANNEL_RESULT" = success
           fi
           if [[ "$RUN_ANDROID" == true ]]; then
+            test "$SAST_RESULT" = success
+          else
+            test "$RUN_ANDROID" = false
+            test "$SAST_RESULT" = skipped
+          fi
+          if [[ "$CHANGE_SCOPE" == monitor_only ]]; then
+            test "$RUN_ANDROID" = true
+          fi
+          if [[ "$RUN_ANDROID" == true && "$CHANGE_SCOPE" != monitor_only ]]; then
             test "$MATRIX_RESULT" = success
             test "$UPDATER_RESULT" = success
             test "$R8_RESULT" = success
-            test "$SAST_RESULT" = success
             echo 'Interface checks passed on API 29, 30, 31, 32, 33, 34, 35, 36 and 37.'
           else
-            test "$RUN_ANDROID" = false
             test "$MATRIX_RESULT" = skipped
             test "$UPDATER_RESULT" = skipped
             test "$R8_RESULT" = skipped
-            test "$SAST_RESULT" = skipped
-            echo "Android checks intentionally skipped: $CHANGE_SCOPE."
+            echo "Emulator checks intentionally skipped for $CHANGE_SCOPE."
           fi
 
   release:

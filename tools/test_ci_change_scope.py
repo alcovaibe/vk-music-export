@@ -62,6 +62,37 @@ class AndroidScopeTest(unittest.TestCase):
         self.assertTrue(scope.requires_android_checks(
             "workflow_dispatch", "refs/heads/main", [("M", scope.ACCEPTANCE_FILE)]))
 
+    def test_monitor_scope_keeps_build_and_skips_only_emulators(self):
+        monitor = [("M", "tools/vk-monitor/config.json"), ("A", "tools/vk-monitor/cloudflare/test.mjs"),
+                   ("D", "tools/vk-monitor/old.py"), ("M", "docs/vk-upstream-monitor.md")]
+        self.assertTrue(scope.monitor_only(monitor))
+        for filename in ("vk-upstream-monitor.yml", "vk-monitor-watchdog.yml"):
+            self.assertTrue(scope.monitor_only([("M", ".github/workflows/" + filename)]))
+        for path in ("app/Main.kt", "build.gradle.kts", ".github/workflows/android.yml",
+                     "tools/vk-monitor-old/tool.py", "tools/ci-change-scope.py",
+                     scope.CHANNEL_FILE, scope.ACCEPTANCE_FILE):
+            self.assertFalse(scope.monitor_only(monitor + [("D", path)]))
+        for diff in ([], [("M", "README.md")], [("R100", "tools/vk-monitor/file")]):
+            self.assertFalse(scope.monitor_only(diff))
+
+    def test_monitor_scope_output_and_release_overrides(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            event, output = Path(tmp) / "event.json", Path(tmp) / "output"
+            for name, message, expected in (
+                ("pull_request", "", "monitor_only"), ("push", "", "monitor_only"),
+                ("push", "[publish-main-1]", "full_checks"), ("workflow_dispatch", "", "full_checks"),
+            ):
+                event.write_text(json.dumps({"before": "a"*40, "head_commit": {"message": message},
+                    "pull_request": {"base": {"sha": "a"*40}, "head": {"sha": "b"*40}}}))
+                env = dict(GITHUB_EVENT_NAME=name, GITHUB_REF="refs/heads/main", GITHUB_SHA="b"*40,
+                           GITHUB_EVENT_PATH=str(event), GITHUB_OUTPUT=str(output))
+                with patch.dict(os.environ, env, clear=True), patch.object(scope, "changed_entries", return_value=[
+                        ("M", "tools/vk-monitor/config.json"), ("M", "docs/vk-upstream-monitor.md")]), \
+                        patch.object(subprocess, "check_output", return_value="a"*40):
+                    scope.main()
+                self.assertEqual(output.read_text(), f"run_android=true\nscope={expected}\n")
+                output.unlink()
+
     def test_invalid_base_fails_open(self):
         for before in ("", "0" * 40, "bad"):
             with self.assertRaises(ValueError):
