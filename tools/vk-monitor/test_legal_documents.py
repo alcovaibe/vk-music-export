@@ -278,7 +278,11 @@ class LegalTests(unittest.TestCase):
 
     def test_navigation_waits_before_validation_without_accepting_other_pages(self):
         url = "https://vk.com/terms/music"
-        for other in ("https://vk.com/login", "https://vk.com/terms", "https://vk.ru/other"):
+        for other in ("https://vk.com/login", "https://vk.com/terms", "https://vk.ru/blocked",
+                      "https://vk.com/challenge?redirect=private", "https://vk.com/captcha",
+                      "https://vk.ru/legal/music_license", "https://id.vk.com/step",
+                      "https://vk.com.evil.example/step", "http://vk.com/step",
+                      "https://user@vk.com/step", "https://vk.ru:8443/step"):
             with patch("legal_browser.command",side_effect=[None,other]) as cmd, patch("legal_browser.time.sleep") as sleep:
                 with self.assertRaisesRegex(legal_browser.BrowserUnavailable,"document-redirect"):
                     legal_browser.navigate(1,"/session/test",url,self.fail,True)
@@ -286,6 +290,42 @@ class LegalTests(unittest.TestCase):
                 self.assertEqual(cmd.call_count,2)
                 self.assertEqual(cmd.call_args_list[0].args[3],{"url":url})
                 self.assertEqual(cmd.call_args_list[1].args[2],"/session/test/url")
+
+    def test_intermediate_vk_urls_are_polled_without_reading_or_following_links(self):
+        url = "https://vk.com/terms/music"
+        landing = "https://m.vk.ru/terms/music"
+        steps = ["https://vk.ru/auth/transit?key=private", "https://vk.com/login/step?redirect=private"]
+        replies = steps + [landing, "valid", landing] * 2
+        with patch("legal_browser.command", side_effect=replies) as cmd, patch("legal_browser.time.sleep"), patch("builtins.print") as log:
+            self.assertEqual(legal_browser.wait_document(1, "/s", url, bytes.decode, True), "valid")
+        self.assertEqual([c.args[2] for c in cmd.call_args_list],
+                         ["/s/url"] * 2 + ["/s/url", "/s/source", "/s/url"] * 2)
+        self.assertTrue(all(c.args[1] == "GET" for c in cmd.call_args_list))
+        self.assertNotIn("private", str(log.call_args_list))
+        self.assertNotIn("transit", str(log.call_args_list))
+
+    def test_intermediate_vk_url_cannot_become_a_success_on_timeout(self):
+        with patch("legal_browser.command", return_value="https://vk.ru/other") as cmd, patch("legal_browser.time.sleep"):
+            with self.assertRaisesRegex(legal_browser.BrowserUnavailable, "document-redirect"):
+                legal_browser.wait_document(1, "/s", "https://vk.com/privacy", self.fail, True)
+        self.assertGreater(cmd.call_count, 1)
+        self.assertLessEqual(cmd.call_count, 22)
+        self.assertTrue(all(c.args[2] == "/s/url" for c in cmd.call_args_list))
+
+    def test_intermediate_navigation_resets_stability_before_and_after_read(self):
+        url = "https://vk.com/privacy"
+        read = [url, "valid", url]
+        for gap in (["https://vk.ru/step"], [url, "valid", "https://vk.ru/step"], ["about:blank"]):
+            replies = read + gap + read * 2
+            with patch("legal_browser.command", side_effect=replies) as cmd, patch("legal_browser.time.sleep"):
+                self.assertEqual(legal_browser.wait_document(1, "/s", url, bytes.decode, True), "valid")
+                self.assertEqual(cmd.call_count, len(replies))
+
+    def test_synchronous_reader_still_rejects_intermediate_vk_url(self):
+        with patch("legal_browser.command", return_value="https://vk.ru/step") as cmd:
+            with self.assertRaisesRegex(legal_browser.BrowserUnavailable, "document-redirect"):
+                legal_browser.wait_document(1, "/s", "https://vk.com/privacy", self.fail)
+        self.assertEqual(cmd.call_count, 1)
 
     def test_late_redirect_discards_even_a_matching_second_read(self):
         url = "https://vk.com/terms/music"
