@@ -33,7 +33,6 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tools/vk-monitor -p 'test_*.py'
-      - run: node --test tools/vk-monitor/cloudflare/scheduler.test.mjs
   store-live-probe:
     needs: tests
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
@@ -104,15 +103,12 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - name: Load state
-        env:
-          VKME_R2_ACCOUNT_ID: ${{ secrets.VKME_R2_ACCOUNT_ID }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.VKME_R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.VKME_R2_SECRET_ACCESS_KEY }}
         run: bash tools/vk-monitor/state_branch.sh load
       - name: Authorize fallback and recheck freshness under the state lock
         id: gate
@@ -136,6 +132,7 @@ jobs:
           TARGET: ${{ inputs.target }}
           RESTORE_SHA: ${{ inputs.restore_sha256 }}
         run: |
+          unset ACTIONS_ID_TOKEN_REQUEST_URL ACTIONS_ID_TOKEN_REQUEST_TOKEN
           state="$RUNNER_TEMP/vk-monitor-state.json"
           case "${MODE:-scheduled}" in
             diagnostics) python3 tools/vk-monitor/ops_cli.py diagnostics --state "$state" > "$RUNNER_TEMP/diagnostics.json" ;;
@@ -147,35 +144,17 @@ jobs:
           esac > /dev/null 2>&1
       - name: Save private diagnostic report
         if: steps.gate.outputs.skip != 'true' && inputs.mode == 'diagnostics'
-        env:
-          VKME_R2_ACCOUNT_ID: ${{ secrets.VKME_R2_ACCOUNT_ID }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.VKME_R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.VKME_R2_SECRET_ACCESS_KEY }}
-        run: python3 tools/vk-monitor/private_monitor.py diagnostics
+        run: python3 tools/vk-monitor/state_transport.py diagnostics
       - name: Persist pending events before sending
         if: steps.gate.outputs.skip != 'true' && inputs.mode != 'diagnostics'
-        env:
-          VKME_R2_ACCOUNT_ID: ${{ secrets.VKME_R2_ACCOUNT_ID }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.VKME_R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.VKME_R2_SECRET_ACCESS_KEY }}
         run: bash tools/vk-monitor/state_branch.sh save
-      - name: Deliver private Telegram alerts
+      - name: Queue notifications in private storage
         if: steps.gate.outputs.skip != 'true' && inputs.mode != 'diagnostics' && inputs.mode != 'backup'
         id: deliver
         continue-on-error: true
-        env:
-          VKME_R2_ACCOUNT_ID: ${{ secrets.VKME_R2_ACCOUNT_ID }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.VKME_R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.VKME_R2_SECRET_ACCESS_KEY }}
-          VKME_TELEGRAM_TOKEN: ${{ secrets.VKME_TELEGRAM_TOKEN }}
-          VKME_TELEGRAM_BIND: ${{ secrets.VKME_TELEGRAM_BIND }}
-        run: python3 tools/vk-monitor/private_monitor.py deliver
+        run: python3 tools/vk-monitor/state_transport.py deliver
       - name: Persist delivery results
         if: steps.gate.outputs.skip != 'true' && inputs.mode != 'diagnostics'
-        env:
-          VKME_R2_ACCOUNT_ID: ${{ secrets.VKME_R2_ACCOUNT_ID }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.VKME_R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.VKME_R2_SECRET_ACCESS_KEY }}
         run: bash tools/vk-monitor/state_branch.sh save final
       - name: Report incomplete delivery
         if: steps.deliver.outcome == 'failure'

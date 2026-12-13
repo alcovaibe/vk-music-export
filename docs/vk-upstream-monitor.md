@@ -10,11 +10,11 @@ First successful observation initializes a baseline. Two identical successive ch
 
 ## Private state and alerts
 
-1. Configure Actions secrets `VKME_R2_ACCOUNT_ID`, `VKME_R2_ACCESS_KEY_ID`, `VKME_R2_SECRET_ACCESS_KEY` for the private bucket `vkme-monitor-private`. Limit credentials to Object Read & Write on this bucket.
-2. Set `VKME_TELEGRAM_TOKEN` and a temporary `VKME_TELEGRAM_BIND` (10–32 random digits). Send `/bind <digits>` privately to @vkme_monitor_bot within 24 hours of initial delivery. The bot uses getUpdates and must have no webhook. After confirmation remove the bind secret. The recipient stays in private telegram.json.
-3. Deploy the scheduler with MONITOR_BUCKET bound to the private bucket. After merge run the main workflow in all mode. Only a missing live.zip without a scheduler marker allows initial read-only import of vk-monitor-state. Missing credentials, integrity errors or failed conditional writes stop the run. No empty baseline is created.
-4. Verify the Telegram confirmation, live.zip contents, scheduler.json freshness and a second load from R2 before deleting vk-monitor-state. Deleting a branch cannot retract old public copies, Actions logs or Issues. Avoid rerunning old workflow versions.
-5. Download live.zip privately to read README.md, status.json and backups/index.json. Diagnostics writes diagnostics.json privately. Production uses the runner AWS CLI v2. PR probes remain public and have no storage or Telegram credentials.
+Only the production jobs on main can request short-lived GitHub OIDC identities. The storage gateway checks the signed identity and workflow before allowing access to a fixed set of objects. Public checks do not need bot tokens or S3 credentials. Pull requests use independent dry runs and publish their public observations in Actions logs.
+
+The initial load imports the current vk-monitor-state branch only when the private archive and migration marker are both absent. Invalid state, failed authorization and conditional write conflicts stop the job. Inspect two successful saves and a subsequent load before removing the old branch. Old public workflow runs, branches and Issues may remain in history.
+
+The archive contains README.md, state.json, status.json and backups/index.json. Diagnostics creates a separate private report. Delivery timestamps in the archive refer to acceptance into the private outbox. The notification service retries downstream delivery independently. A crash between delivery and acknowledgement can produce a duplicate.
 
 ## Local verification
 
@@ -108,7 +108,7 @@ TJ, TM и UZ магазин ответил кодом 9901 для VK и 9904 д�
 
 Схема `state.json` и версия формата не меняются: фиксированная причина хранится в существующем поле `failure`. Очередь ранее записанных событий, история и резервные копии не удаляются. Issues #144–146 отражают старую ошибку классификации; исправление этой ошибки не является подтверждением доступности VK в соответствующих каталогах.
 
-The official Samsung app links supplied by the maintainer are retained separately in source configuration and issue notifications: https://apps.samsung.com/appquery/appDetail.as?appId=com.vkontakte.android and https://apps.samsung.com/appquery/appDetail.as?appId=com.uma.musicvk . These links are not verified regional metadata interfaces; the existing public JSON lookup remains the probe. VK documentation HTML validation now distinguishes explicit challenge titles/forms from mentions of CAPTCHA in substantial API reference text with at least three official documentation links. A failed content validation retries once after three seconds on the same URL. Persistent invalid pages remain strict failures; no schema fingerprint is substituted for actual HTML content. Sanitized diagnostic categories and lengths are logged.
+The official Samsung app links supplied by the maintainer are retained separately in source configuration: https://apps.samsung.com/appquery/appDetail.as?appId=com.vkontakte.android and https://apps.samsung.com/appquery/appDetail.as?appId=com.uma.musicvk . These links are not verified regional metadata interfaces; the existing public JSON lookup remains the probe. VK documentation HTML validation now distinguishes explicit challenge titles/forms from mentions of CAPTCHA in substantial API reference text with at least three official documentation links. A failed content validation retries once after three seconds on the same URL. Persistent invalid pages remain strict failures; no schema fingerprint is substituted for actual HTML content. Sanitized diagnostic categories and lengths are logged.
 
 ## Worldwide Google Play coverage
 
@@ -185,7 +185,7 @@ PR live jobs now use --ci-probe instead of --require-all: all configured sources
 
 Strict --require-all remains available; dispatch mode legal-audit runs the eight legal sources read-only with strict coverage failure and no production writes. This is separate from the PR execution acceptance criterion. Do not equate green PR CI with 8/8 legal document coverage. The historical strict-CI descriptions above describe the previous policy.
 
-Production behavior is unchanged: all sources remain scheduled, failures retain last valid baselines, repeated failures trigger Telegram alerts, successful recovery closes incidents. Dashboard now reports legal coverage separately from infrastructure heartbeat. The watchdog also flags recorded internal probe exceptions. No new URL guessing, login automation or challenge bypass. Actual full legal coverage remains an unresolved acceptance requirement; a trusted current public source or a separately authorized lawful retrieval environment is needed for the three unverified documents.
+Current behavior: all sources remain scheduled, failures retain last valid baselines, repeated failures trigger Telegram alerts, successful recovery closes incidents. Dashboard now reports legal coverage separately from infrastructure heartbeat. The watchdog also flags recorded internal probe exceptions. No new URL guessing, login automation or challenge bypass. Actual full legal coverage remains an unresolved acceptance requirement; a trusted current public source or a separately authorized lawful retrieval environment is needed for the three unverified documents.
 
 ### Подтверждение восстановления юридических документов
 
@@ -231,10 +231,10 @@ Apple для VK Музыки (AM, AZ) был превышен на 60 минут
 и в повторной проверке GitHub Actions под блокировкой. Ожидаемое время
 до отправки задания составляет 40–55 минут при штатной работе Cron.
 Это увеличивает число резервных запусков при пропусках GitHub Cron.
-Частота watchdog и пороги предупреждений сохранены. В Issue выводятся
+Частота watchdog и пороги предупреждений сохранены. В отчёте выводятся
 счётчики по очередям и до 20 самых старых просрочек со сроками в UTC.
 
-После слияния нужно [обновить Worker](../tools/vk-monitor/cloudflare/README.md#обновление-существующего-worker).
+Код резервного планировщика сопровождается отдельно.
 До этого продолжит действовать прежний интервал резервных запусков.
 
 Пять документов на vk.ru с параметром `legal_browser_primary` открываются

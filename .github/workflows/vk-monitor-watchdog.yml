@@ -25,6 +25,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      id-token: write
     concurrency:
       group: vk-monitor-watchdog
       cancel-in-progress: false
@@ -33,18 +34,9 @@ jobs:
         with:
           persist-credentials: false
       - id: load
-        env:
-          VKME_R2_ACCOUNT_ID: ${{ secrets.VKME_R2_ACCOUNT_ID }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.VKME_R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.VKME_R2_SECRET_ACCESS_KEY }}
         run: bash tools/vk-monitor/state_branch.sh load
         continue-on-error: true
       - name: Validate state and heartbeat
         env:
-          VKME_R2_ACCOUNT_ID: ${{ secrets.VKME_R2_ACCOUNT_ID }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.VKME_R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.VKME_R2_SECRET_ACCESS_KEY }}
-          VKME_TELEGRAM_TOKEN: ${{ secrets.VKME_TELEGRAM_TOKEN }}
-          VKME_TELEGRAM_BIND: ${{ secrets.VKME_TELEGRAM_BIND }}
           LOAD_OUTCOME: ${{ steps.load.outcome }}
-        run: python3 tools/vk-monitor/private_monitor.py watchdog
+        run: python3 tools/vk-monitor/state_transport.py watchdog

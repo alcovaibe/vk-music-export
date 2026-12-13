@@ -5,45 +5,25 @@ import unittest
 from unittest.mock import Mock, patch
 import zipfile
 
-import private_monitor as p
+import state_transport as p
 from test_operations import source, event
 
 
 class PrivateMonitorTests(unittest.TestCase):
-    def test_binding_only_unique_recent_private_sender(self):
-        code = "123456789012"
-        def update(sender=5, chat=5, kind="private", date=100000):
-            return {"message": {"chat": {"id": chat, "type": kind}, "date": date,
-                                "from": {"id": sender}, "text": "/bind " + code}}
-        self.assertEqual(p.match_chat([update()], code, 100000), 5)
-        for group in [[update(kind="group")], [update(sender=1)], [update(date=0)],
-                      [update(), update(6, 6)], []]:
-            with self.assertRaises(ValueError):
-                p.match_chat(group, code, 100000)
-        with self.assertRaises(ValueError):
-            p.match_chat([update()], "012345678901", 100000)
-
-    def test_existing_binding_cannot_be_replaced(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(p, "s3", return_value="tag"), \
-                patch.object(p, "telegram", return_value={"username":"vkme_monitor_bot"}) as api:
-            root = Path(tmp)
-            (root / "telegram.json").write_text('{"chat":42,"confirmed":true}')
-            self.assertEqual(p.recipient(root), 42)
-            api.assert_called_once_with("getMe")
-
     def test_no_public_fallback_on_error_or_lost_archive(self):
         for result in [[RuntimeError()], [None, "marker"]]:
-            with patch.object(p, "s3", side_effect=result), patch.object(p.ops, "git") as git:
+            with patch.object(p, "get", side_effect=result), patch.object(p.ops, "git") as git:
                 with self.assertRaises((RuntimeError, ValueError)):
                     p.load(Path("."), Path("unused"))
                 git.assert_not_called()
 
     def test_conditional_writes(self):
-        with patch.object(p, "s3") as api:
-            p.put("live.zip", "data", "")
-            self.assertEqual(api.call_args.args[-2:], ("--if-none-match", "*"))
-            p.put("live.zip", "data", '"etag"')
-            self.assertEqual(api.call_args.args[-2:], ("--if-match", '"etag"'))
+        with patch.object(p, "exchange", return_value=("new", b"")) as api, tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"data"
+            path.write_bytes(b"content")
+            for tag in ("", '"etag"'):
+                p.put("live.zip", path, tag)
+                api.assert_called_with("PUT", "live.zip", b"content", tag)
 
     def test_archive_roundtrip_and_unexpected_member(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"GIT_DIR":tmp+"/repo"}):
@@ -74,9 +54,9 @@ class PrivateMonitorTests(unittest.TestCase):
             gh.assert_not_called()
 
     def test_watchdog_only_reports_transitions(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(p, "s3", side_effect=[None,"a","a"]), \
-                patch.object(p, "put"), patch.object(p, "send") as send:
-            p.alert(Path(tmp), 1, "critical", "stale")
-            p.alert(Path(tmp), 1, "critical", "stale")
-            p.alert(Path(tmp), 1, "healthy", "ok")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(p, "get", side_effect=[None,"a","a"]), \
+                patch.object(p, "put"), patch.object(p, "emit") as send:
+            p.alert(Path(tmp), "critical", "stale")
+            p.alert(Path(tmp), "critical", "stale")
+            p.alert(Path(tmp), "healthy", "ok")
             self.assertEqual(send.call_count, 2)
