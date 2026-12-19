@@ -31,7 +31,7 @@ class EvidenceTest(unittest.TestCase):
         (self.root/'osv.json').unlink()
         with self.assertRaises(ValueError): self.build()
         self.assertFalse((self.root/'release-evidence.zip').exists())
-    def test_ci_requires_all_nine_interface_and_updater_reports(self):
+    def test_ci_requires_all_interface_and_updater_reports(self):
         with patch.dict(os.environ,{'GITHUB_ACTIONS':'true'}),self.assertRaisesRegex(ValueError,'API 29'): self.build()
     def test_symlink_is_never_archived(self):
         (self.root/'ci/link.txt').symlink_to(self.apk)
@@ -43,24 +43,31 @@ class EvidenceTest(unittest.TestCase):
         ci=self.root/'ci';fixtures=ci/'Update-channel-fixtures';fixtures.mkdir(parents=True)
         (fixtures/'channel-verification.json').write_text(json.dumps({'state':'candidate_verified','manifest':manifest,
             'apk_verification':{'sha256':'a'*64,'versionCode':1433}}))
-        for api in range(29,38):
+        for api in (*range(29,38), '37.2'):
             directory=ci/f'Android-interface-API-{api}';directory.mkdir()
             (directory/'report.xml').write_text('<testsuite tests="1" failures="0"/>')
             directory=ci/f'Update-delivery-API-{api}';directory.mkdir()
-            (directory/'result.json').write_text(json.dumps({'api':api,'to':1433,'sha256':'a'*64,
+            (directory/'result.json').write_text(json.dumps({'api':37 if api=='37.2' else api,'to':1433,'sha256':'a'*64,
                 'system_installer':True,'private_marker_preserved':True,'process_restart':True,'offline_restore':True}))
         (ci/'Android-reports').mkdir();(ci/'Android-reports/unit.xml').write_text('<testsuite/>')
-        for api in (29,36,37):
+        for api in (29,36,37,'37.2'):
             folder=ci/f'R8-playback-API-{api}/r8-evidence';folder.mkdir(parents=True)
-            (folder/f'playback-api-{api}.json').write_text('{}')
+            (folder/f'playback-api-{37 if api=="37.2" else api}.json').write_text('{}')
+        minor_proofs=[ci/'Android-interface-API-37.2/interface-diagnostics/emulator-sdk.txt',
+            ci/'Update-delivery-API-37.2/emulator-sdk.txt',ci/'R8-playback-API-37.2/r8-evidence/emulator-sdk.txt']
+        for path in minor_proofs:
+            path.parent.mkdir(parents=True,exist_ok=True);path.write_text('37.2\n')
         for language in ('java-kotlin','python','actions'):
             folder=ci/f'SAST-{language}';folder.mkdir();(folder/'analysis.sarif').write_text('{}')
         folder=ci/'Dependency-evidence';folder.mkdir();(folder/'inventory.txt').write_text('fixture')
         with patch.dict(os.environ,{'GITHUB_ACTIONS':'true'}):
             with zipfile.ZipFile(self.build()) as z: self.assertIn('ci/Update-delivery-API-37/result.json',z.namelist())
+            minor_proofs[0].write_text('37.0\n')
+            with self.assertRaisesRegex(ValueError,'wrong SDK 37.2'): self.build()
+            minor_proofs[0].write_text('37.2\n')
             fixture = {**manifest, 'release': {**manifest['release'], 'sha256': 'c'*64, 'size': 8}}
             (fixtures/'integration-manifest.json').write_text(json.dumps(fixture))
-            for api in range(29, 38):
+            for api in (*range(29, 38),'37.2'):
                 proof = ci/f'Update-delivery-API-{api}/result.json'
                 value = json.loads(proof.read_text())
                 value.update(sha256='c'*64, public_apk_sha256='a'*64)

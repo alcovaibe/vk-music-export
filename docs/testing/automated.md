@@ -4,7 +4,7 @@
 
 ## Что проверяет CI
 
-[Android checks and APK](../../.github/workflows/android.yml) выполняет Python/JVM-тесты, lint debug/release, сборку с R8, инструментальные проверки API 29–37, updater, R8 playback и SAST. Обязательный агрегатор `interface` проверяет результаты зависимых заданий. Настоящее поведение ВК проверяется отдельно на устройстве.
+[Android checks and APK](../../.github/workflows/android.yml) выполняет Python/JVM-тесты, lint debug/release, сборку с R8, инструментальные проверки API 29–37.0 и 37.2, updater, R8 playback и SAST. Обязательный агрегатор `interface` проверяет результаты зависимых заданий. Настоящее поведение ВК проверяется отдельно на устройстве.
 
 [Классификатор](../../tools/ci-change-scope.py) пропускает тяжёлую Android-матрицу для доказанного изменения только Markdown, только записи `docs/release-acceptance/current.json`, либо сгенерированного channel-only push в main. Ручной запуск, маркер выпуска, смешанные изменения и недоступная история включают полные проверки. Отдельные проверки документации и канала выполняются независимо.
 
