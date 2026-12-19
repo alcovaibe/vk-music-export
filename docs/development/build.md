@@ -8,7 +8,7 @@
 | --- | --- |
 | Android minSdk | 29 |
 | Android targetSdk | 36 |
-| Android compileSdk | 37.1 |
+| Android compileSdk | 37.2 |
 | JDK для Gradle | 21 |
 | Java bytecode | 17 |
 | Android build-tools | 36.0.0 |
@@ -20,7 +20,7 @@
 Из корня клонированного репозитория:
 
 ```sh
-sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0' platform-tools
+sdkmanager 'platforms;android-37.2' 'build-tools;36.0.0' platform-tools
 python3 tools/check-docs.py
 python3 -m unittest discover -s tools -p 'test_*.py'
 ./gradlew --dependency-verification strict testDebugUnitTest lintDebug lintRelease assembleDebug assembleRelease assembleDebugAndroidTest
@@ -53,4 +53,4 @@ python3 tools/verify-instrumentation.py app/build/outputs/androidTest-results/co
 
 ## Если сборка не проходит
 
-Проверьте JDK, наличие SDK 37.1, доступ к репозиториям и вывод `tools/gradle_preflight.py`. Ошибка dependency verification требует проверки происхождения зависимости; автоматическое принятие нового checksum недопустимо. Порядок изменения lock/checksum приведён в [зависимостях](dependencies.md).
+Проверьте JDK, наличие SDK 37.2, доступ к репозиториям и вывод `tools/gradle_preflight.py`. Ошибка dependency verification требует проверки происхождения зависимости; автоматическое принятие нового checksum недопустимо. Порядок изменения lock/checksum приведён в [зависимостях](dependencies.md).

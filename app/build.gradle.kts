@@ -18,7 +18,7 @@ android {
     namespace = "app.alcovaibe.vkmusicexport"
     compileSdk {
         version = release(37) {
-            minorApiLevel = 1
+            minorApiLevel = 2
         }
     }
     testBuildType = if (r8PlaybackCheck) "release" else "debug"
