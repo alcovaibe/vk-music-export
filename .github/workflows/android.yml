@@ -76,7 +76,7 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - name: Pin canonical emulator SDK tools
         run: bash tools/pin-sdk-tools.sh "$ANDROID_HOME"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Install Android SDK
         run: sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0'
       - name: CI and release automation regression tests
@@ -206,7 +206,7 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - name: Pin canonical emulator SDK tools
         run: bash tools/pin-sdk-tools.sh "$ANDROID_HOME"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Download this run's Gradle dependency cache
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
@@ -310,7 +310,7 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - run: sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0'
         if: matrix.language == 'java-kotlin'
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         if: matrix.language == 'java-kotlin'
       - name: Resolve Gradle configuration before analysis
         if: matrix.language == 'java-kotlin'
@@ -362,7 +362,7 @@ jobs:
           packages: platform-tools
           log-accepted-android-sdk-licenses: false
       - run: bash tools/pin-sdk-tools.sh "$ANDROID_HOME"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb
       - name: Download this run's Gradle dependency cache
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
@@ -424,7 +424,7 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - name: Pin canonical emulator SDK tools
         run: bash tools/pin-sdk-tools.sh "$ANDROID_HOME"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Download this run's Gradle dependency cache
         if: needs.changes.outputs.run_android == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -628,7 +628,7 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - name: Pin canonical emulator SDK tools
         run: bash tools/pin-sdk-tools.sh "$ANDROID_HOME"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - run: sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0'
       - name: Read release versionCode
         run: echo "APP_VERSION_CODE=$(sed -n 's/^versionCode=//p' version.properties)" >> "$GITHUB_ENV"
