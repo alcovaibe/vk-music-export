@@ -19,7 +19,7 @@ jobs:
   verify-and-publish:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     concurrency:
       group: release-publication-${{ github.repository }}
       cancel-in-progress: false
@@ -47,7 +47,7 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - name: Pin canonical emulator SDK tools
         run: bash tools/pin-sdk-tools.sh "$ANDROID_HOME"
-      - run: sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0'
+      - run: sdkmanager 'platforms;android-37.2' 'build-tools;36.0.0'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: VK-Music-Export-release
@@ -80,6 +80,16 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: bash tools/upgrade-check-all.sh
+      - name: Verify release upgrade and data on Android 17 QPR2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: '37.2'
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: true
+          script: bash tools/upgrade-check-qpr2.sh
       - name: Preserve full Android reports in permanent public release evidence
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:

@@ -47,7 +47,7 @@ def bundle(info, apk, output=Path('release-output'), ci=Path('release-evidence-i
         from channel_contract import validate_manifest
         checked_path=ci/'Update-channel-fixtures/channel-verification.json'
         if not checked_path.is_file():
-            raise ValueError('Missing durable channel verification and API 29–37 evidence')
+            raise ValueError('Missing durable channel verification and API 29–37.0 and 37.2 evidence')
         checked=json.loads(checked_path.read_text())
         subject=validate_manifest(checked['manifest'])
         if (checked['state']!='candidate_verified' or checked['apk_verification']['sha256']!=subject['sha256']
@@ -59,20 +59,27 @@ def bundle(info, apk, output=Path('release-output'), ci=Path('release-evidence-i
             integration_subject = validate_manifest(json.loads(integration_path.read_text()))
             if any(integration_subject[key] != subject[key] for key in subject if key not in {'sha256', 'size'}):
                 raise ValueError('Updater fixture has another release identity')
-        for api in range(29,38):
+        for api in (*range(29,38), '37.2'):
+            major_api=37 if api=='37.2' else api
             if not any(name.startswith(f'ci/Android-interface-API-{api}/') and name.endswith('.xml') for name in files):
                 raise ValueError(f'Missing durable interface evidence API {api}')
             if not any(name==f'ci/Update-delivery-API-{api}/result.json' for name in files):
                 raise ValueError(f'Missing durable updater evidence API {api}')
             proof=json.loads((ci/f'Update-delivery-API-{api}/result.json').read_text())
-            if (proof['api']!=api or proof['to']!=subject['versionCode'] or proof['sha256']!=integration_subject['sha256']
+            if (proof['api']!=major_api or proof['to']!=subject['versionCode'] or proof['sha256']!=integration_subject['sha256']
                     or (integration_path.is_file() and proof.get('public_apk_sha256') != subject['sha256'])
                     or proof['system_installer'] is not True or proof['private_marker_preserved'] is not True
                     or proof['process_restart'] is not True or proof['offline_restore'] is not True):
                 raise ValueError(f'Inconsistent updater evidence API {api}')
-        for api in (29,36,37):
-            if f'ci/R8-playback-API-{api}/r8-evidence/playback-api-{api}.json' not in files:
+        for api in (29,36,37,'37.2'):
+            major_api=37 if api=='37.2' else api
+            if f'ci/R8-playback-API-{api}/r8-evidence/playback-api-{major_api}.json' not in files:
                 raise ValueError(f'Missing durable R8 evidence API {api}')
+        for report in ('Android-interface-API-37.2/interface-diagnostics/emulator-sdk.txt',
+                       'Update-delivery-API-37.2/emulator-sdk.txt',
+                       'R8-playback-API-37.2/r8-evidence/emulator-sdk.txt'):
+            if 'ci/'+report not in files or (ci/report).read_text().strip()!='37.2':
+                raise ValueError('Missing or wrong SDK 37.2 runtime proof: '+report)
         for language in ('java-kotlin','python','actions'):
             if not any(name.startswith(f'ci/SAST-{language}/') and name.endswith('.sarif') for name in files):
                 raise ValueError('Missing durable SAST evidence: '+language)
