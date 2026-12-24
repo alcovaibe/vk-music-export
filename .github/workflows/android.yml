@@ -127,14 +127,14 @@ jobs:
             build/reports/dependencies/
             dependency-reports/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
       - name: Upload installable debug APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: VK-Music-Export-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7
       - name: Upload check reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -342,7 +342,7 @@ jobs:
           name: SAST-${{ matrix.language }}
           path: sast-results/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
 
   r8-playback:
     name: R8 playback (API ${{ matrix.api }})
@@ -410,7 +410,7 @@ jobs:
             app/build/outputs/mapping/release/
             app/build/outputs/androidTest-results/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
 
   channel-delivery:
     needs: [changes, build]
@@ -473,7 +473,7 @@ jobs:
           name: Update-channel-fixtures
           path: channel-evidence/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
 
   updater-tests:
     name: updater (API ${{ matrix.api-level }})
@@ -567,7 +567,7 @@ jobs:
           name: Update-delivery-API-${{ matrix.api-level }}
           path: update-delivery-results/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
 
   # Report an explicit success for proven documentation-only changes.
   # Code changes require all Android checks.
@@ -737,7 +737,7 @@ jobs:
             upgrade-results/
             app/build/reports/lint-results-release.html
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
       - name: Remove runner signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/vk-music-export-release.p12"
