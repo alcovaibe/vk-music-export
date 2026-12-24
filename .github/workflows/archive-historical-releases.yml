@@ -57,4 +57,4 @@ jobs:
           name: Release-draft-report
           path: archive-evidence/
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: 7
