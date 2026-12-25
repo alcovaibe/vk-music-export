@@ -25,6 +25,9 @@ from http.client import HTTPException
 
 ROOT = Path(__file__).parent
 LIMIT = 8 * 1024 * 1024
+# Space public VK navigations by more than a minute, including the time
+# spent on other sources. Keep the existing soft deadline and cooldowns.
+VK_DOCUMENT_SPACING = 65
 PREFIX = "[VK Monitor]"
 SCHEMA_DIRS = {"audio", "catalog", "auth", "users", "friends"}
 SHA = re.compile(r"[a-f0-9]{40}\Z")
@@ -544,7 +547,7 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
                 if deadline is not None and time.monotonic() >= deadline:
                     all_available = False
                     break
-            next_vk_document = time.monotonic() + 30
+            next_vk_document = time.monotonic() + VK_DOCUMENT_SPACING
             now = int(time.time())
         counts["probes"] += 1
         checked += 1

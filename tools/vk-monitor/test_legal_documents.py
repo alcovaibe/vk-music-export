@@ -199,7 +199,7 @@ class LegalTests(unittest.TestCase):
         docs = [s for s in monitor.load_config() if s.get("legal_browser_primary")][:2]
         other = next(s for s in monitor.load_config() if s["id"] == "vk-rules")
         snap = legal.extract(fixture(),"api-rules")
-        for budget, expected in [(60,[0,30,37]),(20,[0,7])]:
+        for budget, expected in [(100,[0,65,72]),(65,[0,7]),(20,[0,7])]:
             starts = []
             clock = [0]
             def advance(seconds):
@@ -215,11 +215,11 @@ class LegalTests(unittest.TestCase):
                 path = Path(tmp)/"state.json"
                 result = monitor.run(path,False,False,max_seconds=budget)
                 self.assertEqual(starts,expected)
-                self.assertEqual(result,budget==60)
+                self.assertEqual(result,budget==100)
                 state = state_store.load(path,[*docs,other])
                 self.assertIn(other["id"],state["sources"])
-                if budget==60:
-                    self.assertEqual(state["sources"][docs[1]["id"]]["checked_at"],1800000030)
+                if budget==100:
+                    self.assertEqual(state["sources"][docs[1]["id"]]["checked_at"],1800000065)
                 else:
                     self.assertNotIn(docs[1]["id"],state["sources"])
 

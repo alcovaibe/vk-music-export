@@ -189,8 +189,7 @@ def driver_session(asynchronous):
             result = command(port, "POST", "/session", {"capabilities": {"alwaysMatch": {
                 "browserName": "chrome", "pageLoadStrategy": "none" if asynchronous else "eager",
                 "acceptInsecureCerts": False,
-                "goog:chromeOptions": {"prefs": {"intl.accept_languages": "ru-RU,ru"},
-                                       "args": ["--headless=new", "--disable-dev-shm-usage",
+                "goog:chromeOptions": {"args": ["--headless=new", "--disable-dev-shm-usage",
                     "--no-first-run", "--no-default-browser-check",
                     "--lang=ru-RU", "--user-data-dir=" + str(Path(temp) / "profile")]}
             }}}, timeout=20)
