@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -52,6 +53,22 @@ class PrivateMonitorTests(unittest.TestCase):
             self.assertTrue(p.monitor.deliver(path, Mock()))
             self.assertEqual(p.state_store.load(path, sources)["pending"], [])
             gh.assert_not_called()
+
+    def test_report_uses_current_evidence_for_open_incidents(self):
+        report = dict.fromkeys(("heartbeat", "last_scheduled", "total", "summary",
+                                "pending", "periods", "queues"), 0)
+        report["sources"] = [
+            {"id":"a","incident":"legal-browser-document-redirect","failure":"legal-browser-document-redirect-timeout","status":"error"},
+            {"id":"b","incident":"network","failure":"","status":"pending-confirmation"},
+            {"id":"c","incident":"","failure":"","status":"observed"}]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(p.ops,"git",return_value=json.dumps(report)), \
+                patch.object(p,"put") as put:
+            p.publish_report(Path(tmp), "tree")
+            view = json.loads((Path(tmp)/"report.json").read_text())
+            self.assertEqual(view["issues"], [
+                {"id":"a","reason":"legal-browser-document-redirect-timeout"},
+                {"id":"b","reason":"pending-confirmation"}])
+            put.assert_called_once()
 
     def test_watchdog_only_reports_transitions(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(p, "get", side_effect=[None,"a","a"]), \

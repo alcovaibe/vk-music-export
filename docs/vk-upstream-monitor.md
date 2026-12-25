@@ -6,7 +6,7 @@ Independent GitHub Actions public-signal monitoring. No APK modifications, user 
 
 The workflow starts at minute 13 and 43 UTC each hour. Source intervals are in [config.json](../tools/vk-monitor/config.json). Public signals: VK API unauthenticated error envelope (recognized denial codes 5 and 15; changes between them remain observable), login and VK ID edge reachability, relevant public schema files, SDK tags and public documentation/rules text fingerprints. SDK tags do not establish the version of the mobile app distributed by VK. HTML fingerprints can be noisy; access restrictions, bot challenges and timeouts are not proof that VK changed its protocol.
 
-First successful observation initializes a baseline. Two identical successive changed observations confirm a change; two consecutive failures (even with different error categories) open an availability incident. Pending observations are rechecked on the next scheduled run. An availability incident is closed automatically after a successful observation. Confirmed events have stable IDs. Production saves the pending queue before sending Telegram notifications. A crash after delivery but before the final save can cause a repeat notification.
+First successful observation initializes a baseline. Two identical successive changed observations confirm a change; two consecutive failures (even with different error categories) open an availability incident. Pending observations are rechecked on the next scheduled run. An availability incident normally closes after a successful observation. Legal recovery requires matching verified documents in two consecutive collections. Confirmed events have stable IDs. Production saves the pending queue before sending Telegram notifications. A crash after delivery but before the final save can cause a repeat notification.
 
 ## Private state and alerts
 
@@ -23,11 +23,11 @@ Optional public read-only dry run: `python3 tools/vk-monitor/monitor.py --state 
 
 ## Limitations and future extension
 
-The public API error check is not a full login or music contract test; public schema does not describe every internal method. The existing PublicDeviceAuthProbeTest remains a separate opt-in check and is not enabled automatically. Authenticated read-only contract tests require a separately agreed authorized test setup; never store user access tokens or account data in this public state branch. No Telegram bot is configured.
+The public API error check is not a full login or music contract test; public schema does not describe every internal method. The existing PublicDeviceAuthProbeTest remains a separate opt-in check and is not enabled automatically. Authenticated read-only contract tests require a separately agreed authorized test setup; never store user access tokens or account data in this public state branch. Production uses the private notification outbox described above. No bot token is passed to the probes.
 
 ## Official Android app releases
 
-Eight independent version checks are due every 60 minutes; pending changes are due for confirmation after 30 minutes. Actual execution depends on the automatic scheduler and batch capacity. Each observed change reports the previous and current version, including rollbacks; the first verified version is only a baseline. Each store has its own state and issue title.
+Eight independent version checks are due every 60 minutes; pending changes are due for confirmation after 30 minutes. Actual execution depends on the automatic scheduler and batch capacity. Each observed change reports the previous and current version, including rollbacks; the first verified version is only a baseline. Each store has its own observation and event history.
 
 | App | RuStore | AppGallery | Galaxy Store | Xiaomi GetApps |
 | --- | --- | --- | --- | --- |
@@ -88,7 +88,7 @@ Galaxy Store public error envelopes are checked for a matching country and compa
 
 Старое состояние, в котором `unresolved` уже попал в `baseline` или `candidate`, остаётся читаемым. Его прежнее `last_success` не показывается как достоверное время. При следующем неопределённом ответе это недостоверное время удаляется из записи; реальные эталоны, номера событий и существующие инциденты сохраняются. После первого подтверждённого результата диагностический старый эталон переинициализируется без события обновления/возврата приложения. Изменение реального эталона по-прежнему требует двух совпадающих последовательных наблюдений.
 
-Проверка страны применяется и к успешному `DetailMain`, и к конверту ошибки, и к положительному контролю. Противоречащие друг другу поля страны отклоняются. Для основного российского источника принимаются стандартные обозначения `RUS` / `RU`. Отсутствие поля страны не доказывает фактическую региональную доступность. Другие коды по-прежнему требуют контрольных запросов или дают ошибку; транспортные сбои, подмена package и неправильные конверты сохраняют прежнюю строгую обработку. Коды `9901/9904` не вызывают дополнительные контрольные запросы.
+Проверка страны применяется и к успешному `DetailMain`, и к конверту ошибки, и к положительному контролю. Противоречащие друг другу поля страны отклоняются. Для основного российского источника принимаются стандартные обозначения `RUS` / `RU`. Отсутствие поля страны не доказывает фактическую региональную доступность. Другие коды по-прежнему требуют контрольных запросов или дают ошибку; транспортные сбои, подмена package и неправильные конверты сохраняют прежнюю строгую обработку. Коды `9901/9904` не вызывают запросы других контрольных пакетов. Повтор с другим языком описан ниже.
 
 Две проверки 12 декабря 2026 года охватили 15 каталогов. В RU, BY, KZ и UA
 магазин вернул карточки обоих приложений. В AM, AZ, EE, GE, KG, LV, LT, MD,
@@ -289,5 +289,78 @@ detailhiddencard по идентификатору, имени пакета и �
 получение карточки с версией. Поле region_verified остаётся ложным,
 а listing пустым. Старые наблюдения до повторного сбора отражают результат
 прежнего обработчика. В сводке версии таких карточек вынесены в отдельную
-таблицу. Формат state.json не меняется. Региональные запросы остаются
+таблицу. Региональные запросы остаются
 экспериментальными и не создают уведомлений о публикации или снятии приложения.
+
+
+## Диагностика перенаправлений и региональных витрин
+
+### VK и история инцидентов
+
+При запуске через CLI пять документов VK могут использовать один временный
+профиль Chrome в пределах одного сбора. После успешной проверки браузер
+переходит на `about:blank` и подтверждает адрес до следующего документа.
+При сбое навигации или очистки сессия уничтожается. Для VK ID и правил API
+сессия отдельная. Профиль не сохраняется между запусками.
+
+К точному пути каждого из пяти документов можно добавить один русский
+параметр `lang=0`, `lang=ru` или `lang=ru_RU`. Разрешены обычные якоря
+разделов. Лицензия и условия использования музыки остаются разными
+документами. Монитор никогда не открывает значение `redirect` и не принимает
+его за текст документа. Если промежуточный адрес VK содержит единственную
+ссылку возврата на нужный документ, а браузер не вернулся, результатом
+будет `legal-browser-document-redirect-return-timeout`. Для других зависших
+переходов внутри VK используется `legal-browser-document-redirect-timeout`.
+В обоих случаях содержимое промежуточной страницы не читается. После
+первого сбоя повтор назначается через 30 минут. Для этих двух таймаутов
+после второго, третьего и четвёртого сбоев планируются интервалы 1, 2 и
+4 часа, далее 6 часов. Приоритет имеют паузы сервера и бюджет сбора.
+Для авторизации, капчи и чужого документа ускоренных повторов нет.
+
+После перехода на приватную очередь в PR #174 рабочий процесс больше не
+записывает GitHub Issues. Старые задачи отражают исторические события.
+В `status.json` поле `incident` хранит начальную ошибку, а `failure` —
+последнюю. Для открытого инцидента `report.json` передаёт боту текущую
+ошибку либо `pending-confirmation` после первого успешного чтения.
+Новый инцидент и подтверждённое восстановление отправляются в приватную
+очередь. Публичные задачи автоматически не закрываются.
+
+### Galaxy Store
+
+При коде 9901 или 9904 с ожидаемой фразой, пакетом и страной монитор один
+раз повторяет запрос той же карточки c `Accept-Language: en` вместо русского.
+Пакет и `cntyCd` не меняются. Действуют обычные ограничения сетевых
+повторов и паузы сервера. Для успеха нужны явное подтверждение страны,
+идентификатор пакета в DetailMain и корректная версия. Противоречащие
+поля или карточка внутри ответа об ошибке не подтверждают версию.
+Локализованные хеши описания и разработчика из повтора не сравниваются.
+Если подтвердить карточку не удалось, сохраняется исходная причина
+`unresolved`. Региональные ограничения магазина могут оставаться в силе.
+
+### AppGallery
+
+Для `experimental-zone` проверяется единственная карточка с точным
+совпадением пакета и ID. В снимке версии допускается необязательный объект
+`appgallery`. Поле `country_echo` содержит код страны из карточки либо пустую
+строку. Поля `btnDisable` и `nonAdaptType` сохраняются только для целых
+чисел 0–99. Поля рекомендаций игнорируются. При ошибке сохраняется
+последняя успешная карточка, но её флаги не выдаются за свежие данные.
+В CI полученная экспериментальная карточка даёт notice, ошибка — warning.
+Версия в карточке, страна ответа и доступность установки различаются.
+
+Прежние снимки читаются без миграции. Перед откатом на прежний валидатор
+нужно сохранить резервную копию архива, в рабочей копии удалить только
+поле `appgallery` в `baseline` и `candidate` региональных источников
+AppGallery, проверить состояние прежним валидатором и пересобрать отчёты.
+Для восстановления из более новых резервных копий под старым кодом
+потребуется та же конвертация. Использовать штатную условную запись по ETag.
+
+### Проверка
+
+Из корня репозитория запустить `python3 -m unittest discover -s tools/vk-monitor`.
+Для проверки на публичных страницах использовать PR-задания
+`legal-live-probe`, `store-live-probe` и четыре `regional-live-probe`.
+Итог по документам виден в строке `Legal coverage`, результат повторов
+Samsung — в `Galaxy language check`, страна и флаги Huawei — в
+`AppGallery detail`. Зелёное завершение CI подтверждает исправность
+выполнения, а фактическое покрытие определяется по отчёту.

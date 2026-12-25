@@ -109,6 +109,14 @@ XIAOMI = {"version_code":"versionCode", "size_bytes":"apkSize",
           "developer_sha256":"developerName", "release_notes_sha256":"changeLog"}
 
 
+def valid_appgallery(info):
+    flags = {"btnDisable", "nonAdaptType"}
+    return (isinstance(info, dict) and set(info) <= flags | {"country_echo"}
+            and isinstance(info.get("country_echo"), str)
+            and bool(re.fullmatch("(?:[A-Z]{2})?", info["country_echo"]))
+            and all(type(info[k]) is int and 0 <= info[k] <= 99 for k in flags & info.keys()))
+
+
 def valid_snapshot(value, catalog=False):
     if not isinstance(value, dict):
         return False
@@ -126,7 +134,10 @@ def valid_snapshot(value, catalog=False):
             return False
     elif "listing" in value or "version" not in value:
         return False
-    if set(value) - (FIELDS | {"version", "listing"}):
+    if "appgallery" in value and (
+            not catalog or "version" not in value or not valid_appgallery(value["appgallery"])):
+        return False
+    if set(value) - (FIELDS | {"version", "listing", "appgallery"}):
         return False
     if "version" in value and (not isinstance(value["version"], str) or not VERSION.fullmatch(value["version"])):
         return False

@@ -130,6 +130,10 @@ def legal_problem(row):
                 + (" Инцидент пока не закрывается." if row.get("incident") else ""))
     if reason in {"legal-document-redirect", "legal-browser-document-redirect"}:
         return "Переход на другую страницу: текст нужного документа не подтверждён. Причина перенаправления не установлена."
+    if reason == "legal-browser-document-redirect-return-timeout":
+        return "Страница VK указала обратный адрес нужного документа, но браузер не вернулся к нему за время ожидания."
+    if reason == "legal-browser-document-redirect-timeout":
+        return "Браузер остался на промежуточной странице VK. Адрес документа не подтверждён."
     if reason == "legal-browser-challenge":
         return "Получена страница проверки доступа вместо документа."
     if reason in {"legal-document-unverifiable", "legal-browser-document-unverifiable"}:
@@ -171,15 +175,20 @@ def markdown(report, manifest, state_bytes):
     gallery = [row for row in report["sources"] if "card_observed" in row]
     if gallery:
         cards = sum(row["card_observed"] for row in gallery)
+        echoes = sum(bool(row.get("appgallery", {}).get("country_echo")) for row in gallery)
         lines += ["", "## Региональные запросы AppGallery", "",
                   f"Карточки с версией получены в {cards} из {len(gallery)} запросов. "
-                  "Региональная доступность не подтверждена.",
-                  "Страна в таблице задаёт параметр запроса. Для старых записей версия может относиться к предыдущему сбору.",
-                  "", "| Источник | Страна запроса | Версия в карточке | Последняя попытка (UTC) |",
-                  "|---|---|---|---|"]
+                  f"Совпадений страны в карточке со страной запроса — {echoes}.",
+                  "В таблице указаны исходные коды кнопки и совместимости. "
+                  "Эти коды и страна в карточке не подтверждают возможность установки. Прочерк означает отсутствие данных.",
+                  "", "| Источник | Запрос | Страна в карточке | Версия | btnDisable | nonAdaptType | Последняя попытка (UTC) |",
+                  "|---|---|---|---|---:|---:|---|"]
         for row in gallery:
             version = row["version"] if row["card_observed"] else "—"
-            lines.append(f"| {row['id']} | {row['region']} | {version} | {timestamp(row['checked_at'])} |")
+            info = row.get("appgallery", {})
+            lines.append(f"| {row['id']} | {row['region']} | {info.get('country_echo') or '—'} | "
+                         f"{version} | {info.get('btnDisable','—')} | {info.get('nonAdaptType','—')} | "
+                         f"{timestamp(row['checked_at'])} |")
     explanations = {
         "country-or-mcc-unsupported":"Каталог сообщает, что страна или мобильный код страны (MCC) не поддерживается.",
         "ambiguous-status":"Публикация приостановлена, прекращена или её статус неизвестен. Уточнить причину нельзя.",

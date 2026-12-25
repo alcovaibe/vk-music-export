@@ -61,7 +61,8 @@ def snapshot(v, kind):
 
 
 def validate(state, sources):
-    kinds = {s["id"]: s["kind"] for s in sources}
+    config = {s["id"]: s for s in sources}
+    kinds = {name: s["kind"] for name, s in config.items()}
     if not isinstance(state, dict) or not {"version", "sources", "pending"} <= set(state) <= {"version", "sources", "pending", "ops"} or type(state["version"]) is not int or state["version"] != VERSION:
         invalid()
     records, pending = state["sources"], state["pending"]
@@ -81,6 +82,11 @@ def validate(state, sources):
         for key in ("baseline", "candidate"):
             if key in record:
                 snapshot(record[key], kinds[name])
+                if kinds[name] == "store_catalog" and "appgallery" in record[key]:
+                    source = config[name]
+                    if (source.get("store") != "appgallery" or source.get("scope") != "experimental-zone"
+                            or record[key]["appgallery"]["country_echo"] not in ("", source.get("region"))):
+                        invalid()
     if "ops" in state and not operations.valid(state["ops"], kinds):
         invalid()
     seen = set()

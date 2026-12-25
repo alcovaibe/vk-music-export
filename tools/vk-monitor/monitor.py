@@ -442,12 +442,13 @@ def select_mode(sources, mode, target=""):
     return result
 
 
-def render_legal(source):
+def render_legal(source, browser=None):
     print(f"{source['id']}: rendering public page with installed browser")
     try:
         extract = lambda body: legal_documents.extract(body,source["legal_document"])
         if source.get("legal_browser_async"):
-            result = legal_browser.render_with_alternate(source["url"], extract, source.get("legal_alternate_urls", []))
+            result = legal_browser.render_with_alternate(
+                source["url"], extract, source.get("legal_alternate_urls", []), browser)
         else:
             result = legal_browser.render(source["url"], extract)
         print(f"{source['id']}: rendered document verified")
@@ -457,9 +458,9 @@ def render_legal(source):
         raise Unavailable(str(browser_error)) from None
 
 
-def observe_source(source):
+def observe_source(source, browser=None):
     if source["kind"] == "legal" and source.get("legal_browser_primary"):
-        return render_legal(source)
+        return render_legal(source, browser)
     if source["kind"] == "store":
         return store_versions.fetch_version(source)
     if source["kind"] == "store_catalog":
@@ -481,7 +482,7 @@ def observe_source(source):
             return render_legal(source)
 
 
-def run(state_path, force, dry_run, stores_only=False, core_only=False, regional_shard=None, regional_budget=None, world_shard=None, world_budget=None, mode="scheduled", target="", ci_probe=False, trigger=None, max_seconds=None):
+def run(state_path, force, dry_run, stores_only=False, core_only=False, regional_shard=None, regional_budget=None, world_shard=None, world_budget=None, mode="scheduled", target="", ci_probe=False, trigger=None, max_seconds=None, browser=None):
     if max_seconds is not None and (type(max_seconds) is not int or not 1 <= max_seconds <= 1200 or force or dry_run or mode != "scheduled"):
         raise ValueError("Time budget requires a normal automatic collection and 1..1200 seconds")
     deadline = time.monotonic()+max_seconds if max_seconds is not None else None
@@ -542,7 +543,10 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
         checked += 1
         net.RETRY_AT = 0
         try:
-            snapshot = observe_source(source)
+            if browser is not None and source.get("legal_browser_primary"):
+                snapshot = observe_source(source, browser)
+            else:
+                snapshot = observe_source(source)
             state_store.snapshot(snapshot, source["kind"])
             failure = None
         except (Unavailable, store_versions.StoreUnavailable) as exc:
@@ -575,18 +579,17 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
         # availability incidents or claims based on an undocumented selector.
         if source.get("scope", "").startswith("experimental-") and not (source.get("store") == "galaxy-store" and store_metadata.unresolved_code(snapshot)):
             print(f"{name}: experimental {failure or (snapshot.get('listing', 'observed') if snapshot else 'unknown')}; no region assertion")
-            if source.get("store") == "galaxy-store":
-                observed_record = {**previous,"checked_at":now}
-                observed_record.pop("candidate",None)
-                observed_record.pop("failure_count",None)
-                if failure:
-                    observed_record["failure"] = failure
-                else:
-                    observed_record.update(last_success=now,baseline=snapshot)
-                    observed_record.pop("failure",None)
-                state["sources"][name] = observed_record
+            # Keep the last genuine card on a transient error. The report
+            # exposes current flags only on a successful observation.
+            observed_record = {**previous, "checked_at": now}
+            for field in ("candidate", "failure_count", "retry_at"):
+                observed_record.pop(field, None)
+            if failure:
+                observed_record["failure"] = failure
             else:
-                state["sources"][name] = {"checked_at": now, **({"failure": failure} if failure else {"last_success": now, "baseline": snapshot})}
+                observed_record.update(last_success=now, baseline=snapshot)
+                observed_record.pop("failure", None)
+            state["sources"][name] = observed_record
             if net.RETRY_AT > now:
                 state["sources"][name]["retry_at"] = net.RETRY_AT
             continue
@@ -754,6 +757,7 @@ if __name__ == "__main__":
             cli.error("--regional-shard requires --dry-run")
         if args.world_shard is not None and (not args.dry_run or args.core_only or args.regional_shard is not None):
             cli.error("--world-shard requires an exclusive dry run")
-        available = run(args.state, args.force, args.dry_run, args.stores_only, args.core_only, args.regional_shard, args.regional_budget, args.world_shard, args.world_budget, args.mode, args.target, args.ci_probe, args.trigger,args.max_seconds)
+        with legal_browser.DocumentBatch() as browser:
+            available = run(args.state, args.force, args.dry_run, args.stores_only, args.core_only, args.regional_shard, args.regional_budget, args.world_shard, args.world_budget, args.mode, args.target, args.ci_probe, args.trigger, args.max_seconds, browser=browser)
         if args.require_all and not available:
             raise SystemExit("One or more public sources could not be verified")

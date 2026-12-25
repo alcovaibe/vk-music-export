@@ -86,6 +86,12 @@ def interval(source, record):
     base = source["minutes"]
     if ("candidate" in record and not store_metadata.unresolved_code(record["candidate"])) or record.get("failure_count") == 1:
         return 30
+    # A stalled public navigation can vary across collections. Give it
+    # another chance after 1, 2 and 4 hours before resuming the 6h cadence.
+    if source.get("legal_browser_primary") and record.get("failure") in {
+            "legal-browser-document-redirect-timeout", "legal-browser-document-redirect-return-timeout"}:
+        retry_minutes = {2: 60, 3: 120, 4: 240}
+        return min(base, retry_minutes.get(record.get("failure_count"), 360))
     if record.get("incident") and store_metadata.unresolved_failure_code(record.get("failure")):
         return min(base, 360)
     if record.get("failure_count", 0) >= 2:
@@ -204,6 +210,10 @@ def report(state, sources, now):
             row["region_verified"] = False
             row["card_observed"] = bool(status == "experimental" and r.get("last_success")
                                         and b.get("listing") == "listed" and b.get("version"))
+            # A legacy card has no recorded flags. Failed probes may retain
+            # an older baseline, which must not describe the current response.
+            if row["card_observed"] and "appgallery" in b:
+                row["appgallery"] = b["appgallery"]
     coverage = {"total":len(rows),"attempted":sum(bool(r["checked_at"]) for r in rows),
                 "verified":sum(r["status"]=="observed" and bool(r["last_success"]) for r in rows),
                 "unobserved":summary["unobserved"]}

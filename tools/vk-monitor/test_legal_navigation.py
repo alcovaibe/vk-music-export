@@ -1,0 +1,109 @@
+"""Public VK redirects must finish on the requested document."""
+from contextlib import contextmanager
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import legal_browser as browser
+import monitor
+import operations
+import ops_cli
+import probe_report
+from test_legal_documents import fixture
+
+
+class NavigationTests(unittest.TestCase):
+    def setUp(self):
+        self.docs = [s for s in monitor.load_config() if s.get("legal_browser_primary")]
+
+    def test_language_aliases_do_not_merge_documents(self):
+        for doc in self.docs:
+            url = doc["url"]
+            mobile = doc["legal_alternate_urls"][0]
+            for lang in ("0", "ru", "ru_RU"):
+                self.assertTrue(browser.same_document(url, mobile + "/?lang=" + lang + "#section-2"))
+            for suffix in ("?lang=en", "?lang=ru&lang=ru", "?lang=ru&redirect=/login",
+                           "?token=value", "#/login", "?act=privacy"):
+                self.assertFalse(browser.same_document(url, mobile + suffix))
+            for other in self.docs:
+                if doc != other:
+                    self.assertFalse(browser.same_document(url, other["url"] + "?lang=ru"))
+
+    def test_redirect_is_never_an_instruction_to_visit_its_target(self):
+        expected = "https://vk.ru/terms/music"
+        for query, category in [
+            ("redirect=%2Fterms%2Fmusic", "return-timeout"),
+            ("redirect=https%3A%2F%2Fvk.com%2Fterms%2Fmusic", "return-timeout"),
+            ("redirect=//example.org/terms/music", "timeout"),
+            ("redirect=/terms/music&redirect=/terms", "timeout"),
+            ("redirect=/privacy", "timeout"),
+            ("redirect=https://example.org/terms/music", "timeout"),
+        ]:
+            current = "https://vk.ru/transit?key=private&" + query
+            reason = "legal-browser-document-redirect-" + category
+            with patch.object(browser, "command", return_value=current) as cmd, patch("builtins.print") as log, \
+                    patch("legal_browser.time.sleep"), self.assertRaises(browser.IntermediateRouteTimeout) as err:
+                browser.wait_document(1, "/s", expected, self.fail, True)
+            self.assertEqual(str(err.exception), reason)
+            self.assertTrue(all(c.args == (1, "GET", "/s/url") for c in cmd.call_args_list))
+            self.assertNotIn("private", str(log.call_args_list))
+            self.assertNotIn("example.org", str(log.call_args_list))
+            self.assertEqual(probe_report.classify(self.docs[0], failure=reason), ("unverified", reason))
+            self.assertIn("VK", ops_cli.legal_problem({"failure":reason}))
+
+    def test_retry_budget_and_server_cooldown(self):
+        source = self.docs[0]
+        record = {"failure": "legal-browser-document-redirect-return-timeout"}
+        for n, minutes in enumerate((30, 60, 120, 240, 360, 360), 1):
+            record["failure_count"] = n
+            self.assertEqual(operations.interval(source, record), minutes)
+        record.update(failure_count=2, retry_at=10000)
+        self.assertFalse(operations.due(source, record, 9999, True))
+        for failure in ("legal-browser-challenge", "legal-browser-document-redirect", "network"):
+            self.assertEqual(operations.interval(source, dict(record, failure=failure)), 360)
+
+    @staticmethod
+    @contextmanager
+    def driver(log):
+        log.append("start")
+        try:
+            yield 1, "/s"
+        finally:
+            log.append("end")
+
+    def test_batch_is_lazy_and_isolated_between_collections(self):
+        log = []
+        docs = [s for s in self.docs if s["legal_document"] in ("terms", "music-terms")]
+        body = fixture("Условия использования VK Музыка").decode()
+        replies = []
+        for doc in docs:
+            target = doc["legal_alternate_urls"][0] + "?lang=ru"
+            replies += [None] + [target, body, target] * 2 + [None, "about:blank"]
+        with patch.object(browser, "driver_session", side_effect=lambda _:self.driver(log)), \
+                patch.object(browser, "command", side_effect=replies) as cmd, \
+                patch("monitor.load_config", return_value=docs), patch("monitor.time.sleep"), \
+                tempfile.TemporaryDirectory() as tmp:
+            with browser.DocumentBatch() as batch:
+                self.assertFalse(log)
+                self.assertTrue(monitor.run(Path(tmp)/"s", True, True, browser=batch))
+                self.assertEqual(log, ["start"])
+            self.assertEqual(log, ["start", "end"])
+            urls = [c.args[3]["url"] for c in cmd.call_args_list if c.args[1] == "POST"]
+            self.assertEqual(urls, [docs[0]["url"], "about:blank", docs[1]["url"], "about:blank"])
+
+    def test_stalled_session_is_destroyed_before_fallback(self):
+        log = []
+        doc = self.docs[0]
+        timeout = browser.IntermediateRouteTimeout("legal-browser-document-redirect-timeout")
+        with patch.object(browser, "driver_session", side_effect=lambda _:self.driver(log)), \
+                patch.object(browser, "navigate", side_effect=[timeout, "verified"]) as navigate, \
+                patch.object(browser, "command", side_effect=browser.BrowserUnavailable("reset-failed")), \
+                browser.DocumentBatch() as batch:
+            result = browser.render_with_alternate(doc["url"], self.fail, doc["legal_alternate_urls"], batch)
+            self.assertEqual(result, "verified")
+            self.assertEqual(log, ["start", "end", "start", "end"])
+            self.assertEqual([c.args[2] for c in navigate.call_args_list], [doc["url"], *doc["legal_alternate_urls"]])
+            with self.assertRaises(browser.BrowserUnavailable):
+                batch.render("https://id.vk.com/terms", self.fail)
+            self.assertEqual(log.count("start"), 2)
