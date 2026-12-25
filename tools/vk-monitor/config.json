@@ -8074,7 +8074,7 @@
   {
     "id": "vk-legal-terms",
     "kind": "legal",
-    "url": "https://vk.com/terms",
+    "url": "https://vk.ru/terms",
     "legal_document": "terms",
     "minutes": 360,
     "severity": "high",
@@ -8089,7 +8089,7 @@
   {
     "id": "vk-legal-privacy",
     "kind": "legal",
-    "url": "https://vk.com/privacy",
+    "url": "https://vk.ru/privacy",
     "legal_document": "privacy",
     "minutes": 360,
     "severity": "high",
@@ -8124,7 +8124,7 @@
   {
     "id": "vk-music-legal-license",
     "kind": "legal",
-    "url": "https://vk.com/legal/music_license",
+    "url": "https://vk.ru/legal/music_license",
     "legal_document": "music-license",
     "minutes": 360,
     "severity": "high",

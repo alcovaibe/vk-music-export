@@ -403,7 +403,8 @@ class LegalTests(unittest.TestCase):
         }
         for name, path in paths.items():
             source = configured[name]
-            self.assertEqual(source["url"], "https://vk.com" + path)
+            host = "vk.com" if path in {"/terms/music", "/legal/vkmusic_privacy"} else "vk.ru"
+            self.assertEqual(source["url"], "https://" + host + path)
             self.assertEqual(source["legal_alternate_urls"], ["https://m.vk.ru" + path])
             self.assertTrue(legal_browser.same_document(source["url"], source["legal_alternate_urls"][0]))
 

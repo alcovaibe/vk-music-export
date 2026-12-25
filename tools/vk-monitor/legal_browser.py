@@ -1,5 +1,5 @@
 """Render an ordinary public legal page with the runner's installed browser."""
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 import http.client
 import json
 import os
@@ -186,10 +186,13 @@ def driver_session(asynchronous):
                 time.sleep(0.25)
             else:
                 raise BrowserUnavailable("legal-browser-start-timeout")
+            # Match the configured Russian document language on the five
+            # VK pages. Do not change the default VK ID browser profile.
+            prefs = {"intl.accept_languages": "ru-RU,ru"} if asynchronous else {}
             result = command(port, "POST", "/session", {"capabilities": {"alwaysMatch": {
                 "browserName": "chrome", "pageLoadStrategy": "none" if asynchronous else "eager",
                 "acceptInsecureCerts": False,
-                "goog:chromeOptions": {"args": ["--headless=new", "--disable-dev-shm-usage",
+                "goog:chromeOptions": {"prefs": prefs, "args": ["--headless=new", "--disable-dev-shm-usage",
                     "--no-first-run", "--no-default-browser-check",
                     "--lang=ru-RU", "--user-data-dir=" + str(Path(temp) / "profile")]}
             }}}, timeout=20)
@@ -224,6 +227,42 @@ def render(url, extract, asynchronous=False):
         raise BrowserUnavailable("legal-browser-invalid-url")
     with driver_session(asynchronous) as (port, session):
         return navigate(port, session, url, extract, asynchronous)
+
+
+class DocumentBatch(ExitStack):
+    """Reuse an anonymous VK session only within this collection, after success."""
+
+    def __init__(self):
+        super().__init__()
+        self.driver = None
+
+    def render(self, url, extract, asynchronous=True):
+        if not same_document(url, url) or urlsplit(url).netloc not in VK_HOSTS or not asynchronous:
+            raise BrowserUnavailable("legal-browser-invalid-url")
+        if self.driver is None:
+            self.driver = self.enter_context(driver_session(True))
+        port, session = self.driver
+        try:
+            result = navigate(port, session, url, extract, True)
+        except BaseException:
+            self.close()
+            raise
+        # The next async navigation must never see the previous document.
+        # A failed reset discards the session, not a result already verified.
+        try:
+            command(port, "POST", session + "/url", {"url": "about:blank"}, timeout=3)
+            for _ in range(5):
+                if command(port, "GET", session + "/url", timeout=2) == "about:blank":
+                    return result
+                time.sleep(0.2)
+        except BrowserUnavailable:
+            pass
+        self.close()
+        return result
+
+    def __exit__(self, *exc):
+        self.driver = None
+        return super().__exit__(*exc)
 
 
 def navigate(port, session, url, extract, asynchronous):
@@ -347,7 +386,8 @@ def wait_document(port, session, url, extract, asynchronous=False):
     raise BrowserUnavailable("legal-browser-document-unverifiable")
 
 
-def render_with_alternate(url, extract, alternatives):
+def render_with_alternate(url, extract, alternatives, browser=None):
+    render_page = browser.render if browser is not None else render
     # Reject an invalid configuration before starting a browser.
     if len(alternatives) > 1 or any(not same_document(url, u) or u == url for u in alternatives):
         raise BrowserUnavailable("legal-browser-invalid-alternate")
@@ -355,7 +395,7 @@ def render_with_alternate(url, extract, alternatives):
         try:
             if index:
                 print("Legal browser: trying configured same-document official host")
-            return render(candidate, extract, asynchronous=True)
+            return render_page(candidate, extract, asynchronous=True)
         except BrowserUnavailable as exc:
             retryable = isinstance(exc, IntermediateRouteTimeout) or str(exc) in {
                 "legal-browser-document-unverifiable", "legal-browser-navigation-timeout",

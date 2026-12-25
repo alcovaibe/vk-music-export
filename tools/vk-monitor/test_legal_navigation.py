@@ -72,33 +72,41 @@ class NavigationTests(unittest.TestCase):
         finally:
             log.append("end")
 
-    def test_each_document_uses_a_fresh_temporary_session(self):
+    def test_batch_is_lazy_and_isolated_between_collections(self):
         log = []
         docs = [s for s in self.docs if s["legal_document"] in ("terms", "music-terms")]
         body = fixture("Условия использования VK Музыка").decode()
         replies = []
         for doc in docs:
             target = doc["legal_alternate_urls"][0] + "?lang=ru"
-            replies += [None] + [target, body, target] * 2
+            replies += [None] + [target, body, target] * 2 + [None, "about:blank"]
         with patch.object(browser, "driver_session", side_effect=lambda _:self.driver(log)), \
                 patch.object(browser, "command", side_effect=replies) as cmd, \
                 patch("monitor.load_config", return_value=docs), patch("monitor.time.sleep"), \
                 tempfile.TemporaryDirectory() as tmp:
-            self.assertTrue(monitor.run(Path(tmp)/"s", True, True))
-            self.assertEqual(log, ["start", "end", "start", "end"])
+            with browser.DocumentBatch() as batch:
+                self.assertFalse(log)
+                self.assertTrue(monitor.run(Path(tmp)/"s", True, True, browser=batch))
+                self.assertEqual(log, ["start"])
+            self.assertEqual(log, ["start", "end"])
             urls = [c.args[3]["url"] for c in cmd.call_args_list if c.args[1] == "POST"]
-            self.assertEqual(urls, [doc["url"] for doc in docs])
+            self.assertEqual(urls, [docs[0]["url"], "about:blank", docs[1]["url"], "about:blank"])
 
     def test_stalled_session_is_destroyed_before_fallback(self):
         log = []
         doc = self.docs[0]
         timeout = browser.IntermediateRouteTimeout("legal-browser-document-redirect-timeout")
         with patch.object(browser, "driver_session", side_effect=lambda _:self.driver(log)), \
-                patch.object(browser, "navigate", side_effect=[timeout, "verified"]) as navigate:
-            result = browser.render_with_alternate(doc["url"], self.fail, doc["legal_alternate_urls"])
+                patch.object(browser, "navigate", side_effect=[timeout, "verified"]) as navigate, \
+                patch.object(browser, "command", side_effect=browser.BrowserUnavailable("reset-failed")), \
+                browser.DocumentBatch() as batch:
+            result = browser.render_with_alternate(doc["url"], self.fail, doc["legal_alternate_urls"], batch)
             self.assertEqual(result, "verified")
             self.assertEqual(log, ["start", "end", "start", "end"])
             self.assertEqual([c.args[2] for c in navigate.call_args_list], [doc["url"], *doc["legal_alternate_urls"]])
+            with self.assertRaises(browser.BrowserUnavailable):
+                batch.render("https://id.vk.com/terms", self.fail)
+            self.assertEqual(log.count("start"), 2)
 
     def test_persistent_browser_check_does_not_trigger_another_host(self):
         doc = self.docs[0]
