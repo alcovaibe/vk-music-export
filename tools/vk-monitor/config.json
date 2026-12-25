@@ -8139,8 +8139,8 @@
   {
     "id": "vk-music-legal-privacy",
     "kind": "legal",
-    "url": "https://vk.ru/legal/vkmusic_privacy",
-    "legal_document": "privacy",
+    "url": "https://vk.com/legal/vkmusic_privacy",
+    "legal_document": "music-privacy",
     "minutes": 360,
     "severity": "high",
     "component": "VK Music privacy policy",
@@ -8154,7 +8154,7 @@
   {
     "id": "vk-music-legal-terms",
     "kind": "legal",
-    "url": "https://vk.ru/terms/music",
+    "url": "https://vk.com/terms/music",
     "legal_document": "music-terms",
     "minutes": 360,
     "severity": "high",

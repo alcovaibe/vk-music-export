@@ -143,7 +143,9 @@ def publish_report(root, tree):
     report = json.loads(ops.git("show", tree + ":status.json"))
     view = {k: report[k] for k in ("heartbeat", "last_scheduled", "total", "summary",
                                   "pending", "periods", "queues")}
-    view["issues"] = [{"id": row["id"], "reason": row["incident"][:80]}
+    # The incident stores its opening reason. Surface the latest observation
+    # to the bot, including a recovery still awaiting a second matching read.
+    view["issues"] = [{"id": row["id"], "reason": (row["failure"] or row["status"])[:80]}
                       for row in report["sources"] if row["incident"]]
     path = root / "report.json"
     path.write_text(json.dumps(view, ensure_ascii=False))

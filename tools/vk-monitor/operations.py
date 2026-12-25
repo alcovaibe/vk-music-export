@@ -7,6 +7,9 @@ import re
 import time
 import store_metadata
 
+TRANSIENT_LEGAL_REDIRECTS = frozenset({
+    "legal-browser-document-redirect-timeout", "legal-browser-document-redirect-return-timeout",
+})
 MAX_HISTORY = 2000
 MAX_DAYS = 366
 MAX_RUNS = 96
@@ -86,6 +89,11 @@ def interval(source, record):
     base = source["minutes"]
     if ("candidate" in record and not store_metadata.unresolved_code(record["candidate"])) or record.get("failure_count") == 1:
         return 30
+    # A stalled public navigation can vary across collections. Give it
+    # another chance after 1, 2 and 4 hours before resuming the 6h cadence.
+    if source.get("legal_browser_primary") and record.get("failure") in TRANSIENT_LEGAL_REDIRECTS:
+        retry_minutes = {2: 60, 3: 120, 4: 240}
+        return min(base, retry_minutes.get(record.get("failure_count"), 360))
     if record.get("incident") and store_metadata.unresolved_failure_code(record.get("failure")):
         return min(base, 360)
     if record.get("failure_count", 0) >= 2:
@@ -168,6 +176,13 @@ def record_run(state, started, ended, counts, new_events, scheduled=True, trigge
     op["history"] = op["history"][-MAX_HISTORY:]
 
 
+def legal_current(row):
+    """Distinguish a recent successful check from a retained fingerprint."""
+    return bool(row["status"] == "observed" and row.get("legal_sha256")
+                and row.get("checked_at") and row["checked_at"] == row.get("last_success")
+                and not (row.get("overdue") or row.get("incident") or row.get("cooldown")))
+
+
 def report(state, sources, now):
     op = state.get("ops", blank())
     rows = []
@@ -198,12 +213,18 @@ def report(state, sources, now):
                      "candidate":bool(r.get("candidate")) and not bool(store_metadata.unresolved_code(r.get("candidate"))),
                      "catalog_reason":store_metadata.catalog_reason(r.get("failure")) if diagnostic else "",
                      "catalog_error":diagnostic or legacy or "","legal_sha256":b.get("document_sha256",""),"legal_blocks":len(b.get("blocks",[]))})
+        if diagnostic:
+            rows[-1]["catalog_repeated"] = r["failure"].endswith("-repeated")
         if s.get("store") == "appgallery" and s.get("scope") == "experimental-zone":
             row = rows[-1]
             row["listing"] = ""
             row["region_verified"] = False
             row["card_observed"] = bool(status == "experimental" and r.get("last_success")
                                         and b.get("listing") == "listed" and b.get("version"))
+            # A legacy card has no recorded flags. Failed probes may retain
+            # an older baseline, which must not describe the current response.
+            if row["card_observed"] and "appgallery" in b:
+                row["appgallery"] = b["appgallery"]
     coverage = {"total":len(rows),"attempted":sum(bool(r["checked_at"]) for r in rows),
                 "verified":sum(r["status"]=="observed" and bool(r["last_success"]) for r in rows),
                 "unobserved":summary["unobserved"]}
@@ -220,7 +241,7 @@ def report(state, sources, now):
             q[key] += row[key]
     legal_rows = [r for r in rows if r["group"] == "legal"]
     legal_coverage = {"total":len(legal_rows), "confirmed":sum(bool(r["legal_sha256"]) for r in legal_rows),
-                      "currently_verified":sum(r["status"]=="observed" and bool(r["legal_sha256"]) for r in legal_rows),
+                      "currently_verified":sum(legal_current(r) for r in legal_rows),
                       "failed":sum(r["status"]=="error" for r in legal_rows)}
     today = dt.date.fromisoformat(utc_day(now))
     periods = {}

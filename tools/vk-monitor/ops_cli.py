@@ -125,11 +125,19 @@ HEALTH_REASON_RU = {
 def legal_problem(row):
     """Explain recorded evidence without guessing why VK redirected a request."""
     reason = row.get("failure", "")
+    if not reason and row.get("cooldown"):
+        return "Проверка отложена по запросу сервера."
+    if not reason and row.get("overdue"):
+        return "Проверка просрочена. Сохранённый эталон требует нового чтения."
     if not reason and row["status"] == "pending-confirmation":
         return ("Текст получен один раз; ожидается повторное совпадение."
                 + (" Инцидент пока не закрывается." if row.get("incident") else ""))
     if reason in {"legal-document-redirect", "legal-browser-document-redirect"}:
         return "Переход на другую страницу: текст нужного документа не подтверждён. Причина перенаправления не установлена."
+    if reason == "legal-browser-document-redirect-return-timeout":
+        return "Страница VK указала обратный адрес нужного документа, но браузер не вернулся к нему за время ожидания."
+    if reason == "legal-browser-document-redirect-timeout":
+        return "Браузер остался на промежуточной странице VK. Адрес документа не подтверждён."
     if reason == "legal-browser-challenge":
         return "Получена страница проверки доступа вместо документа."
     if reason in {"legal-document-unverifiable", "legal-browser-document-unverifiable"}:
@@ -171,15 +179,20 @@ def markdown(report, manifest, state_bytes):
     gallery = [row for row in report["sources"] if "card_observed" in row]
     if gallery:
         cards = sum(row["card_observed"] for row in gallery)
+        echoes = sum(bool(row.get("appgallery", {}).get("country_echo")) for row in gallery)
         lines += ["", "## Региональные запросы AppGallery", "",
                   f"Карточки с версией получены в {cards} из {len(gallery)} запросов. "
-                  "Региональная доступность не подтверждена.",
-                  "Страна в таблице задаёт параметр запроса. Для старых записей версия может относиться к предыдущему сбору.",
-                  "", "| Источник | Страна запроса | Версия в карточке | Последняя попытка (UTC) |",
-                  "|---|---|---|---|"]
+                  f"Совпадений страны в карточке со страной запроса — {echoes}.",
+                  "В таблице указаны исходные коды кнопки и совместимости. "
+                  "Эти коды и страна в карточке не подтверждают возможность установки. Прочерк означает отсутствие данных.",
+                  "", "| Источник | Запрос | Страна в карточке | Версия | btnDisable | nonAdaptType | Последняя попытка (UTC) |",
+                  "|---|---|---|---|---:|---:|---|"]
         for row in gallery:
             version = row["version"] if row["card_observed"] else "—"
-            lines.append(f"| {row['id']} | {row['region']} | {version} | {timestamp(row['checked_at'])} |")
+            info = row.get("appgallery", {})
+            lines.append(f"| {row['id']} | {row['region']} | {info.get('country_echo') or '—'} | "
+                         f"{version} | {info.get('btnDisable','—')} | {info.get('nonAdaptType','—')} | "
+                         f"{timestamp(row['checked_at'])} |")
     explanations = {
         "country-or-mcc-unsupported":"Каталог сообщает, что страна или мобильный код страны (MCC) не поддерживается.",
         "ambiguous-status":"Публикация приостановлена, прекращена или её статус неизвестен. Уточнить причину нельзя.",
@@ -188,17 +201,18 @@ def markdown(report, manifest, state_bytes):
     if samsung:
         lines += ["", "## Неподтверждённые карточки Galaxy Store", "",
                   "Ответ каталога не определяет возможность установки на конкретном устройстве.", "",
-                  "| Источник | Страна | Код | Ответ магазина |", "|---|---|---|---|"]
+                  "| Источник | Страна | Код | Совпадение при повторе | Ответ магазина |", "|---|---|---|---|---|"]
         for row in samsung:
             detail = explanations.get(row.get("catalog_reason"),"Однозначной причины нет.")
-            lines.append(f"| {row['id']} | {row['region']} | {row['catalog_error']} | {detail} |")
+            repeated = "Да" if row.get("catalog_repeated") else "Не подтверждено"
+            lines.append(f"| {row['id']} | {row['region']} | {row['catalog_error']} | {repeated} | {detail} |")
     coverage=report.get("legal_coverage",{})
     if coverage.get("total"):
         lines += ["","## Покрытие юридических документов","",
                   f"Подтверждены по последнему состоянию: {coverage['currently_verified']}/{coverage['total']}; ранее подтверждённые эталоны: {coverage['confirmed']}; ошибки проверки: {coverage['failed']}.",
                   "Сигнал активности мониторинга не означает, что все документы доступны."]
         review = [r for r in report["sources"] if r["group"] == "legal"
-                  and (r["status"] != "observed" or r.get("incident"))]
+                  and not ops.legal_current(r)]
         if review:
             lines += ["", "Неподтверждённые документы и открытые инциденты:", "",
                       "| Источник | Последняя попытка (UTC) | Текущий код | Что установлено |",

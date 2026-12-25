@@ -1,4 +1,5 @@
 """Render an ordinary public legal page with the runner's installed browser."""
+from contextlib import ExitStack, contextmanager
 import http.client
 import json
 import os
@@ -30,9 +31,12 @@ class IntermediateRouteTimeout(BrowserUnavailable):
 
 MUSIC_DOCUMENTS = {"music_license", "vkmusic_privacy"}
 VK_HOSTS = HOST_GROUPS[0]
+# A public browser check may finish by itself. Do not interact with it,
+# read its content, follow query parameters, or retry a persistent challenge.
+CHECK_PATHS = {"/challenge.html", "/challenge.php", "/captcha.php", "/captcha.html"}
 
 
-def music_route(url):
+def document_route(url):
     """Recognize only explicit document identifiers, not a generic legal page."""
     if url.netloc not in VK_HOSTS:
         return None
@@ -43,6 +47,8 @@ def music_route(url):
     if "lang" in query:
         if query.pop("lang") not in (["0"], ["ru"], ["ru_RU"]):
             return None
+    if path in {"/terms", "/privacy", "/terms/music"} and not query:
+        return path
     if path.startswith("/legal/") and path.removeprefix("/legal/") in MUSIC_DOCUMENTS and not query:
         return path.removeprefix("/legal/")
     if path == "/legal" and set(query) == {"act"} and len(query["act"]) == 1 and query["act"][0] in MUSIC_DOCUMENTS:
@@ -58,10 +64,14 @@ def same_document(expected, actual):
                 and a.password is None and b.password is None
                 and any(a.netloc in g and b.netloc in g for g in HOST_GROUPS)):
             return False
-        if a.path.rstrip("/") == b.path.rstrip("/") and a.query == b.query:
-            return True
-        first, second = music_route(a), music_route(b)
-        return first is not None and first == second
+        if a.netloc in VK_HOSTS:
+            # Fragments can contain client-side routes. Only ordinary anchors
+            # belong to the same legal page.
+            if not all(re.fullmatch(r"[a-zA-Z0-9._-]{0,80}", u.fragment) for u in (a, b)):
+                return False
+            first, second = document_route(a), document_route(b)
+            return first is not None and first == second
+        return a.path.rstrip("/") == b.path.rstrip("/") and a.query == b.query
     except (ValueError, TypeError, AttributeError):
         return False
 
@@ -76,7 +86,7 @@ def redirect_diagnostic(actual):
         host = url.netloc if any(url.netloc in g for g in HOST_GROUPS) else "other-host"
         path = url.path.rstrip("/") or "/"
         # Only public legal/entry routes, never arbitrary account paths.
-        allowed_path = PUBLIC_ROUTE.fullmatch(path) or path == "/"
+        allowed_path = PUBLIC_ROUTE.fullmatch(path) or path == "/" or path in CHECK_PATHS
         if not allowed_path:
             path = "other-path"
         query = parse_qs(url.query,keep_blank_values=True,max_num_fields=12)
@@ -145,9 +155,8 @@ def executable():
     raise BrowserUnavailable("legal-browser-unavailable")
 
 
-def render(url, extract, asynchronous=False):
-    if not same_document(url, url):
-        raise BrowserUnavailable("legal-browser-invalid-url")
+@contextmanager
+def driver_session(asynchronous):
     driver = executable()
     with tempfile.TemporaryDirectory(prefix="vk-legal-browser-") as temp:
         env = {k: v for k, v in os.environ.items()
@@ -177,10 +186,13 @@ def render(url, extract, asynchronous=False):
                 time.sleep(0.25)
             else:
                 raise BrowserUnavailable("legal-browser-start-timeout")
+            # Match the configured Russian document language on the five
+            # VK pages. Do not change the default VK ID browser profile.
+            prefs = {"intl.accept_languages": "ru-RU,ru"} if asynchronous else {}
             result = command(port, "POST", "/session", {"capabilities": {"alwaysMatch": {
                 "browserName": "chrome", "pageLoadStrategy": "none" if asynchronous else "eager",
                 "acceptInsecureCerts": False,
-                "goog:chromeOptions": {"args": ["--headless=new", "--disable-dev-shm-usage",
+                "goog:chromeOptions": {"prefs": prefs, "args": ["--headless=new", "--disable-dev-shm-usage",
                     "--no-first-run", "--no-default-browser-check",
                     "--lang=ru-RU", "--user-data-dir=" + str(Path(temp) / "profile")]}
             }}}, timeout=20)
@@ -189,7 +201,7 @@ def render(url, extract, asynchronous=False):
                 raise BrowserUnavailable("legal-browser-invalid-session")
             session = "/session/" + sid
             command(port, "POST", session + "/timeouts", {"pageLoad": 20000, "script": 5000})
-            return navigate(port, session, url, extract, asynchronous)
+            yield port, session
         finally:
             if session:
                 try:
@@ -208,6 +220,49 @@ def render(url, extract, asynchronous=False):
                 except ProcessLookupError:
                     pass
                 proc.wait(timeout=3)
+
+
+def render(url, extract, asynchronous=False):
+    if not same_document(url, url):
+        raise BrowserUnavailable("legal-browser-invalid-url")
+    with driver_session(asynchronous) as (port, session):
+        return navigate(port, session, url, extract, asynchronous)
+
+
+class DocumentBatch(ExitStack):
+    """Reuse an anonymous VK session only within this collection, after success."""
+
+    def __init__(self):
+        super().__init__()
+        self.driver = None
+
+    def render(self, url, extract, asynchronous=True):
+        if not same_document(url, url) or urlsplit(url).netloc not in VK_HOSTS or not asynchronous:
+            raise BrowserUnavailable("legal-browser-invalid-url")
+        if self.driver is None:
+            self.driver = self.enter_context(driver_session(True))
+        port, session = self.driver
+        try:
+            result = navigate(port, session, url, extract, True)
+        except BaseException:
+            self.close()
+            raise
+        # The next async navigation must never see the previous document.
+        # A failed reset discards the session, not a result already verified.
+        try:
+            command(port, "POST", session + "/url", {"url": "about:blank"}, timeout=3)
+            for _ in range(5):
+                if command(port, "GET", session + "/url", timeout=2) == "about:blank":
+                    return result
+                time.sleep(0.2)
+        except BrowserUnavailable:
+            pass
+        self.close()
+        return result
+
+    def __exit__(self, *exc):
+        self.driver = None
+        return super().__exit__(*exc)
 
 
 def navigate(port, session, url, extract, asynchronous):
@@ -233,14 +288,35 @@ def intermediate_vk_url(expected, actual):
         return False
 
 
+def intermediate_reason(expected, current):
+    """Classify a stalled return without navigating to or storing query values."""
+    try:
+        target = urlsplit(current)
+        if target.path.rstrip("/").lower() in CHECK_PATHS:
+            return "legal-browser-challenge"
+        params = parse_qs(target.query, keep_blank_values=True, max_num_fields=12)
+        values = params.get("redirect", [])
+        if len(values) == 1:
+            value = values[0]
+            if value.startswith("/") and not value.startswith("//"):
+                value = "https://" + target.netloc + value
+            if same_document(expected, value):
+                return "legal-browser-document-redirect-return-timeout"
+    except (ValueError, TypeError, AttributeError):
+        pass
+    return "legal-browser-document-redirect-timeout"
+
+
 def wait_document(port, session, url, extract, asynchronous=False):
     """Wait for legal content, not for incidental assets. No challenge handling."""
     deadline = time.monotonic() + (45 if asynchronous else 20)
     last = None
     waiting = False
+    last_diagnostic = None
+    timeout_reason = "legal-browser-document-redirect-timeout"
 
     def on_document():
-        nonlocal waiting
+        nonlocal waiting, timeout_reason
         current = command(port, "GET", session + "/url", timeout=5)
         if same_document(url, current):
             if waiting:
@@ -253,6 +329,7 @@ def wait_document(port, session, url, extract, asynchronous=False):
             if not waiting:
                 print("Legal browser: waiting for document route; " + redirect_diagnostic(current))
             waiting = True
+            timeout_reason = intermediate_reason(url, current)
             return False
         print("Legal browser redirect: " + redirect_diagnostic(current))
         raise BrowserUnavailable("legal-browser-document-redirect")
@@ -280,7 +357,15 @@ def wait_document(port, session, url, extract, asynchronous=False):
             reason = getattr(exc, "reason", "invalid")
             if reason not in {"short","structure","identity","service-identity","privacy-identity","oversized","challenge"}:
                 reason = "invalid"
-            print(f"Legal browser content: reason={reason}; chars={getattr(exc, 'characters', 0)}; blocks={getattr(exc, 'block_count', 0)}")
+            diagnostic = (reason, getattr(exc, "characters", 0), getattr(exc, "block_count", 0))
+            if diagnostic != last_diagnostic:
+                print(f"Legal browser content: reason={reason}; chars={diagnostic[1]}; blocks={diagnostic[2]}")
+                if reason == "short" and not diagnostic[1]:
+                    # Structural counts only, never raw page text, attributes or URLs.
+                    print(f"Legal browser empty document: size={len(html)}; "
+                          f"bodies={html.count('<body')}; frames={html.count('<iframe')}; "
+                          f"scripts={html.count('<script')}; main={html.count('<main')}")
+                last_diagnostic = diagnostic
             if reason == "challenge":
                 raise BrowserUnavailable("legal-browser-challenge") from None
             last = None
@@ -295,11 +380,14 @@ def wait_document(port, session, url, extract, asynchronous=False):
         time.sleep(2)
     if waiting:
         print("Legal browser: document route did not return within the polling window")
-        raise IntermediateRouteTimeout("legal-browser-document-redirect")
+        if timeout_reason == "legal-browser-challenge":
+            raise BrowserUnavailable(timeout_reason)
+        raise IntermediateRouteTimeout(timeout_reason)
     raise BrowserUnavailable("legal-browser-document-unverifiable")
 
 
-def render_with_alternate(url, extract, alternatives):
+def render_with_alternate(url, extract, alternatives, browser=None):
+    render_page = browser.render if browser is not None else render
     # Reject an invalid configuration before starting a browser.
     if len(alternatives) > 1 or any(not same_document(url, u) or u == url for u in alternatives):
         raise BrowserUnavailable("legal-browser-invalid-alternate")
@@ -307,7 +395,7 @@ def render_with_alternate(url, extract, alternatives):
         try:
             if index:
                 print("Legal browser: trying configured same-document official host")
-            return render(candidate, extract, asynchronous=True)
+            return render_page(candidate, extract, asynchronous=True)
         except BrowserUnavailable as exc:
             retryable = isinstance(exc, IntermediateRouteTimeout) or str(exc) in {
                 "legal-browser-document-unverifiable", "legal-browser-navigation-timeout",

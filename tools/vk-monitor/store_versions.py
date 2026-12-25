@@ -251,46 +251,56 @@ def huawei_version(body, package, listing_id, enrich=False, region=None):
         raise StoreUnavailable("store-listing-unavailable")
     matches = [item for item in huawei_detail_cards(data)
                if isinstance(item, dict) and item.get("appid") == listing_id
-               and item.get("package") == package and item.get("versionName") is not None]
-    if region and matches:
+               and item.get("package") == package]
+    if len(matches) != 1:
+        raise StoreUnavailable("store-listing-unverifiable")
+    card = matches[0]
+    result = {"version": version(card.get("versionName"))}
+    if enrich:
+        result.update(metadata.optional(card, metadata.HUAWEI))
+    if region:
         # Exact country fields on the target only. Neither request parameters
         # nor recommendations prove regional distribution.
-        echoes = [item[key] for item in matches for key in ("countryCode", "regionCode")
-                  if key in item]
+        echoes = [card[key] for key in ("countryCode", "regionCode") if key in card]
         if any(value != region for value in echoes):
             raise StoreUnavailable("store-region-unverified")
-        if len(matches) != 1:
-            raise StoreUnavailable("store-listing-unverifiable")
-        card = matches[0]
-        def flag(name):
-            value = card.get(name)
-            return value if type(value) is int and 0 <= value <= 99 else "unknown"
+        # Preserve only bounded detail-card fields. An echoed country confirms
+        # the response context, never the right to install or download an app.
+        info = {"country_echo": echoes[0] if echoes else ""}
+        for key in ("btnDisable", "nonAdaptType"):
+            value = card.get(key)
+            if type(value) is int and 0 <= value <= 99:
+                info[key] = value
+        result["appgallery"] = info
         print(f"AppGallery detail: package={package}; requested={region}; "
               f"country-echo={'match' if echoes else 'missing'}; "
-              f"btnDisable={flag('btnDisable')}; nonAdaptType={flag('nonAdaptType')}")
-    result = unique_version({version(item["versionName"]) for item in matches})
-    if enrich:
-        optional = [metadata.optional(item, metadata.HUAWEI) for item in matches]
-        for key in metadata.FIELDS:
-            values = {item[key] for item in optional if key in item}
-            if len(values) == 1:
-                result[key] = values.pop()
+              f"btnDisable={info.get('btnDisable','unknown')}; "
+              f"nonAdaptType={info.get('nonAdaptType','unknown')}")
     return result
 
 
-def samsung_version(body, package, enrich=False):
+def samsung_version(body, package, enrich=False, *, require_identity=False):
     data = decode(body)
     main = data.get("DetailMain") if isinstance(data, dict) else None
     if not isinstance(main, dict):
         raise StoreUnavailable("store-listing-unavailable")
+    # A cached/partial card in an error envelope is not a release.
+    for part in (data, main):
+        if part.get("errCode") not in (None, 0, "0", "0000", "") or part.get("errMsg"):
+            raise StoreUnavailable("store-listing-unverifiable")
+    identified = False
     for key in ("packageName", "guid"):
         if main.get(key) and main[key] != package:
             raise StoreUnavailable("store-package-mismatch")
+        identified = identified or main.get(key) == package
     deeplink = main.get("deeplinkUrl")
     if isinstance(deeplink, str) and "ProductDetail/" in deeplink:
         actual = deeplink.split("ProductDetail/", 1)[1].split("?", 1)[0].strip("/")
         if actual != package:
             raise StoreUnavailable("store-package-mismatch")
+        identified = identified or deeplink.partition("?")[0].rstrip("/") == "samsungapps://ProductDetail/" + package
+    if require_identity and not identified:
+        raise StoreUnavailable("store-listing-unverifiable")
     return {"version": version(main.get("contentBinaryVersion")), **(metadata.optional(main, metadata.SAMSUNG) if enrich else {})}
 
 
@@ -410,6 +420,33 @@ def galaxy_region(data, country, region=None):
     return accepted
 
 
+def galaxy_language_check(source, original_error):
+    """Recheck the same public catalog without the default Russian locale."""
+    package, country = source["package"], source["country_code"]
+    body = request(galaxy_url(package, country), {"Accept": "application/json", "Accept-Language": "en"})
+    data = decode(body)
+    galaxy_region(data, country, source.get("region"))
+    if not isinstance(data, dict):
+        raise StoreUnavailable("store-listing-unverifiable")
+    if any(data.get(key) not in (None, package) for key in ("packageName", "guid")):
+        raise StoreUnavailable("store-package-mismatch")
+    # Compare the complete normalized code, package-bearing message and
+    # country. Two matching denials are a diagnostic, never a listing.
+    if galaxy_error(data) == original_error:
+        return None
+    main = data.get("DetailMain")
+    # An unscoped/default listing cannot override an explicit catalog denial.
+    if not isinstance(main, dict) or not (data.get("countryCode") or main.get("countryCode")):
+        raise StoreUnavailable("store-region-unverified")
+    details = samsung_version(body, package, True, require_identity=True)
+    if details["version"] == "0":
+        raise StoreUnavailable("store-version-unavailable")
+    # Localized descriptions can differ between two reads of the same build.
+    details.pop("release_notes_sha256", None)
+    details.pop("developer_sha256", None)
+    return {"listing": "listed", **details}
+
+
 def galaxy_catalog(source):
     package = source["package"]
     country = source["country_code"]
@@ -437,6 +474,19 @@ def galaxy_catalog(source):
         prefix = phrases[code] + " (" + package.lower() + "/"
         if message.startswith(prefix) and re.fullmatch(r"[a-z0-9:/.-]{1,160}\)", message[len(prefix):]):
             result["catalog_reason"] = metadata.GALAXY_REASONS[code]
+            if net.RETRY_AT <= time.time():
+                try:
+                    listing = galaxy_language_check(source, error)
+                except StoreUnavailable:
+                    # Preserve the original diagnostic and any transport cooldown.
+                    print("Galaxy language check: unverified")
+                else:
+                    if listing is None:
+                        print("Galaxy language check: same catalog denial")
+                        result["catalog_repeated"] = True
+                        return result
+                    print("Galaxy language check: matching regional card")
+                    return listing
         return result
     explicit = {
         "not found", "no content", "app not found", "content not found",

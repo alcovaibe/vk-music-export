@@ -11,6 +11,7 @@ EXTERNAL = frozenset({
     "unexpected-response", "page-unverifiable", "github-rate-limited",
     "legal-document-unverifiable", "legal-document-redirect",
     "legal-browser-document-redirect", "legal-browser-document-unverifiable",
+    "legal-browser-document-redirect-timeout", "legal-browser-document-redirect-return-timeout",
     "legal-browser-challenge", "legal-browser-access-denied",
     "legal-browser-network", "legal-browser-navigation-timeout",
     "store-invalid-json", "store-version-unavailable", "store-listing-unverifiable",
@@ -38,6 +39,13 @@ def classify(source, snapshot=None, failure=None, deferred=False):
     if snapshot.get("listing") == "unresolved":
         return "unresolved", snapshot.get("catalog_reason","catalog-not-verified")
     if source.get("store") == "appgallery" and source.get("scope") == "experimental-zone":
+        if snapshot.get("listing") != "listed" or not snapshot.get("version"):
+            return "unverified", "store-listing-unverifiable"
+        echo = snapshot.get("appgallery", {}).get("country_echo")
+        if echo and echo != source.get("region"):
+            return "unverified", "store-region-unverified"
+        if echo:
+            return "experimental", "card-observed-country-match"
         return "experimental", "card-observed-region-unverified"
     if source.get("scope", "").startswith("experimental-"):
         return "experimental", "region-not-verified"
@@ -65,6 +73,8 @@ def publish(selected, outcomes):
         lines.append(f"| {name} | {status} | {safe or '-'} |")
         if status != "verified":
             annotation = "error" if status == "internal-error" else "warning"
+            if status == "experimental" and reason.startswith("card-observed-"):
+                annotation = "notice"
             print(f"::{annotation}::{name}: {status}; {safe}")
     lines += ["", "A successful CI probe means its execution completed without an internal error. "
               "Unverified sources are NOT successful observations. Use strict audit for complete coverage.", ""]

@@ -183,7 +183,7 @@ class LegalTests(unittest.TestCase):
     @patch("monitor.time.sleep")
     @patch("monitor.read_source")
     def test_retry_unverified_content(self,read,sleep):
-        read.side_effect=[b"<title>Login</title>",fixture()]
+        read.side_effect=[b"<title>Loading</title>",fixture()]
         self.assertTrue(legal.valid(monitor.observe_source(self.source)))
         self.assertEqual(read.call_count,2)
         sleep.assert_called_once_with(3)
@@ -199,7 +199,7 @@ class LegalTests(unittest.TestCase):
         docs = [s for s in monitor.load_config() if s.get("legal_browser_primary")][:2]
         other = next(s for s in monitor.load_config() if s["id"] == "vk-rules")
         snap = legal.extract(fixture(),"api-rules")
-        for budget, expected in [(60,[0,30,37]),(20,[0,7])]:
+        for budget, expected in [(100,[0,65,72]),(65,[0,7]),(20,[0,7])]:
             starts = []
             clock = [0]
             def advance(seconds):
@@ -215,11 +215,11 @@ class LegalTests(unittest.TestCase):
                 path = Path(tmp)/"state.json"
                 result = monitor.run(path,False,False,max_seconds=budget)
                 self.assertEqual(starts,expected)
-                self.assertEqual(result,budget==60)
+                self.assertEqual(result,budget==100)
                 state = state_store.load(path,[*docs,other])
                 self.assertIn(other["id"],state["sources"])
-                if budget==60:
-                    self.assertEqual(state["sources"][docs[1]["id"]]["checked_at"],1800000030)
+                if budget==100:
+                    self.assertEqual(state["sources"][docs[1]["id"]]["checked_at"],1800000065)
                 else:
                     self.assertNotIn(docs[1]["id"],state["sources"])
 
@@ -253,9 +253,10 @@ class LegalTests(unittest.TestCase):
 
     def test_no_browser_on_explicit_challenge(self):
         source={**self.source,"legal_browser":True,"url":"https://dev.vk.ru/ru/rules"}
-        with patch("monitor.read_source",return_value=b"<title>Just a moment</title>"), patch("monitor.time.sleep"), patch("legal_browser.render") as render:
+        with patch("monitor.read_source",return_value=b"<title>Just a moment</title>") as read, patch("monitor.time.sleep"), patch("legal_browser.render") as render:
             with self.assertRaises(monitor.Unavailable):
                 monitor.observe_source(source)
+            read.assert_called_once()
             render.assert_not_called()
 
     def test_browser_rejects_wrong_document_routes(self):
@@ -402,7 +403,8 @@ class LegalTests(unittest.TestCase):
         }
         for name, path in paths.items():
             source = configured[name]
-            self.assertEqual(source["url"], "https://vk.ru" + path)
+            host = "vk.com" if path in {"/terms/music", "/legal/vkmusic_privacy"} else "vk.ru"
+            self.assertEqual(source["url"], "https://" + host + path)
             self.assertEqual(source["legal_alternate_urls"], ["https://m.vk.ru" + path])
             self.assertTrue(legal_browser.same_document(source["url"], source["legal_alternate_urls"][0]))
 
@@ -461,7 +463,7 @@ class LegalTests(unittest.TestCase):
         docs={s["id"]:s for s in monitor.select_mode(monitor.load_config(),"legal")}
         terms=docs["vk-music-legal-terms"]
         license=docs["vk-music-legal-license"]
-        self.assertEqual(terms["url"],"https://vk.ru/terms/music")
+        self.assertEqual(terms["url"],"https://vk.com/terms/music")
         self.assertEqual(terms["legal_document"],"music-terms")
         self.assertFalse(legal_browser.same_document(license["url"],terms["url"]))
         body=fixture(title="Условия использования VK Музыка")

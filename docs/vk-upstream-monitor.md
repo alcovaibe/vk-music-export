@@ -6,7 +6,7 @@ Independent GitHub Actions public-signal monitoring. No APK modifications, user 
 
 The workflow starts at minute 13 and 43 UTC each hour. Source intervals are in [config.json](../tools/vk-monitor/config.json). Public signals: VK API unauthenticated error envelope (recognized denial codes 5 and 15; changes between them remain observable), login and VK ID edge reachability, relevant public schema files, SDK tags and public documentation/rules text fingerprints. SDK tags do not establish the version of the mobile app distributed by VK. HTML fingerprints can be noisy; access restrictions, bot challenges and timeouts are not proof that VK changed its protocol.
 
-First successful observation initializes a baseline. Two identical successive changed observations confirm a change; two consecutive failures (even with different error categories) open an availability incident. Pending observations are rechecked on the next scheduled run. An availability incident is closed automatically after a successful observation. Confirmed events have stable IDs. Production saves the pending queue before sending Telegram notifications. A crash after delivery but before the final save can cause a repeat notification.
+First successful observation initializes a baseline. Two identical successive changed observations confirm a change; two consecutive failures (even with different error categories) open an availability incident. Pending observations are rechecked on the next scheduled run. An availability incident normally closes after a successful observation. Legal recovery requires matching verified documents in two consecutive collections. Confirmed events have stable IDs. Production saves the pending queue before sending Telegram notifications. A crash after delivery but before the final save can cause a repeat notification.
 
 ## Private state and alerts
 
@@ -23,11 +23,11 @@ Optional public read-only dry run: `python3 tools/vk-monitor/monitor.py --state 
 
 ## Limitations and future extension
 
-The public API error check is not a full login or music contract test; public schema does not describe every internal method. The existing PublicDeviceAuthProbeTest remains a separate opt-in check and is not enabled automatically. Authenticated read-only contract tests require a separately agreed authorized test setup; never store user access tokens or account data in this public state branch. No Telegram bot is configured.
+The public API error check is not a full login or music contract test; public schema does not describe every internal method. The existing PublicDeviceAuthProbeTest remains a separate opt-in check and is not enabled automatically. Authenticated read-only contract tests require a separately agreed authorized test setup; never store user access tokens or account data in this public state branch. Production uses the private notification outbox described above. No bot token is passed to the probes.
 
 ## Official Android app releases
 
-Eight independent version checks are due every 60 minutes; pending changes are due for confirmation after 30 minutes. Actual execution depends on the automatic scheduler and batch capacity. Each observed change reports the previous and current version, including rollbacks; the first verified version is only a baseline. Each store has its own state and issue title.
+Eight independent version checks are due every 60 minutes; pending changes are due for confirmation after 30 minutes. Actual execution depends on the automatic scheduler and batch capacity. Each observed change reports the previous and current version, including rollbacks; the first verified version is only a baseline. Each store has its own observation and event history.
 
 | App | RuStore | AppGallery | Galaxy Store | Xiaomi GetApps |
 | --- | --- | --- | --- | --- |
@@ -88,7 +88,7 @@ Galaxy Store public error envelopes are checked for a matching country and compa
 
 Старое состояние, в котором `unresolved` уже попал в `baseline` или `candidate`, остаётся читаемым. Его прежнее `last_success` не показывается как достоверное время. При следующем неопределённом ответе это недостоверное время удаляется из записи; реальные эталоны, номера событий и существующие инциденты сохраняются. После первого подтверждённого результата диагностический старый эталон переинициализируется без события обновления/возврата приложения. Изменение реального эталона по-прежнему требует двух совпадающих последовательных наблюдений.
 
-Проверка страны применяется и к успешному `DetailMain`, и к конверту ошибки, и к положительному контролю. Противоречащие друг другу поля страны отклоняются. Для основного российского источника принимаются стандартные обозначения `RUS` / `RU`. Отсутствие поля страны не доказывает фактическую региональную доступность. Другие коды по-прежнему требуют контрольных запросов или дают ошибку; транспортные сбои, подмена package и неправильные конверты сохраняют прежнюю строгую обработку. Коды `9901/9904` не вызывают дополнительные контрольные запросы.
+Проверка страны применяется и к успешному `DetailMain`, и к конверту ошибки, и к положительному контролю. Противоречащие друг другу поля страны отклоняются. Для основного российского источника принимаются стандартные обозначения `RUS` / `RU`. Отсутствие поля страны не доказывает фактическую региональную доступность. Другие коды по-прежнему требуют контрольных запросов или дают ошибку; транспортные сбои, подмена package и неправильные конверты сохраняют прежнюю строгую обработку. Коды `9901/9904` не вызывают запросы других контрольных пакетов. Повтор с другим языком описан ниже.
 
 Две проверки 12 декабря 2026 года охватили 15 каталогов. В RU, BY, KZ и UA
 магазин вернул карточки обоих приложений. В AM, AZ, EE, GE, KG, LV, LT, MD,
@@ -237,17 +237,17 @@ Apple для VK Музыки (AM, AZ) был превышен на 60 минут
 Код резервного планировщика сопровождается отдельно.
 До этого продолжит действовать прежний интервал резервных запусков.
 
-Пять документов на vk.ru с параметром `legal_browser_primary` открываются
+Пять документов VK с параметром `legal_browser_primary` открываются
 сразу в Chrome по исходному публичному адресу. Для них перенаправление
 обычного HTTP-клиента раньше могло прервать проверку до запуска Chrome.
-Переход браузера на посторонний маршрут и страница проверки доступа
-по-прежнему завершают попытку без подтверждения. Для VK ID и правил API
+Переход на посторонний домен и незавершённая проверка доступа
+завершают попытку без подтверждения. Для VK ID и правил API
 сохраняется первоначальная HTTP-проверка. Для приёмки нужны фактические
 результаты по каждому документу и два совпадающих чтения для восстановления.
 
 ### Резервный адрес документа
 
-Монитор сначала открывает документ на `vk.ru`. При сетевой ошибке, тайм-ауте,
+Монитор открывает основной адрес из `config.json`. При сетевой ошибке, тайм-ауте,
 неподтверждённом тексте или затянувшемся переходе на неизвестный путь VK
 он один раз проверяет тот же путь на `m.vk.ru`. Для каждой попытки действует
 отдельное окно ожидания. При переходе на другой документ, известную страницу
@@ -257,8 +257,8 @@ Apple для VK Музыки (AM, AZ) был превышен на 60 минут
 
 ### Проверка адреса VK после загрузки страницы
 
-Между началами проверок пяти документов на vk.ru выдерживается минимум
-30 секунд с учётом времени, потраченного на другие источники. Если ожидание
+Между началами проверок пяти документов VK выдерживается минимум
+65 секунд с учётом времени, потраченного на другие источники. Если ожидание
 выйдет за пределы бюджета сбора, документ останется в очереди без фиктивной
 отметки о проверке. Для этих страниц Chrome начинает навигацию в режиме `none`,
 даёт странице три секунды на завершение переходов и проверяет готовность
@@ -269,7 +269,7 @@ Apple для VK Музыки (AM, AZ) был превышен на 60 минут
 только адрес, не читает промежуточную страницу и не открывает ссылки
 из параметров. Известные маршруты входа, капчи, других документов
 и сторонние домены сразу завершают проверку с ошибкой. Если переход
-затянулся, сохраняется ошибка `legal-browser-document-redirect`.
+затянулся, причина уточняется по последнему маршруту (см. ниже).
 Адрес проверяется до и после чтения. Переход сбрасывает серию снимков. Все пять страниц, включая
 политику конфиденциальности VK, должны дать два одинаковых снимка текста
 внутри одной попытки. Для восстановления инцидента нужны ещё и совпадающие
@@ -289,5 +289,140 @@ detailhiddencard по идентификатору, имени пакета и �
 получение карточки с версией. Поле region_verified остаётся ложным,
 а listing пустым. Старые наблюдения до повторного сбора отражают результат
 прежнего обработчика. В сводке версии таких карточек вынесены в отдельную
-таблицу. Формат state.json не меняется. Региональные запросы остаются
+таблицу. Региональные запросы остаются
 экспериментальными и не создают уведомлений о публикации или снятии приложения.
+
+
+## Диагностика перенаправлений и региональных витрин
+
+### Проверка всех восьми документов
+
+При полном аудите (`--mode legal --dry-run --force`) монитор ставит
+три документа VK Музыки первыми. Ранее они постоянно оказывались в конце
+серии из пяти открытий. При плановом сборе монитор меняет местами
+только обычные проверки из пяти браузерных страниц VK. Музыкальные
+документы получают первые свободные места в этой группе. Просроченные
+запросы, повторные проверки после первого сбоя, подтверждения и все
+остальные источники сохраняют позиции и интервалы. В полном аудите при
+паузе от сервера источник остаётся в общем
+числе документов. Запрос к нему пропускается, итог строгой проверки
+при семи удачных чтениях из восьми будет «7/8, пропущен один».
+Строгий аудит завершается с ошибкой при любой недостающей проверке.
+
+Сопоставлять запуски нужно на одном коммите. Сначала проверить строки
+`Legal coverage` обоих запусков. В каждом должны быть восемь проверенных
+источников без ошибок и пропусков. Затем для каждого ID сравнить
+`document-verified`, число блоков и SHA-256. Успехи разных запусков
+не складываются. Если отпечаток изменился, требуется проверка текста.
+В рабочем отчёте `currently_verified` не включает просроченные проверки,
+открытые инциденты и паузы сервера. Поле `confirmed` учитывает сохранённые
+эталоны, в том числе неактуальные. Новый текст, ожидающий подтверждения,
+не считается текущим эталоном.
+
+Основные адреса правил VK, политики VK и лицензии подписки используют
+`vk.ru`. Для пяти страниц с асинхронной загрузкой зафиксирован русский язык
+через настройку Chrome `intl.accept_languages`. Для VK ID сохранены настройки
+из основной ветки. При сравнении со старым эталоном возможен сигнал о смене
+текста из-за языка или оформления страницы. Перед выводами об изменении
+условий нужно проверить сам текст. Старые эталоны не сбрасываются.
+
+Для условий и политики VK Музыки используются адреса из
+[карточки RuStore](https://www.rustore.ru/catalog/app/com.uma.musicvk).
+Правило `music-privacy` требует признаков политики обработки данных
+и названия музыкального сервиса в заголовке или начальной части документа.
+Одной общей политики VK недостаточно. Для пустого документа браузер
+показывает в логе размер HTML и количество элементов body, iframe, script
+и main без текста, адресов и значений атрибутов.
+
+### VK и история инцидентов
+
+В ходе проверки PR #180 при прежнем интервале в 30 секунд три страницы
+VK Музыки оставались на `/challenge.html`. Минимальный интервал между
+началами проверок увеличен до 65 секунд, чтобы снизить частоту обращений.
+Ни интервал, ни смена домена не гарантируют доступ к документам.
+
+Пять страниц VK могут использовать одну временную сессию в рамках
+одного сбора. После успешного чтения браузер открывает `about:blank`
+и подтверждает сброс страницы. Любая ошибка чтения или сброса уничтожает
+сессию. Профиль не сохраняется между запусками. VK ID обрабатывается отдельно.
+
+На коммите `195e0446` получены [8/8](https://github.com/alcovaibe/vk-music-export/actions/runs/51862609463/job/160340943219)
+и [3/8](https://github.com/alcovaibe/vk-music-export/actions/runs/51862609463/job/160342769563).
+Во втором случае проверка браузера возникла уже при первой навигации.
+Отдельные профили Chrome и пять адресов на `vk.com` на коммите `8fbf5cdc`
+дали [3/8](https://github.com/alcovaibe/vk-music-export/actions/runs/51863953679/job/160345221009)
+и [3/8](https://github.com/alcovaibe/vk-music-export/actions/runs/51863953679/job/160347329794).
+Проверку доступа нельзя считать прочитанным документом. Для стабильной
+работы необходимо, чтобы VK допускал чтение с площадки мониторинга.
+
+К точному пути каждого из пяти документов можно добавить один русский
+параметр `lang=0`, `lang=ru` или `lang=ru_RU`. Разрешены обычные якоря
+разделов. Лицензия и условия использования музыки остаются разными
+документами. Монитор никогда не открывает значение `redirect` и не принимает
+его за текст документа. Если промежуточный адрес VK содержит единственную
+ссылку возврата на нужный документ, а браузер не вернулся, результатом
+будет `legal-browser-document-redirect-return-timeout`. Для других зависших
+переходов внутри VK используется `legal-browser-document-redirect-timeout`.
+В обоих случаях содержимое промежуточной страницы не читается. После
+первого сбоя повтор назначается через 30 минут. Для этих двух таймаутов
+после второго, третьего и четвёртого сбоев планируются интервалы 1, 2 и
+4 часа, далее 6 часов. Приоритет имеют паузы сервера и бюджет сбора.
+Если впервые удалось уточнить старую общую ошибку перенаправления в
+уже открытом инциденте как таймаут, очередная проверка назначается через
+час. После этого смена одного кода таймаута на другой не обнуляет счётчик.
+Для авторизации, капчи и чужого документа ускоренных повторов нет.
+При переходе на `/challenge.html`, `/challenge.php`, `/captcha.php` или
+`/captcha.html` монитор только ждёт автоматического возврата. Если ожидание
+истекло, записывается `legal-browser-challenge` без попытки на другом хосте.
+
+После перехода на приватную очередь в PR #174 рабочий процесс больше не
+записывает GitHub Issues. Старые задачи отражают исторические события.
+В `status.json` поле `incident` хранит начальную ошибку, а `failure` —
+последнюю. Для открытого инцидента `report.json` передаёт боту текущую
+ошибку либо `pending-confirmation` после первого успешного чтения.
+Новый инцидент и подтверждённое восстановление отправляются в приватную
+очередь. Публичные задачи автоматически не закрываются.
+
+### Galaxy Store
+
+При коде 9901 или 9904 с ожидаемой фразой, пакетом и страной монитор один
+раз повторяет запрос той же карточки с `Accept-Language: en` вместо русского.
+Пакет и `cntyCd` не меняются. Действуют обычные ограничения сетевых
+повторов и паузы сервера. Для успеха нужны явное подтверждение страны,
+идентификатор пакета в DetailMain и корректная версия. Противоречащие
+поля или карточка внутри ответа об ошибке не подтверждают версию.
+Локализованные хеши описания и разработчика из повтора не сравниваются.
+Если подтвердить карточку не удалось, сохраняется исходная причина
+`unresolved`. Если совпали страна, код и нормализованное сообщение с
+пакетом в обоих ответах, в поле `failure` добавляется суффикс `-repeated`.
+Поле `catalog_repeated` в отчёте показывает совпадение. Этот признак
+не меняет время последнего успешного чтения или эталон версии.
+Региональные ограничения магазина могут оставаться в силе.
+
+### AppGallery
+
+Для `experimental-zone` проверяется единственная карточка с точным
+совпадением пакета и ID. В снимке версии допускается необязательный объект
+`appgallery`. Поле `country_echo` содержит код страны из карточки либо пустую
+строку. Поля `btnDisable` и `nonAdaptType` сохраняются только для целых
+чисел 0–99. Поля рекомендаций игнорируются. При ошибке сохраняется
+последняя успешная карточка, но её флаги не выдаются за свежие данные.
+В CI полученная экспериментальная карточка даёт notice, ошибка — warning.
+Версия в карточке, страна ответа и доступность установки различаются.
+
+Прежние снимки читаются без миграции. Перед откатом на прежний валидатор
+нужно сохранить резервную копию архива, в рабочей копии удалить только
+поле `appgallery` в `baseline` и `candidate` региональных источников
+AppGallery, проверить состояние прежним валидатором и пересобрать отчёты.
+Для восстановления из более новых резервных копий под старым кодом
+потребуется та же конвертация. Использовать штатную условную запись по ETag.
+
+### Проверка
+
+Из корня репозитория запустить `python3 -m unittest discover -s tools/vk-monitor`.
+Для проверки на публичных страницах использовать PR-задания
+`legal-live-probe`, `store-live-probe` и четыре `regional-live-probe`.
+Итог по документам виден в строке `Legal coverage`, результат повторов
+Samsung — в `Galaxy language check`, страна и флаги Huawei — в
+`AppGallery detail`. Зелёное завершение CI подтверждает исправность
+выполнения, а фактическое покрытие определяется по отчёту.

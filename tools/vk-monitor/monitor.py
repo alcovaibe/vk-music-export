@@ -25,6 +25,9 @@ from http.client import HTTPException
 
 ROOT = Path(__file__).parent
 LIMIT = 8 * 1024 * 1024
+# Space public VK navigations by more than a minute, including the time
+# spent on other sources. Keep the existing soft deadline and cooldowns.
+VK_DOCUMENT_SPACING = 65
 PREFIX = "[VK Monitor]"
 SCHEMA_DIRS = {"audio", "catalog", "auth", "users", "friends"}
 SHA = re.compile(r"[a-f0-9]{40}\Z")
@@ -256,6 +259,13 @@ def transition(previous, snapshot, failure, now, source=None):
     if failure:
         state.pop("candidate", None)
         count = previous.get("failure_count", 0) + 1
+        # The old generic redirect could already have a long failure streak.
+        # Start the bounded timeout retry schedule once, without re-opening
+        # or resolving the existing incident.
+        if (source and source.get("legal_browser_primary") and previous.get("incident")
+                and previous.get("failure") == "legal-browser-document-redirect"
+                and failure in operations.TRANSIENT_LEGAL_REDIRECTS):
+            count = 2
         state.update(failure=failure, failure_count=count)
         if count >= 2 and not previous.get("incident"):
             state["incident"] = failure
@@ -442,12 +452,35 @@ def select_mode(sources, mode, target=""):
     return result
 
 
-def render_legal(source):
+def order_legal_probes(selected, records, now):
+    """Give music pages a turn first within ordinary VK document slots.
+
+    Leave other work, confirmation requests and overdue sources in place.
+    Keep the order within each service so an older observation stays first.
+    """
+    slots = []
+    for index, source in enumerate(selected):
+        if not source.get("legal_browser_primary"):
+            continue
+        record = records.get(source["id"], {})
+        checked = record.get("checked_at")
+        if (record.get("candidate") or record.get("failure_count") == 1
+                or (checked and now > checked + operations.interval(source, record)*60 + 3600)):
+            continue
+        slots.append(index)
+    ordered = sorted((selected[i] for i in slots),
+                     key=lambda s: not s["id"].startswith("vk-music-"))
+    for index, source in zip(slots, ordered):
+        selected[index] = source
+
+
+def render_legal(source, browser=None):
     print(f"{source['id']}: rendering public page with installed browser")
     try:
         extract = lambda body: legal_documents.extract(body,source["legal_document"])
         if source.get("legal_browser_async"):
-            result = legal_browser.render_with_alternate(source["url"], extract, source.get("legal_alternate_urls", []))
+            result = legal_browser.render_with_alternate(
+                source["url"], extract, source.get("legal_alternate_urls", []), browser)
         else:
             result = legal_browser.render(source["url"], extract)
         print(f"{source['id']}: rendered document verified")
@@ -457,9 +490,9 @@ def render_legal(source):
         raise Unavailable(str(browser_error)) from None
 
 
-def observe_source(source):
+def observe_source(source, browser=None):
     if source["kind"] == "legal" and source.get("legal_browser_primary"):
-        return render_legal(source)
+        return render_legal(source, browser)
     if source["kind"] == "store":
         return store_versions.fetch_version(source)
     if source["kind"] == "store_catalog":
@@ -472,6 +505,8 @@ def observe_source(source):
         except Unavailable as exc:
             if (source["kind"],str(exc)) not in {("html","page-unverifiable"),("legal","legal-document-unverifiable")}:
                 raise
+            if getattr(exc, "legal_reason", "") == "challenge":
+                raise
             if not attempt:
                 print(f"{source['id']}: HTML validation failed; retrying once")
                 time.sleep(3)
@@ -481,7 +516,7 @@ def observe_source(source):
             return render_legal(source)
 
 
-def run(state_path, force, dry_run, stores_only=False, core_only=False, regional_shard=None, regional_budget=None, world_shard=None, world_budget=None, mode="scheduled", target="", ci_probe=False, trigger=None, max_seconds=None):
+def run(state_path, force, dry_run, stores_only=False, core_only=False, regional_shard=None, regional_budget=None, world_shard=None, world_budget=None, mode="scheduled", target="", ci_probe=False, trigger=None, max_seconds=None, browser=None):
     if max_seconds is not None and (type(max_seconds) is not int or not 1 <= max_seconds <= 1200 or force or dry_run or mode != "scheduled"):
         raise ValueError("Time budget requires a normal automatic collection and 1..1200 seconds")
     deadline = time.monotonic()+max_seconds if max_seconds is not None else None
@@ -495,8 +530,15 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
     selected = select_sources(sources, state, force, core_only, regional_shard, regional_budget, world_shard, world_budget)
     if mode != "scheduled":
         selected = select_mode(sources, mode, target)
-        # Even manual all/store runs are bounded, oldest first; no forced 622-request burst.
-        selected = operations.choose(selected, state["sources"], 36, started, force)
+        if mode == "legal" and force and dry_run:
+            # Count every registered document. The due check in the loop
+            # below still honours server pauses and reports skipped sources.
+            selected.sort(key=lambda s: (not s["id"].startswith("vk-music-"), s["id"]))
+        else:
+            # Bound manual runs without changing scheduled priorities.
+            selected = operations.choose(selected, state["sources"], 36, started, force)
+    if not dry_run and mode in {"scheduled", "legal"}:
+        order_legal_probes(selected, state["sources"], started)
     internal_failure = False
     outcomes = {}
     if stores_only:
@@ -536,13 +578,16 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
                 if deadline is not None and time.monotonic() >= deadline:
                     all_available = False
                     break
-            next_vk_document = time.monotonic() + 30
+            next_vk_document = time.monotonic() + VK_DOCUMENT_SPACING
             now = int(time.time())
         counts["probes"] += 1
         checked += 1
         net.RETRY_AT = 0
         try:
-            snapshot = observe_source(source)
+            if browser is not None and source.get("legal_browser_primary"):
+                snapshot = observe_source(source, browser)
+            else:
+                snapshot = observe_source(source)
             state_store.snapshot(snapshot, source["kind"])
             failure = None
         except (Unavailable, store_versions.StoreUnavailable) as exc:
@@ -575,18 +620,17 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
         # availability incidents or claims based on an undocumented selector.
         if source.get("scope", "").startswith("experimental-") and not (source.get("store") == "galaxy-store" and store_metadata.unresolved_code(snapshot)):
             print(f"{name}: experimental {failure or (snapshot.get('listing', 'observed') if snapshot else 'unknown')}; no region assertion")
-            if source.get("store") == "galaxy-store":
-                observed_record = {**previous,"checked_at":now}
-                observed_record.pop("candidate",None)
-                observed_record.pop("failure_count",None)
-                if failure:
-                    observed_record["failure"] = failure
-                else:
-                    observed_record.update(last_success=now,baseline=snapshot)
-                    observed_record.pop("failure",None)
-                state["sources"][name] = observed_record
+            # Keep the last genuine card on a transient error. The report
+            # exposes current flags only on a successful observation.
+            observed_record = {**previous, "checked_at": now}
+            for field in ("candidate", "failure_count", "retry_at"):
+                observed_record.pop(field, None)
+            if failure:
+                observed_record["failure"] = failure
             else:
-                state["sources"][name] = {"checked_at": now, **({"failure": failure} if failure else {"last_success": now, "baseline": snapshot})}
+                observed_record.update(last_success=now, baseline=snapshot)
+                observed_record.pop("failure", None)
+            state["sources"][name] = observed_record
             if net.RETRY_AT > now:
                 state["sources"][name]["retry_at"] = net.RETRY_AT
             continue
@@ -754,6 +798,7 @@ if __name__ == "__main__":
             cli.error("--regional-shard requires --dry-run")
         if args.world_shard is not None and (not args.dry_run or args.core_only or args.regional_shard is not None):
             cli.error("--world-shard requires an exclusive dry run")
-        available = run(args.state, args.force, args.dry_run, args.stores_only, args.core_only, args.regional_shard, args.regional_budget, args.world_shard, args.world_budget, args.mode, args.target, args.ci_probe, args.trigger,args.max_seconds)
+        with legal_browser.DocumentBatch() as browser:
+            available = run(args.state, args.force, args.dry_run, args.stores_only, args.core_only, args.regional_shard, args.regional_budget, args.world_shard, args.world_budget, args.mode, args.target, args.ci_probe, args.trigger, args.max_seconds, browser=browser)
         if args.require_all and not available:
             raise SystemExit("One or more public sources could not be verified")

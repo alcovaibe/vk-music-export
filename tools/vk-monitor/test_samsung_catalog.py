@@ -29,6 +29,63 @@ def unknown(code="9901", text="unverified public response"):
 
 
 class SamsungCatalogTests(unittest.TestCase):
+    def test_same_catalog_language_check_requires_positive_evidence(self):
+        for code, phrase in (
+            ("9901", "this content is suspended or terminated or unknown status"),
+            ("9904", "this country or mcc is not supported by this content"),
+        ):
+            denied = json.dumps({"countryCode": "EST", "errCode": code,
+                                 "errMsg": phrase + " (com.vkontakte.android/123/L)"})
+            card = {"countryCode": "EE", "guid": "com.vkontakte.android",
+                    "contentBinaryVersion": "10.1", "contentBinaryVersionCode": 101,
+                    "contentNewFeatures": "English changes", "sellerName": "English seller"}
+            with self.subTest(code=code), patch("store_versions.net.RETRY_AT", 0), patch(
+                    "store_versions.request", side_effect=[denied, json.dumps({"DetailMain": card})]) as get:
+                listing = store_versions.fetch_catalog(source())
+            self.assertEqual(listing, {"listing": "listed", "version": "10.1", "version_code": 101})
+            first, second = get.call_args_list
+            self.assertEqual(first.args[0], second.args[0])
+            self.assertTrue(second.args[0].endswith("/com.vkontakte.android?cntyCd=EST"))
+            self.assertEqual(second.args[1]["Accept-Language"], "en")
+
+    def test_language_check_preserves_denial_when_evidence_is_incomplete(self):
+        denied = json.dumps({"countryCode": "EST", "errCode": "9904",
+                             "errMsg": "this country or mcc is not supported by this content "
+                                       "(com.vkontakte.android/1/N)"})
+        card = {"guid": "com.vkontakte.android", "contentBinaryVersion": "10.1"}
+        for reply in (
+            denied, "not json", "null", "[]", store_versions.StoreUnavailable("http-429"),
+            denied.replace("EST", "LAT"), denied.replace("com.vkontakte.android", "other"),
+            json.dumps({"DetailMain": card}),
+            json.dumps({"countryCode": "RUS", "DetailMain": card}),
+            json.dumps({"countryCode": "EST", "DetailMain": dict(card, countryCode="RU")}),
+            json.dumps({"countryCode": "EST", "DetailMain": dict(card, packageName="wrong")}),
+            json.dumps({"countryCode": "EST", "packageName": "wrong", "DetailMain": card}),
+            json.dumps({"countryCode": "EST", "DetailMain": {"contentBinaryVersion": "10.1"}}),
+            json.dumps({"countryCode": "EST", "DetailMain": dict(card, contentBinaryVersion=None)}),
+            json.dumps({"countryCode": "EST", "DetailMain": dict(card, contentBinaryVersion="0")}),
+            json.dumps({"countryCode": "EST", "errCode": 9904, "DetailMain": card}),
+        ):
+            with self.subTest(reply=reply), patch("store_versions.net.RETRY_AT", 0), patch(
+                    "store_versions.request", side_effect=[denied, reply]) as get:
+                observed = store_versions.fetch_catalog(source())
+                self.assertEqual(get.call_count, 2)
+                self.assertEqual(observed.get("catalog_repeated", False), reply == denied)
+                self.assertEqual(observed["catalog_reason"], "country-or-mcc-unsupported")
+                self.assertEqual(observed["listing"], "unresolved")
+                self.assertNotIn("version", observed)
+        with patch("store_versions.net.RETRY_AT", 2**53-1), patch(
+                "store_versions.request", return_value=denied) as get:
+            self.assertEqual(store_versions.fetch_catalog(source())["listing"], "unresolved")
+            get.assert_called_once()
+
+    def test_error_envelope_with_stale_detail_is_not_a_release(self):
+        body = json.dumps({"countryCode": "EST", "errCode": 9901,
+                           "DetailMain": {"guid": "com.vkontakte.android", "contentBinaryVersion": "10.1"}})
+        with patch("store_versions.request", return_value=body), self.assertRaisesRegex(
+                store_versions.StoreUnavailable, "store-listing-unverifiable"):
+            store_versions.fetch_catalog(source())
+
     def test_store_evidence_preserved_in_report_without_raw_message(self):
         for code, phrase, reason, label in (
             ("9904","this country or mcc is not supported by this content","country-or-mcc-unsupported","MCC"),
@@ -50,9 +107,11 @@ class SamsungCatalogTests(unittest.TestCase):
                 state_store.validate(state,[s])
                 report = operations.report(state,[s],NOW)
                 self.assertEqual(report["sources"][0]["catalog_reason"],reason)
+                self.assertTrue(report["sources"][0]["catalog_repeated"])
                 self.assertEqual(report["coverage"]["verified"],0)
                 dashboard = ops_cli.markdown(report,{},0).decode()
                 self.assertIn(label,dashboard)
+                self.assertIn("| Да |",dashboard)
                 self.assertNotIn("123456789",str(dashboard)+str(state)+str(snap))
 
     def test_denial_requires_matching_package_code_and_phrase(self):
