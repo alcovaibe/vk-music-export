@@ -483,6 +483,8 @@ def observe_source(source, browser=None):
         except Unavailable as exc:
             if (source["kind"],str(exc)) not in {("html","page-unverifiable"),("legal","legal-document-unverifiable")}:
                 raise
+            if getattr(exc, "legal_reason", "") == "challenge":
+                raise
             if not attempt:
                 print(f"{source['id']}: HTML validation failed; retrying once")
                 time.sleep(3)
@@ -506,8 +508,13 @@ def run(state_path, force, dry_run, stores_only=False, core_only=False, regional
     selected = select_sources(sources, state, force, core_only, regional_shard, regional_budget, world_shard, world_budget)
     if mode != "scheduled":
         selected = select_mode(sources, mode, target)
-        # Even manual all/store runs are bounded, oldest first; no forced 622-request burst.
-        selected = operations.choose(selected, state["sources"], 36, started, force)
+        if mode == "legal" and force and dry_run:
+            # Count every registered document. The due check in the loop
+            # below still honours server pauses and reports skipped sources.
+            selected.sort(key=lambda s: (not s["id"].startswith("vk-music-"), s["id"]))
+        else:
+            # Bound manual runs without changing scheduled priorities.
+            selected = operations.choose(selected, state["sources"], 36, started, force)
     internal_failure = False
     outcomes = {}
     if stores_only:

@@ -186,10 +186,13 @@ def driver_session(asynchronous):
                 time.sleep(0.25)
             else:
                 raise BrowserUnavailable("legal-browser-start-timeout")
+            # Match the configured Russian document language on the five
+            # VK pages. Do not change the default VK ID browser profile.
+            prefs = {"intl.accept_languages": "ru-RU,ru"} if asynchronous else {}
             result = command(port, "POST", "/session", {"capabilities": {"alwaysMatch": {
                 "browserName": "chrome", "pageLoadStrategy": "none" if asynchronous else "eager",
                 "acceptInsecureCerts": False,
-                "goog:chromeOptions": {"args": ["--headless=new", "--disable-dev-shm-usage",
+                "goog:chromeOptions": {"prefs": prefs, "args": ["--headless=new", "--disable-dev-shm-usage",
                     "--no-first-run", "--no-default-browser-check",
                     "--lang=ru-RU", "--user-data-dir=" + str(Path(temp) / "profile")]}
             }}}, timeout=20)
@@ -309,6 +312,7 @@ def wait_document(port, session, url, extract, asynchronous=False):
     deadline = time.monotonic() + (45 if asynchronous else 20)
     last = None
     waiting = False
+    last_diagnostic = None
     timeout_reason = "legal-browser-document-redirect-timeout"
 
     def on_document():
@@ -353,7 +357,15 @@ def wait_document(port, session, url, extract, asynchronous=False):
             reason = getattr(exc, "reason", "invalid")
             if reason not in {"short","structure","identity","service-identity","privacy-identity","oversized","challenge"}:
                 reason = "invalid"
-            print(f"Legal browser content: reason={reason}; chars={getattr(exc, 'characters', 0)}; blocks={getattr(exc, 'block_count', 0)}")
+            diagnostic = (reason, getattr(exc, "characters", 0), getattr(exc, "block_count", 0))
+            if diagnostic != last_diagnostic:
+                print(f"Legal browser content: reason={reason}; chars={diagnostic[1]}; blocks={diagnostic[2]}")
+                if reason == "short" and not diagnostic[1]:
+                    # Structural counts only, never raw page text, attributes or URLs.
+                    print(f"Legal browser empty document: size={len(html)}; "
+                          f"bodies={html.count('<body')}; frames={html.count('<iframe')}; "
+                          f"scripts={html.count('<script')}; main={html.count('<main')}")
+                last_diagnostic = diagnostic
             if reason == "challenge":
                 raise BrowserUnavailable("legal-browser-challenge") from None
             last = None

@@ -132,3 +132,36 @@ class NavigationTests(unittest.TestCase):
             self.assertEqual(record["incident"], old)
             self.assertEqual(record["failure_count"], n)
             self.assertEqual(operations.interval(source, record), min(360, 60 * 2**(n-2)))
+
+    def test_music_privacy_requires_both_service_and_privacy(self):
+        doc = next(d for d in self.docs if d["id"] == "vk-music-legal-privacy")
+        for title in ("Политика конфиденциальности VK Музыки", "VK Music Privacy Policy"):
+            body = fixture(title, "Обработка персональных данных пользователей")
+            self.assertTrue(monitor.normalize("legal", body, doc))
+        for title, clause in (
+            ("Политика конфиденциальности VK", "Обработка персональных данных"),
+            ("Политика конфиденциальности VK Музыки", "Описание функций"),
+            ("Условия использования VK Музыки", "Обработка персональных данных"),
+        ):
+            with self.assertRaises(monitor.Unavailable):
+                monitor.normalize("legal", fixture(title, clause), doc)
+
+    def test_audit_cannot_hide_a_deferred_document(self):
+        sources = monitor.load_config()
+        skip = self.docs[0]["id"]
+        snapshot = monitor.normalize("legal", fixture(), {"legal_document": "api-rules"})
+        state = {"version":1, "sources":{skip: {"retry_at":2**40}}, "pending":[]}
+        with tempfile.TemporaryDirectory() as tmp, patch("monitor.time.sleep"), \
+                patch("monitor.observe_source",return_value=snapshot) as observe, \
+                patch("probe_report.publish") as report, patch("builtins.print") as log:
+            path = Path(tmp)/"s"
+            monitor.state_store.save(path, state, sources)
+            original = path.read_bytes()
+            for probe in (False, True):
+                observe.reset_mock()
+                self.assertFalse(monitor.run(path, True, True, mode="legal", ci_probe=probe))
+                self.assertEqual(observe.call_count,7)
+                self.assertNotIn(skip, [c.args[0]["id"] for c in observe.call_args_list])
+                log.assert_any_call("Legal coverage: 7/8 verified; 0 failed; 1 skipped")
+            self.assertEqual(report.call_args.args[1][skip], ("deferred", "server-cooldown"))
+            self.assertEqual(path.read_bytes(), original)
