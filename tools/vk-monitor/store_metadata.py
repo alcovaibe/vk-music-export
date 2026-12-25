@@ -26,12 +26,15 @@ GALAXY_REASONS = {"9901": "ambiguous-status", "9904": "country-or-mcc-unsupporte
 def catalog_failure(snapshot):
     code = snapshot["catalog_error"]
     suffix = "-" + snapshot["catalog_reason"] if "catalog_reason" in snapshot else ""
+    if snapshot.get("catalog_repeated"):
+        suffix += "-repeated"
     return CATALOG_UNRESOLVED_PREFIX + code + suffix
 
 
 def catalog_reason(failure):
     for code, reason in GALAXY_REASONS.items():
-        if failure == CATALOG_UNRESOLVED_PREFIX + code + "-" + reason:
+        key = CATALOG_UNRESOLVED_PREFIX + code + "-" + reason
+        if failure in (key, key + "-repeated"):
             return reason
     return ""
 
@@ -122,7 +125,8 @@ def valid_snapshot(value, catalog=False):
         return False
     if catalog:
         if value.get("listing") == "unresolved":
-            return (set(value) - {"catalog_reason"} == {"listing", "catalog_error", "catalog_message_sha256"}
+            return (set(value) - {"catalog_reason", "catalog_repeated"} == {"listing", "catalog_error", "catalog_message_sha256"}
+                    and ("catalog_repeated" not in value or (value["catalog_repeated"] is True and "catalog_reason" in value))
                     and ("catalog_reason" not in value or (isinstance(value["catalog_error"], str)
                          and value["catalog_reason"] == GALAXY_REASONS.get(value["catalog_error"])))
                     and value["catalog_error"] in CATALOG_UNRESOLVED_CODES

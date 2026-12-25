@@ -107,3 +107,28 @@ class NavigationTests(unittest.TestCase):
             with self.assertRaises(browser.BrowserUnavailable):
                 batch.render("https://id.vk.com/terms", self.fail)
             self.assertEqual(log.count("start"), 2)
+
+    def test_persistent_browser_check_does_not_trigger_another_host(self):
+        doc = self.docs[0]
+        address = "https://vk.ru/challenge.html?redirect=/privacy&key=private"
+        with patch.object(browser, "command", return_value=address) as cmd, patch("builtins.print") as log, \
+                patch("legal_browser.time.sleep"), patch.object(browser, "render", side_effect=lambda url, extract, asynchronous:
+                    browser.wait_document(1, "/s", url, extract, asynchronous)) as render:
+            with self.assertRaisesRegex(browser.BrowserUnavailable, "legal-browser-challenge"):
+                browser.render_with_alternate(doc["url"], self.fail, doc["legal_alternate_urls"])
+            render.assert_called_once()
+            self.assertTrue(all(c.args == (1, "GET", "/s/url") for c in cmd.call_args_list))
+            self.assertIn("path=/challenge.html", str(log.call_args_list))
+            self.assertNotIn("private", str(log.call_args_list))
+
+    def test_old_redirect_retries_without_duplicate_incident(self):
+        source = self.docs[0]
+        old = "legal-browser-document-redirect"
+        record = {"failure":old, "failure_count":10, "incident":old, "sequence":4}
+        for n, reason in enumerate(sorted(operations.TRANSIENT_LEGAL_REDIRECTS)*2, 2):
+            record, events = monitor.transition(record, None, reason, n, source)
+            self.assertEqual(events, [])
+            self.assertEqual(record["sequence"], 4)
+            self.assertEqual(record["incident"], old)
+            self.assertEqual(record["failure_count"], n)
+            self.assertEqual(operations.interval(source, record), min(360, 60 * 2**(n-2)))

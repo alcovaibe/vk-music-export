@@ -197,10 +197,11 @@ def markdown(report, manifest, state_bytes):
     if samsung:
         lines += ["", "## Неподтверждённые карточки Galaxy Store", "",
                   "Ответ каталога не определяет возможность установки на конкретном устройстве.", "",
-                  "| Источник | Страна | Код | Ответ магазина |", "|---|---|---|---|"]
+                  "| Источник | Страна | Код | Совпадение при повторе | Ответ магазина |", "|---|---|---|---|---|"]
         for row in samsung:
             detail = explanations.get(row.get("catalog_reason"),"Однозначной причины нет.")
-            lines.append(f"| {row['id']} | {row['region']} | {row['catalog_error']} | {detail} |")
+            repeated = "Да" if row.get("catalog_repeated") else "Не подтверждено"
+            lines.append(f"| {row['id']} | {row['region']} | {row['catalog_error']} | {repeated} | {detail} |")
     coverage=report.get("legal_coverage",{})
     if coverage.get("total"):
         lines += ["","## Покрытие юридических документов","",

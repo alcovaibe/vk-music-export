@@ -420,18 +420,24 @@ def galaxy_region(data, country, region=None):
     return accepted
 
 
-def galaxy_language_check(source):
+def galaxy_language_check(source, original_error):
     """Recheck the same public catalog without the default Russian locale."""
     package, country = source["package"], source["country_code"]
     body = request(galaxy_url(package, country), {"Accept": "application/json", "Accept-Language": "en"})
     data = decode(body)
     galaxy_region(data, country, source.get("region"))
-    main = data.get("DetailMain") if isinstance(data, dict) else None
+    if not isinstance(data, dict):
+        raise StoreUnavailable("store-listing-unverifiable")
+    if any(data.get(key) not in (None, package) for key in ("packageName", "guid")):
+        raise StoreUnavailable("store-package-mismatch")
+    # Compare the complete normalized code, package-bearing message and
+    # country. Two matching denials are a diagnostic, never a listing.
+    if galaxy_error(data) == original_error:
+        return None
+    main = data.get("DetailMain")
     # An unscoped/default listing cannot override an explicit catalog denial.
     if not isinstance(main, dict) or not (data.get("countryCode") or main.get("countryCode")):
         raise StoreUnavailable("store-region-unverified")
-    if any(data.get(key) not in (None, package) for key in ("packageName", "guid")):
-        raise StoreUnavailable("store-package-mismatch")
     details = samsung_version(body, package, True, require_identity=True)
     if details["version"] == "0":
         raise StoreUnavailable("store-version-unavailable")
@@ -470,11 +476,15 @@ def galaxy_catalog(source):
             result["catalog_reason"] = metadata.GALAXY_REASONS[code]
             if net.RETRY_AT <= time.time():
                 try:
-                    listing = galaxy_language_check(source)
+                    listing = galaxy_language_check(source, error)
                 except StoreUnavailable:
                     # Preserve the original diagnostic and any transport cooldown.
                     print("Galaxy language check: unverified")
                 else:
+                    if listing is None:
+                        print("Galaxy language check: same catalog denial")
+                        result["catalog_repeated"] = True
+                        return result
                     print("Galaxy language check: matching regional card")
                     return listing
         return result

@@ -54,7 +54,8 @@ class SamsungCatalogTests(unittest.TestCase):
                                        "(com.vkontakte.android/1/N)"})
         card = {"guid": "com.vkontakte.android", "contentBinaryVersion": "10.1"}
         for reply in (
-            denied, "not json", store_versions.StoreUnavailable("http-429"),
+            denied, "not json", "null", "[]", store_versions.StoreUnavailable("http-429"),
+            denied.replace("EST", "LAT"), denied.replace("com.vkontakte.android", "other"),
             json.dumps({"DetailMain": card}),
             json.dumps({"countryCode": "RUS", "DetailMain": card}),
             json.dumps({"countryCode": "EST", "DetailMain": dict(card, countryCode="RU")}),
@@ -69,6 +70,7 @@ class SamsungCatalogTests(unittest.TestCase):
                     "store_versions.request", side_effect=[denied, reply]) as get:
                 observed = store_versions.fetch_catalog(source())
                 self.assertEqual(get.call_count, 2)
+                self.assertEqual(observed.get("catalog_repeated", False), reply == denied)
                 self.assertEqual(observed["catalog_reason"], "country-or-mcc-unsupported")
                 self.assertEqual(observed["listing"], "unresolved")
                 self.assertNotIn("version", observed)
@@ -105,9 +107,11 @@ class SamsungCatalogTests(unittest.TestCase):
                 state_store.validate(state,[s])
                 report = operations.report(state,[s],NOW)
                 self.assertEqual(report["sources"][0]["catalog_reason"],reason)
+                self.assertTrue(report["sources"][0]["catalog_repeated"])
                 self.assertEqual(report["coverage"]["verified"],0)
                 dashboard = ops_cli.markdown(report,{},0).decode()
                 self.assertIn(label,dashboard)
+                self.assertIn("| Да |",dashboard)
                 self.assertNotIn("123456789",str(dashboard)+str(state)+str(snap))
 
     def test_denial_requires_matching_package_code_and_phrase(self):

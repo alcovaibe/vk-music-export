@@ -256,6 +256,13 @@ def transition(previous, snapshot, failure, now, source=None):
     if failure:
         state.pop("candidate", None)
         count = previous.get("failure_count", 0) + 1
+        # The old generic redirect could already have a long failure streak.
+        # Start the bounded timeout retry schedule once, without re-opening
+        # or resolving the existing incident.
+        if (source and source.get("legal_browser_primary") and previous.get("incident")
+                and previous.get("failure") == "legal-browser-document-redirect"
+                and failure in operations.TRANSIENT_LEGAL_REDIRECTS):
+            count = 2
         state.update(failure=failure, failure_count=count)
         if count >= 2 and not previous.get("incident"):
             state["incident"] = failure

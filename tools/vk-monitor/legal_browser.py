@@ -31,6 +31,9 @@ class IntermediateRouteTimeout(BrowserUnavailable):
 
 MUSIC_DOCUMENTS = {"music_license", "vkmusic_privacy"}
 VK_HOSTS = HOST_GROUPS[0]
+# A public browser check may finish by itself. Do not interact with it,
+# read its content, follow query parameters, or retry a persistent challenge.
+CHECK_PATHS = {"/challenge.html", "/challenge.php", "/captcha.php", "/captcha.html"}
 
 
 def document_route(url):
@@ -83,7 +86,7 @@ def redirect_diagnostic(actual):
         host = url.netloc if any(url.netloc in g for g in HOST_GROUPS) else "other-host"
         path = url.path.rstrip("/") or "/"
         # Only public legal/entry routes, never arbitrary account paths.
-        allowed_path = PUBLIC_ROUTE.fullmatch(path) or path == "/"
+        allowed_path = PUBLIC_ROUTE.fullmatch(path) or path == "/" or path in CHECK_PATHS
         if not allowed_path:
             path = "other-path"
         query = parse_qs(url.query,keep_blank_values=True,max_num_fields=12)
@@ -287,6 +290,8 @@ def intermediate_reason(expected, current):
     """Classify a stalled return without navigating to or storing query values."""
     try:
         target = urlsplit(current)
+        if target.path.rstrip("/").lower() in CHECK_PATHS:
+            return "legal-browser-challenge"
         params = parse_qs(target.query, keep_blank_values=True, max_num_fields=12)
         values = params.get("redirect", [])
         if len(values) == 1:
@@ -364,6 +369,8 @@ def wait_document(port, session, url, extract, asynchronous=False):
         time.sleep(2)
     if waiting:
         print("Legal browser: document route did not return within the polling window")
+        if timeout_reason == "legal-browser-challenge":
+            raise BrowserUnavailable(timeout_reason)
         raise IntermediateRouteTimeout(timeout_reason)
     raise BrowserUnavailable("legal-browser-document-unverifiable")
 

@@ -7,6 +7,9 @@ import re
 import time
 import store_metadata
 
+TRANSIENT_LEGAL_REDIRECTS = frozenset({
+    "legal-browser-document-redirect-timeout", "legal-browser-document-redirect-return-timeout",
+})
 MAX_HISTORY = 2000
 MAX_DAYS = 366
 MAX_RUNS = 96
@@ -88,8 +91,7 @@ def interval(source, record):
         return 30
     # A stalled public navigation can vary across collections. Give it
     # another chance after 1, 2 and 4 hours before resuming the 6h cadence.
-    if source.get("legal_browser_primary") and record.get("failure") in {
-            "legal-browser-document-redirect-timeout", "legal-browser-document-redirect-return-timeout"}:
+    if source.get("legal_browser_primary") and record.get("failure") in TRANSIENT_LEGAL_REDIRECTS:
         retry_minutes = {2: 60, 3: 120, 4: 240}
         return min(base, retry_minutes.get(record.get("failure_count"), 360))
     if record.get("incident") and store_metadata.unresolved_failure_code(record.get("failure")):
@@ -204,6 +206,8 @@ def report(state, sources, now):
                      "candidate":bool(r.get("candidate")) and not bool(store_metadata.unresolved_code(r.get("candidate"))),
                      "catalog_reason":store_metadata.catalog_reason(r.get("failure")) if diagnostic else "",
                      "catalog_error":diagnostic or legacy or "","legal_sha256":b.get("document_sha256",""),"legal_blocks":len(b.get("blocks",[]))})
+        if diagnostic:
+            rows[-1]["catalog_repeated"] = r["failure"].endswith("-repeated")
         if s.get("store") == "appgallery" and s.get("scope") == "experimental-zone":
             row = rows[-1]
             row["listing"] = ""
