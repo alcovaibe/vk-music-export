@@ -125,6 +125,10 @@ HEALTH_REASON_RU = {
 def legal_problem(row):
     """Explain recorded evidence without guessing why VK redirected a request."""
     reason = row.get("failure", "")
+    if not reason and row.get("cooldown"):
+        return "Проверка отложена по запросу сервера."
+    if not reason and row.get("overdue"):
+        return "Проверка просрочена. Сохранённый эталон требует нового чтения."
     if not reason and row["status"] == "pending-confirmation":
         return ("Текст получен один раз; ожидается повторное совпадение."
                 + (" Инцидент пока не закрывается." if row.get("incident") else ""))
@@ -208,7 +212,7 @@ def markdown(report, manifest, state_bytes):
                   f"Подтверждены по последнему состоянию: {coverage['currently_verified']}/{coverage['total']}; ранее подтверждённые эталоны: {coverage['confirmed']}; ошибки проверки: {coverage['failed']}.",
                   "Сигнал активности мониторинга не означает, что все документы доступны."]
         review = [r for r in report["sources"] if r["group"] == "legal"
-                  and (r["status"] != "observed" or r.get("incident"))]
+                  and not ops.legal_current(r)]
         if review:
             lines += ["", "Неподтверждённые документы и открытые инциденты:", "",
                       "| Источник | Последняя попытка (UTC) | Текущий код | Что установлено |",

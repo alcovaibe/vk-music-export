@@ -72,41 +72,33 @@ class NavigationTests(unittest.TestCase):
         finally:
             log.append("end")
 
-    def test_batch_is_lazy_and_isolated_between_collections(self):
+    def test_each_document_uses_a_fresh_temporary_session(self):
         log = []
         docs = [s for s in self.docs if s["legal_document"] in ("terms", "music-terms")]
         body = fixture("Условия использования VK Музыка").decode()
         replies = []
         for doc in docs:
             target = doc["legal_alternate_urls"][0] + "?lang=ru"
-            replies += [None] + [target, body, target] * 2 + [None, "about:blank"]
+            replies += [None] + [target, body, target] * 2
         with patch.object(browser, "driver_session", side_effect=lambda _:self.driver(log)), \
                 patch.object(browser, "command", side_effect=replies) as cmd, \
                 patch("monitor.load_config", return_value=docs), patch("monitor.time.sleep"), \
                 tempfile.TemporaryDirectory() as tmp:
-            with browser.DocumentBatch() as batch:
-                self.assertFalse(log)
-                self.assertTrue(monitor.run(Path(tmp)/"s", True, True, browser=batch))
-                self.assertEqual(log, ["start"])
-            self.assertEqual(log, ["start", "end"])
+            self.assertTrue(monitor.run(Path(tmp)/"s", True, True))
+            self.assertEqual(log, ["start", "end", "start", "end"])
             urls = [c.args[3]["url"] for c in cmd.call_args_list if c.args[1] == "POST"]
-            self.assertEqual(urls, [docs[0]["url"], "about:blank", docs[1]["url"], "about:blank"])
+            self.assertEqual(urls, [doc["url"] for doc in docs])
 
     def test_stalled_session_is_destroyed_before_fallback(self):
         log = []
         doc = self.docs[0]
         timeout = browser.IntermediateRouteTimeout("legal-browser-document-redirect-timeout")
         with patch.object(browser, "driver_session", side_effect=lambda _:self.driver(log)), \
-                patch.object(browser, "navigate", side_effect=[timeout, "verified"]) as navigate, \
-                patch.object(browser, "command", side_effect=browser.BrowserUnavailable("reset-failed")), \
-                browser.DocumentBatch() as batch:
-            result = browser.render_with_alternate(doc["url"], self.fail, doc["legal_alternate_urls"], batch)
+                patch.object(browser, "navigate", side_effect=[timeout, "verified"]) as navigate:
+            result = browser.render_with_alternate(doc["url"], self.fail, doc["legal_alternate_urls"])
             self.assertEqual(result, "verified")
             self.assertEqual(log, ["start", "end", "start", "end"])
             self.assertEqual([c.args[2] for c in navigate.call_args_list], [doc["url"], *doc["legal_alternate_urls"]])
-            with self.assertRaises(browser.BrowserUnavailable):
-                batch.render("https://id.vk.com/terms", self.fail)
-            self.assertEqual(log.count("start"), 2)
 
     def test_persistent_browser_check_does_not_trigger_another_host(self):
         doc = self.docs[0]
@@ -165,3 +157,30 @@ class NavigationTests(unittest.TestCase):
                 log.assert_any_call("Legal coverage: 7/8 verified; 0 failed; 1 skipped")
             self.assertEqual(report.call_args.args[1][skip], ("deferred", "server-cooldown"))
             self.assertEqual(path.read_bytes(), original)
+
+    def test_retained_fingerprint_is_not_current_coverage(self):
+        doc = self.docs[0]
+        record = {"checked_at":100, "last_success":100, "baseline":{
+            "document_sha256":"a"*64, "blocks":[]}}
+        for now, changes, expected in (
+                (101, {}, 1), (101, {"last_success":99}, 0),
+                (101, {"incident":"network"}, 0), (101, {"retry_at":150}, 0),
+                (100 + 7 * 3600 + 1, {}, 0)):
+            state = {"sources": {doc["id"]: dict(record, **changes)}, "pending":[]}
+            report = operations.report(state,[doc],now)
+            self.assertEqual(report["legal_coverage"]["confirmed"],1)
+            self.assertEqual(report["legal_coverage"]["currently_verified"], expected)
+        self.assertIn("Проверка просрочена", ops_cli.markdown(report,{},0).decode())
+
+    def test_scheduled_music_priority_only_reorders_ordinary_vk_slots(self):
+        normal = [d for d in self.docs if not d["id"].startswith("vk-music-")]
+        music = [d for d in self.docs if d["id"].startswith("vk-music-")]
+        other = {"id":"test-api","kind":"api"}
+        now = 1800000000
+        for pinned in ({"checked_at":now-8*3600}, {"failure_count":1}, {"candidate":{"version":1}}):
+            selected = [normal[0],other,normal[1],*music]
+            monitor.order_legal_probes(selected, {normal[0]["id"]:pinned}, now)
+            self.assertEqual(selected, [normal[0],other,*music,normal[1]])
+        selected = [*normal,other,*music]
+        monitor.order_legal_probes(selected, {}, now)
+        self.assertEqual(selected, [*music[:2],other,*music[2:],*normal])

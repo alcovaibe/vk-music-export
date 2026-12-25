@@ -176,6 +176,13 @@ def record_run(state, started, ended, counts, new_events, scheduled=True, trigge
     op["history"] = op["history"][-MAX_HISTORY:]
 
 
+def legal_current(row):
+    """Distinguish a recent successful check from a retained fingerprint."""
+    return bool(row["status"] == "observed" and row.get("legal_sha256")
+                and row.get("checked_at") and row["checked_at"] == row.get("last_success")
+                and not (row.get("overdue") or row.get("incident") or row.get("cooldown")))
+
+
 def report(state, sources, now):
     op = state.get("ops", blank())
     rows = []
@@ -234,7 +241,7 @@ def report(state, sources, now):
             q[key] += row[key]
     legal_rows = [r for r in rows if r["group"] == "legal"]
     legal_coverage = {"total":len(legal_rows), "confirmed":sum(bool(r["legal_sha256"]) for r in legal_rows),
-                      "currently_verified":sum(r["status"]=="observed" and bool(r["legal_sha256"]) for r in legal_rows),
+                      "currently_verified":sum(legal_current(r) for r in legal_rows),
                       "failed":sum(r["status"]=="error" for r in legal_rows)}
     today = dt.date.fromisoformat(utc_day(now))
     periods = {}
